@@ -5,267 +5,223 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#000000">
 <title>NBA WORKOUT PRO</title>
 <style>
   :root {
-    --bg: #050505;
-    --surface: #121214;
-    --surface-highlight: #27272a;
-    --primary: #3b82f6;
-    --primary-glow: rgba(59, 130, 246, 0.25);
-    --accent: #8b5cf6;
-    --text-main: #fafafa;
-    --text-muted: #a1a1aa;
-    --warning: #f59e0b;
-    --warning-glow: rgba(245, 158, 11, 0.2);
-    --success: #10b981;
-    --radius: 16px;
-    --radius-sm: 10px;
+    --bg: #000000;
+    --surface: #0a0a0a;
+    --surface-2: #111113;
+    --border: #1f1f22;
+    --pink: #ff007f;
+    --pink-soft: rgba(255, 0, 127, 0.12);
+    --pink-glow: rgba(255, 0, 127, 0.35);
+    --red: #ff3b30;
+    --red-soft: rgba(255, 59, 48, 0.15);
+    --text: #ffffff;
+    --muted: #8e8e93;
+    --muted-2: #5a5a5f;
+    --radius: 14px;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  
-  body { 
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; 
-    background: var(--bg); 
-    color: var(--text-main); 
-    margin: 0; 
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
     padding: 0;
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
     min-height: 100vh;
-    touch-action: manipulation;
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* Header */
+  /* ===== HEADER ===== */
   .header {
-    padding: 24px 20px 16px;
-    text-align: center;
-    background: linear-gradient(180deg, rgba(59,130,246,0.08) 0%, rgba(5,5,5,0) 100%);
+    padding: 22px 20px 14px;
+    border-bottom: 1px solid var(--border);
   }
-  .header h1 { 
-    font-size: 1.6rem; 
-    font-weight: 800; 
-    margin: 0;
-    background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+  .header .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .header .league {
+    color: var(--pink);
+    font-weight: 900;
+    font-size: 1.5rem;
     letter-spacing: -0.5px;
   }
-  .header p {
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    margin-top: 4px;
+  .header .league-name {
+    color: var(--text);
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+  }
+  .header .tagline {
+    color: var(--muted);
+    font-size: 0.8rem;
     font-weight: 500;
+    margin-top: 4px;
+    letter-spacing: 0.3px;
   }
 
-  /* Deload Toggle (Premium Switch) */
+  /* ===== DELOAD SWITCH ===== */
   .deload-container {
     display: flex;
     align-items: center;
     justify-content: space-between;
     background: var(--surface);
-    border: 1px solid var(--surface-highlight);
-    margin: 0 20px 20px;
-    padding: 14px 18px;
+    border: 1px solid var(--border);
+    margin: 16px 16px 8px;
+    padding: 14px 16px;
     border-radius: var(--radius);
   }
-  .deload-label { 
-    font-size: 0.9rem; 
-    color: var(--warning); 
-    font-weight: 600; 
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  .deload-label {
+    font-size: 0.85rem;
+    color: var(--pink);
+    font-weight: 700;
+    letter-spacing: 0.2px;
   }
-  .switch {
-    position: relative;
-    display: inline-block;
-    width: 52px;
-    height: 30px;
-  }
+  .switch { position: relative; display: inline-block; width: 50px; height: 30px; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .slider {
-    position: absolute;
-    cursor: pointer;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background-color: var(--surface-highlight);
-    transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: absolute; cursor: pointer; inset: 0;
+    background-color: var(--surface-2);
+    border: 1px solid var(--border);
+    transition: .3s cubic-bezier(.4,0,.2,1);
     border-radius: 34px;
   }
   .slider:before {
-    position: absolute;
-    content: "";
-    height: 22px;
-    width: 22px;
-    left: 4px;
-    bottom: 4px;
-    background-color: white;
-    transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
-    border-radius: 50%;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
+    background-color: #fff; transition: .3s cubic-bezier(.4,0,.2,1);
+    border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.5);
   }
-  input:checked + .slider { background-color: var(--warning); }
-  input:checked + .slider:before { transform: translateX(22px); }
+  input:checked + .slider { background-color: var(--pink); border-color: var(--pink); }
+  input:checked + .slider:before { transform: translateX(20px); }
 
-  /* Tabs Navigation (Sticky & Glassmorphism) */
+  /* ===== TABS (fila de fechas) ===== */
   .tabs-container {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: rgba(5, 5, 5, 0.85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--surface-highlight);
-    padding: 12px 20px;
-    margin-bottom: 20px;
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(0,0,0,0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px 10px;
+    margin-bottom: 16px;
   }
-  .tabs { 
-    display: flex; 
-    gap: 10px; 
-    overflow-x: auto; 
-    scrollbar-width: none; 
-    -ms-overflow-style: none;
-    padding-bottom: 4px;
-  }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
   .tabs::-webkit-scrollbar { display: none; }
-  .tab { 
-    background: var(--surface); 
-    border: 1px solid var(--surface-highlight); 
-    color: var(--text-muted); 
-    padding: 10px 18px; 
-    border-radius: 24px; 
-    white-space: nowrap; 
-    cursor: pointer; 
-    font-size: 0.9rem; 
-    font-weight: 600;
-    transition: all 0.2s ease;
-  }
-  .tab.active { 
-    background: var(--primary); 
-    color: #fff; 
-    border-color: var(--primary);
-    box-shadow: 0 4px 12px var(--primary-glow);
-  }
-
-  /* Content Blocks */
-  .day-content { display: none; padding: 0 20px 40px; animation: fadeIn 0.3s ease; }
-  .day-content.active { display: block; }
-  
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .block { 
-    background: var(--surface); 
-    border: 1px solid var(--surface-highlight); 
-    padding: 18px; 
-    border-radius: var(--radius); 
-    margin-bottom: 16px; 
-    transition: transform 0.2s ease;
-  }
-  .block:active { transform: scale(0.99); }
-  
-  .block h3 { 
-    margin: 0 0 14px 0; 
-    font-size: 1rem; 
-    font-weight: 700; 
-    color: var(--text-main);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  
-  .block.focus { 
-    border-color: rgba(245, 158, 11, 0.3); 
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, var(--surface) 100%);
-  }
-  .block.focus h3 { color: var(--warning); }
-
-  /* Custom Checkbox Items */
-  .item { 
-    display: flex; 
-    align-items: flex-start; 
-    margin-bottom: 14px; 
-    cursor: pointer;
-    padding: 4px 0;
-  }
-  .item:last-child { margin-bottom: 0; }
-  
-  .item input[type="checkbox"] {
-    appearance: none;
-    -webkit-appearance: none;
-    width: 24px;
-    height: 24px;
-    border: 2px solid var(--surface-highlight);
-    border-radius: 8px;
-    margin-right: 14px;
-    margin-top: 2px;
-    flex-shrink: 0;
-    cursor: pointer;
+  .tab {
     position: relative;
-    transition: all 0.2s ease;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 8px 14px 16px;
+    border-radius: 10px;
+    white-space: nowrap;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: color .2s ease;
+  }
+  .tab.active { color: var(--pink); }
+  .tab::after {
+    content: ""; position: absolute; left: 50%; bottom: 4px;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--muted-2); transform: translateX(-50%);
+    transition: all .2s ease;
+  }
+  .tab.active::after {
+    background: var(--pink);
+    box-shadow: 0 0 8px var(--pink-glow);
+    width: 6px; height: 6px;
+  }
+
+  /* ===== CONTENT ===== */
+  .day-content { display: none; padding: 0 16px; animation: fadeIn .25s ease; }
+  .day-content.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 16px;
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+  }
+  .block-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .block h3 {
+    margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text);
+    letter-spacing: -0.2px;
+  }
+  .block .meta {
+    color: var(--pink); font-size: 0.78rem; font-weight: 700;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .block .meta::after { content: "▶"; font-size: 0.6rem; }
+
+  .block.focus {
+    border-color: var(--pink);
+    background: linear-gradient(180deg, var(--pink-soft) 0%, var(--surface) 100%);
+  }
+  .block.focus h3 { color: var(--pink); }
+
+  /* ===== ITEMS / CHECKBOX ===== */
+  .item { display: flex; align-items: flex-start; margin-bottom: 12px; cursor: pointer; }
+  .item:last-child { margin-bottom: 0; }
+  .item input[type="checkbox"] {
+    appearance: none; -webkit-appearance: none;
+    width: 22px; height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    margin-right: 12px; margin-top: 1px;
+    flex-shrink: 0; cursor: pointer; position: relative;
+    transition: all .18s ease; background: var(--surface-2);
   }
   .item input[type="checkbox"]:checked {
-    background-color: var(--primary);
-    border-color: var(--primary);
+    background-color: var(--pink); border-color: var(--pink);
+    box-shadow: 0 0 10px var(--pink-glow);
   }
   .item input[type="checkbox"]:checked::after {
-    content: '✓';
-    position: absolute;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    content: '✓'; position: absolute; color: #fff;
+    font-size: 14px; font-weight: 900;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
   }
+  .item label {
+    font-size: 0.92rem; line-height: 1.45; color: var(--text);
+    cursor: pointer; flex: 1; font-weight: 500;
+  }
+  .item input[type="checkbox"]:checked + label { color: var(--muted-2); text-decoration: line-through; }
 
-  .item label { 
-    font-size: 0.95rem; 
-    line-height: 1.5; 
-    color: var(--text-main);
-    cursor: pointer;
-    flex: 1;
-  }
-  .item input[type="checkbox"]:checked + label {
-    color: var(--text-muted);
-    text-decoration: line-through;
-    text-decoration-color: var(--surface-highlight);
-  }
-
-  .focus-text { 
-    font-size: 0.9rem; 
-    color: var(--text-muted); 
-    line-height: 1.6; 
-    font-style: italic; 
-    border-left: 3px solid var(--warning);
-    padding-left: 12px;
+  .focus-text {
+    font-size: 0.88rem; color: var(--muted); line-height: 1.55;
+    border-left: 3px solid var(--pink); padding-left: 12px;
   }
 
   .deload-badge {
-    display: inline-block;
-    background: rgba(245, 158, 11, 0.15);
-    color: var(--warning);
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 6px;
-    margin-left: 8px;
-    vertical-align: middle;
+    display: inline-block; background: var(--red-soft); color: var(--red);
+    font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 5px;
+    margin-left: 8px; vertical-align: middle; letter-spacing: 0.5px;
   }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <h1>NBA WORKOUT PRO</h1>
-  <p>Fuerza, Explosividad y Cero Desgaste</p>
+  <div class="brand">
+    <span class="league">NBA</span>
+    <span class="league-name">WORKOUT PRO</span>
+  </div>
+  <div class="tagline">FUERZA · EXPLOSIVIDAD · CERO DESGASTE</div>
 </div>
 
 <div class="deload-container">
-  <span class="deload-label">🔄 Semana 5: DELOAD</span>
+  <span class="deload-label">SEMANA 5 · DELOAD</span>
   <label class="switch">
     <input type="checkbox" id="deload" onchange="toggleDeload()">
     <span class="slider"></span>
@@ -274,13 +230,13 @@
 
 <div class="tabs-container">
   <div class="tabs" id="tabs">
-    <button class="tab active" onclick="showDay(1)">Lun</button>
-    <button class="tab" onclick="showDay(2)">Mar</button>
-    <button class="tab" onclick="showDay(3)">Mié</button>
-    <button class="tab" onclick="showDay(4)">Jue</button>
-    <button class="tab" onclick="showDay(5)">Vie</button>
-    <button class="tab" onclick="showDay(6)">Sáb</button>
-    <button class="tab" onclick="showDay(7)">Dom</button>
+    <button class="tab active" onclick="showDay(1)">LUN</button>
+    <button class="tab" onclick="showDay(2)">MAR</button>
+    <button class="tab" onclick="showDay(3)">MIÉ</button>
+    <button class="tab" onclick="showDay(4)">JUE</button>
+    <button class="tab" onclick="showDay(5)">VIE</button>
+    <button class="tab" onclick="showDay(6)">SÁB</button>
+    <button class="tab" onclick="showDay(7)">DOM</button>
   </div>
 </div>
 
@@ -289,39 +245,39 @@
 <script>
 const routine = {
   1: [
-    { block: "🏀 Básquet (40')", type: "normal", items: ["10' Handles estático", "15' Transición + Tiro", "15' Tiro puro / Mecánica"] },
-    { block: "🤸 Calistenia (20')", type: "normal", items: ["Pull-ups explosivas (3x 1-3 reps)", "Dominadas negativas (3x3, bajar en 4 seg)", "Hanging Knee Raises (3x 8-10)"] },
-    { block: "🎯 Enfoque", type: "focus", items: ["Tracción y Muscle-Up. Nunca al fallo. Si hay dolor de codo, solo negativas lentas."] }
+    { block: "🏀 Básquet", meta: "40 min", type: "normal", items: ["10' Handles estático", "15' Transición + Tiro", "15' Tiro puro / Mecánica"] },
+    { block: "🤸 Calistenia", meta: "20 min", type: "normal", items: ["Pull-ups explosivas (3x 1-3 reps)", "Dominadas negativas (3x3, bajar en 4 seg)", "Hanging Knee Raises (3x 8-10)"] },
+    { block: "🎯 Enfoque", meta: "Seguridad", type: "focus", items: ["Tracción y Muscle-Up. Nunca al fallo. Si hay dolor de codo, solo negativas lentas."] }
   ],
   2: [
-    { block: "🏀 Básquet (40')", type: "normal", items: ["10' Agilidad / Pies", "20' Arranques/sprints cortos (recuperar caminando)", "10' Tiro estático"] },
-    { block: "🤸 Calistenia (20')", type: "normal", items: ["Sentadillas búlgaras (3x 8 c/pierna, subir explosivo, bajar 3 seg)", "Lunges con pausa (3x 10 c/pierna)", "Elevación talones 1 pierna (3x 15 c/pierna)"] },
-    { block: "🎯 Enfoque", type: "focus", items: ["Pierna (Cuádriceps/Glúteo/Gemelo). Cero impacto. Controla la bajada para proteger rodillas."] }
+    { block: "🏀 Básquet", meta: "40 min", type: "normal", items: ["10' Agilidad / Pies", "20' Arranques/sprints cortos (recuperar caminando)", "10' Tiro estático"] },
+    { block: "🤸 Calistenia", meta: "20 min", type: "normal", items: ["Sentadillas búlgaras (3x 8 c/pierna, subir explosivo, bajar 3 seg)", "Lunges con pausa (3x 10 c/pierna)", "Elevación talones 1 pierna (3x 15 c/pierna)"] },
+    { block: "🎯 Enfoque", meta: "Seguridad", type: "focus", items: ["Pierna (Cuádriceps/Glúteo/Gemelo). Cero impacto. Controla la bajada para proteger rodillas."] }
   ],
   3: [
-    { block: "🏀 Básquet (40')", type: "normal", items: ["40' Circuito resistencia: Tiro 5 posiciones, rebote, dribling suave a triple y vuelta. Ritmo constante."] },
-    { block: "🤸 Calistenia (20')", type: "normal", items: ["Dips en paralelas (3x 5-7, controlados, sin rebote)", "Australian Pull-ups (3x 10-12, pausa 1s arriba)", "Tuck L-Sit en suelo/paralelas (3x 15-20 seg)"] },
-    { block: "🎯 Enfoque", type: "focus", items: ["Empuje y Core. Fortalece espalda media y compresión abdominal para el MU."] }
+    { block: "🏀 Básquet", meta: "40 min", type: "normal", items: ["40' Circuito resistencia: Tiro 5 posiciones, rebote, dribling suave a triple y vuelta. Ritmo constante."] },
+    { block: "🤸 Calistenia", meta: "20 min", type: "normal", items: ["Dips en paralelas (3x 5-7, controlados, sin rebote)", "Australian Pull-ups (3x 10-12, pausa 1s arriba)", "Tuck L-Sit en suelo/paralelas (3x 15-20 seg)"] },
+    { block: "🎯 Enfoque", meta: "Seguridad", type: "focus", items: ["Empuje y Core. Fortalece espalda media y compresión abdominal para el MU."] }
   ],
   4: [
-    { block: "🏀 Básquet (40')", type: "normal", items: ["20' Handles bajo presión (espacio reducido)", "20' Tiro a diferentes distancias (sin fatigar el salto)"] },
-    { block: "🤸 Calistenia (20')", type: "normal", items: ["Transición MU asistida (banda/salto) (4x 3)", "Chin-ups negativas o asistidas (3x 4)", "Sentadilla estática con puntillas levantadas (3x 45 seg)"] },
-    { block: "🎯 Enfoque", type: "focus", items: ["Técnica MU y Salud de Rodilla. La estática con puntillas aísla el cuádriceps sin cargar la articulación."] }
+    { block: "🏀 Básquet", meta: "40 min", type: "normal", items: ["20' Handles bajo presión (espacio reducido)", "20' Tiro a diferentes distancias (sin fatigar el salto)"] },
+    { block: "🤸 Calistenia", meta: "20 min", type: "normal", items: ["Transición MU asistida (banda/salto) (4x 3)", "Chin-ups negativas o asistidas (3x 4)", "Sentadilla estática con puntillas levantadas (3x 45 seg)"] },
+    { block: "🎯 Enfoque", meta: "Seguridad", type: "focus", items: ["Técnica MU y Salud de Rodilla. La estática con puntillas aísla el cuádriceps sin cargar la articulación."] }
   ],
   5: [
-    { block: "🏀 Básquet (40')", type: "normal", items: ["15' Movilidad dinámica en cancha", "15' Sprints progresivos (50%, 70%, 90%)", "10' Tiro cansado (aterrizaje suave con 2 pies)"] },
-    { block: "🤸 Calistenia (20')", type: "normal", items: ["Dominadas agarre neutro (paralelas/barra) (3x máx reps técnicas)", "High Bar Dips (3x 5)", "Hollow Body Hold en suelo (3x 30 seg)"] },
-    { block: "🎯 Enfoque", type: "focus", items: ["Habilidades de Barra. Cierre de semana. Prioriza la forma perfecta sobre el número."] }
+    { block: "🏀 Básquet", meta: "40 min", type: "normal", items: ["15' Movilidad dinámica en cancha", "15' Sprints progresivos (50%, 70%, 90%)", "10' Tiro cansado (aterrizaje suave con 2 pies)"] },
+    { block: "🤸 Calistenia", meta: "20 min", type: "normal", items: ["Dominadas agarre neutro (paralelas/barra) (3x máx reps técnicas)", "High Bar Dips (3x 5)", "Hollow Body Hold en suelo (3x 30 seg)"] },
+    { block: "🎯 Enfoque", meta: "Seguridad", type: "focus", items: ["Habilidades de Barra. Cierre de semana. Prioriza la forma perfecta sobre el número."] }
   ],
   6: [
-    { block: "🏠 Casa: Descanso Activo", type: "normal", items: ["Caminar, movilidad suave"] },
-    { block: "🤸 Rutina Casa (15 min)", type: "normal", items: ["Gato-Vaca (1 min)", "Bird-Dog (3x 8 c/lado, 3s pausa)", "Puente de Glúteos (3x 15, 2s pausa)", "Superman Hollow (3x 10)", "Flexiones (3x 6-10)"] },
-    { block: "🎯 Enfoque", type: "focus", items: ["Blindaje Lumbar Baja. Fortalece la zona sacra/glútea sin comprimir la columna."] }
+    { block: "🏠 Casa", meta: "Descanso activo", type: "normal", items: ["Caminar, movilidad suave"] },
+    { block: "🤸 Rutina Casa", meta: "15 min", type: "normal", items: ["Gato-Vaca (1 min)", "Bird-Dog (3x 8 c/lado, 3s pausa)", "Puente de Glúteos (3x 15, 2s pausa)", "Superman Hollow (3x 10)", "Flexiones (3x 6-10)"] },
+    { block: "🎯 Enfoque", meta: "Seguridad", type: "focus", items: ["Blindaje Lumbar Baja. Fortalece la zona sacra/glútea sin comprimir la columna."] }
   ],
   7: [
-    { block: "🏠 Casa: Descanso Activo", type: "normal", items: ["Caminar, movilidad suave"] },
-    { block: "🤸 Rutina Casa (15 min)", type: "normal", items: ["Gato-Vaca (1 min)", "Bird-Dog (3x 8 c/lado, 3s pausa)", "Puente de Glúteos (3x 15, 2s pausa)", "Superman Hollow (3x 10)", "Flexiones (3x 6-10)"] },
-    { block: "🎯 Enfoque", type: "focus", items: ["Blindaje Lumbar Baja. Fortalece la zona sacra/glútea sin comprimir la columna."] }
+    { block: "🏠 Casa", meta: "Descanso activo", type: "normal", items: ["Caminar, movilidad suave"] },
+    { block: "🤸 Rutina Casa", meta: "15 min", type: "normal", items: ["Gato-Vaca (1 min)", "Bird-Dog (3x 8 c/lado, 3s pausa)", "Puente de Glúteos (3x 15, 2s pausa)", "Superman Hollow (3x 10)", "Flexiones (3x 6-10)"] },
+    { block: "🎯 Enfoque", meta: "Seguridad", type: "focus", items: ["Blindaje Lumbar Baja. Fortalece la zona sacra/glútea sin comprimir la columna."] }
   ]
 };
 
@@ -331,35 +287,23 @@ function render() {
   const content = document.getElementById('content');
   const isDeload = document.getElementById('deload').checked;
   let html = '';
-  
   for (let d = 1; d <= 7; d++) {
     html += `<div class="day-content ${d === currentDay ? 'active' : ''}" id="day-${d}">`;
     routine[d].forEach((section, sIdx) => {
       const isFocus = section.type === 'focus';
-      html += `<div class="block ${isFocus ? 'focus' : ''}"><h3>${section.block}</h3>`;
+      html += `<div class="block ${isFocus ? 'focus' : ''}">`;
+      html += `<div class="block-head"><h3>${section.block}</h3>${section.meta ? `<span class="meta">${section.meta}</span>` : ''}</div>`;
       section.items.forEach((item, iIdx) => {
         const id = `d${d}-s${sIdx}-i${iIdx}`;
-        let displayItem = item;
-        let deloadBadge = '';
-        
+        let displayItem = item, deloadBadge = '';
         if (isDeload && item.match(/\d+\s*x\s*\d+/i)) {
-          displayItem = item.replace(/(\d+)\s*x\s*(\d+)/i, (match, sets, reps) => {
-            const newSets = Math.max(1, Math.floor(parseInt(sets) / 2));
-            const newReps = Math.max(1, Math.floor(parseInt(reps) / 2));
-            return `${newSets}x${newReps}`;
-          });
+          displayItem = item.replace(/(\d+)\s*x\s*(\d+)/i, (m, s, r) => `${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`);
           deloadBadge = `<span class="deload-badge">DELOAD</span>`;
         }
-        
         if (isFocus) {
           html += `<div class="focus-text">${displayItem}</div>`;
         } else {
-          html += `
-            <div class="item" onclick="toggleCheck('${id}')">
-              <input type="checkbox" id="${id}" onchange="saveState()">
-              <label for="${id}">${displayItem} ${deloadBadge}</label>
-            </div>
-          `;
+          html += `<div class="item"><input type="checkbox" id="${id}" onchange="saveState()"><label for="${id}">${displayItem} ${deloadBadge}</label></div>`;
         }
       });
       html += `</div>`;
@@ -370,47 +314,26 @@ function render() {
   loadState();
 }
 
-function toggleCheck(id) {
-  // Prevent double toggling when clicking the label vs the div
-  const checkbox = document.getElementById(id);
-  // The native label click handles it, this is just a fallback for the div click area
-}
-
 function showDay(d) {
   currentDay = d;
-  document.querySelectorAll('.tab').forEach((t, i) => {
-    t.classList.toggle('active', i + 1 === d);
-  });
-  document.querySelectorAll('.day-content').forEach((c, i) => {
-    c.classList.toggle('active', i + 1 === d);
-  });
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i + 1 === d));
+  document.querySelectorAll('.day-content').forEach((c, i) => c.classList.toggle('active', i + 1 === d));
 }
 
-function toggleDeload() {
-  saveState();
-  render();
-}
+function toggleDeload() { saveState(); render(); }
 
 function saveState() {
-  const state = {
-    deload: document.getElementById('deload').checked,
-    checks: {}
-  };
-  document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-    if (cb.id !== 'deload') state.checks[cb.id] = cb.checked;
-  });
-  localStorage.setItem('nba_workout_pro_v5', JSON.stringify(state));
+  const state = { deload: document.getElementById('deload').checked, checks: {} };
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb => { if (cb.id !== 'deload') state.checks[cb.id] = cb.checked; });
+  localStorage.setItem('nba_workout_pro_v6', JSON.stringify(state));
 }
 
 function loadState() {
-  const saved = localStorage.getItem('nba_workout_pro_v5');
+  const saved = localStorage.getItem('nba_workout_pro_v6');
   if (saved) {
     const state = JSON.parse(saved);
     document.getElementById('deload').checked = state.deload || false;
-    for (const [id, checked] of Object.entries(state.checks)) {
-      const el = document.getElementById(id);
-      if (el) el.checked = checked;
-    }
+    for (const [id, checked] of Object.entries(state.checks)) { const el = document.getElementById(id); if (el) el.checked = checked; }
   }
 }
 
