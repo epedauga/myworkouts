@@ -37,61 +37,37 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* ===== HEADER ===== */
   .header {
     padding: 22px 20px 14px;
     border-bottom: 1px solid var(--border);
   }
   .header .brand {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
+    display: flex; align-items: baseline; gap: 8px;
   }
   .header .league {
-    color: var(--pink);
-    font-weight: 900;
-    font-size: 1.5rem;
-    letter-spacing: -0.5px;
+    color: var(--pink); font-weight: 900; font-size: 1.5rem; letter-spacing: -0.5px;
   }
   .header .league-name {
-    color: var(--text);
-    font-weight: 900;
-    font-size: 1.5rem;
-    letter-spacing: -0.5px;
+    color: var(--text); font-weight: 900; font-size: 1.5rem; letter-spacing: -0.5px;
   }
   .header .tagline {
-    color: var(--muted);
-    font-size: 0.8rem;
-    font-weight: 500;
-    margin-top: 4px;
-    letter-spacing: 0.3px;
+    color: var(--muted); font-size: 0.8rem; font-weight: 500; margin-top: 4px; letter-spacing: 0.3px;
   }
 
-  /* ===== DELOAD SWITCH ===== */
   .deload-container {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    margin: 16px 16px 8px;
-    padding: 14px 16px;
-    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface); border: 1px solid var(--border);
+    margin: 16px 16px 8px; padding: 14px 16px; border-radius: var(--radius);
   }
   .deload-label {
-    font-size: 0.85rem;
-    color: var(--pink);
-    font-weight: 700;
-    letter-spacing: 0.2px;
+    font-size: 0.85rem; color: var(--pink); font-weight: 700; letter-spacing: 0.2px;
   }
   .switch { position: relative; display: inline-block; width: 50px; height: 30px; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .slider {
     position: absolute; cursor: pointer; inset: 0;
-    background-color: var(--surface-2);
-    border: 1px solid var(--border);
-    transition: .3s cubic-bezier(.4,0,.2,1);
-    border-radius: 34px;
+    background-color: var(--surface-2); border: 1px solid var(--border);
+    transition: .3s cubic-bezier(.4,0,.2,1); border-radius: 34px;
   }
   .slider:before {
     position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
@@ -101,63 +77,41 @@
   input:checked + .slider { background-color: var(--pink); border-color: var(--pink); }
   input:checked + .slider:before { transform: translateX(20px); }
 
-  /* ===== TABS (fila de fechas) ===== */
   .tabs-container {
     position: sticky; top: 0; z-index: 100;
-    background: rgba(0,0,0,0.92);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 16px 10px;
-    margin-bottom: 16px;
+    background: rgba(0,0,0,0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border); padding: 12px 16px 10px; margin-bottom: 16px;
   }
   .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
   .tabs::-webkit-scrollbar { display: none; }
   .tab {
-    position: relative;
-    background: transparent;
-    border: none;
-    color: var(--muted);
-    padding: 8px 14px 16px;
-    border-radius: 10px;
-    white-space: nowrap;
-    cursor: pointer;
-    font-size: 0.9rem;
-    font-weight: 700;
-    transition: color .2s ease;
+    position: relative; background: transparent; border: none; color: var(--muted);
+    padding: 8px 14px 16px; border-radius: 10px; white-space: nowrap;
+    cursor: pointer; font-size: 0.9rem; font-weight: 700; transition: color .2s ease;
   }
   .tab.active { color: var(--pink); }
   .tab::after {
     content: ""; position: absolute; left: 50%; bottom: 4px;
     width: 5px; height: 5px; border-radius: 50%;
-    background: var(--muted-2); transform: translateX(-50%);
-    transition: all .2s ease;
+    background: var(--muted-2); transform: translateX(-50%); transition: all .2s ease;
   }
   .tab.active::after {
-    background: var(--pink);
-    box-shadow: 0 0 8px var(--pink-glow);
-    width: 6px; height: 6px;
+    background: var(--pink); box-shadow: 0 0 8px var(--pink-glow); width: 6px; height: 6px;
   }
 
-  /* ===== CONTENT ===== */
   .day-content { display: none; padding: 0 16px; animation: fadeIn .25s ease; }
   .day-content.active { display: block; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
   .block {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 16px;
-    border-radius: var(--radius);
-    margin-bottom: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 16px; border-radius: var(--radius); margin-bottom: 12px;
   }
   .block-head {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
   }
   .block h3 {
-    margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text);
-    letter-spacing: -0.2px;
+    margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text); letter-spacing: -0.2px;
   }
   .block .meta {
     color: var(--pink); font-size: 0.78rem; font-weight: 700;
@@ -171,15 +125,12 @@
   }
   .block.focus h3 { color: var(--pink); }
 
-  /* ===== ITEMS / CHECKBOX ===== */
   .item { display: flex; align-items: flex-start; margin-bottom: 12px; cursor: pointer; }
   .item:last-child { margin-bottom: 0; }
   .item input[type="checkbox"] {
     appearance: none; -webkit-appearance: none;
-    width: 22px; height: 22px;
-    border: 2px solid var(--border);
-    border-radius: 6px;
-    margin-right: 12px; margin-top: 1px;
+    width: 22px; height: 22px; border: 2px solid var(--border);
+    border-radius: 6px; margin-right: 12px; margin-top: 1px;
     flex-shrink: 0; cursor: pointer; position: relative;
     transition: all .18s ease; background: var(--surface-2);
   }
@@ -221,7 +172,7 @@
 </div>
 
 <div class="deload-container">
-  <span class="deload-label">SEMANA 5 · DELOAD</span>
+  <span class="deload-label">SEMANA 5 · DELOAD (Volumen ÷ 2)</span>
   <label class="switch">
     <input type="checkbox" id="deload" onchange="toggleDeload()">
     <span class="slider"></span>
@@ -230,7 +181,7 @@
 
 <div class="tabs-container">
   <div class="tabs" id="tabs">
-    <button class="tab active" onclick="showDay(1)">LUN</button>
+    <button class="tab" onclick="showDay(1)">LUN</button>
     <button class="tab" onclick="showDay(2)">MAR</button>
     <button class="tab" onclick="showDay(3)">MIÉ</button>
     <button class="tab" onclick="showDay(4)">JUE</button>
@@ -281,25 +232,35 @@ const routine = {
   ]
 };
 
-let currentDay = 1;
+// 🚀 AUTO-DETECTAR DÍA ACTUAL (1 = Lunes, 7 = Domingo)
+let currentDay = new Date().getDay() || 7;
 
 function render() {
   const content = document.getElementById('content');
   const isDeload = document.getElementById('deload').checked;
   let html = '';
+  
   for (let d = 1; d <= 7; d++) {
     html += `<div class="day-content ${d === currentDay ? 'active' : ''}" id="day-${d}">`;
     routine[d].forEach((section, sIdx) => {
       const isFocus = section.type === 'focus';
       html += `<div class="block ${isFocus ? 'focus' : ''}">`;
       html += `<div class="block-head"><h3>${section.block}</h3>${section.meta ? `<span class="meta">${section.meta}</span>` : ''}</div>`;
+      
       section.items.forEach((item, iIdx) => {
         const id = `d${d}-s${sIdx}-i${iIdx}`;
         let displayItem = item, deloadBadge = '';
+        
+        // Lógica Deload: Reduce series y repeticiones a la mitad
         if (isDeload && item.match(/\d+\s*x\s*\d+/i)) {
-          displayItem = item.replace(/(\d+)\s*x\s*(\d+)/i, (m, s, r) => `${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`);
+          displayItem = item.replace(/(\d+)\s*x\s*(\d+)/i, (m, sets, reps) => {
+            const newSets = Math.max(1, Math.floor(parseInt(sets) / 2));
+            const newReps = Math.max(1, Math.floor(parseInt(reps) / 2));
+            return `${newSets}x${newReps}`;
+          });
           deloadBadge = `<span class="deload-badge">DELOAD</span>`;
         }
+        
         if (isFocus) {
           html += `<div class="focus-text">${displayItem}</div>`;
         } else {
@@ -324,17 +285,24 @@ function toggleDeload() { saveState(); render(); }
 
 function saveState() {
   const state = { deload: document.getElementById('deload').checked, checks: {} };
-  document.querySelectorAll('input[type="checkbox"]').forEach(cb => { if (cb.id !== 'deload') state.checks[cb.id] = cb.checked; });
-  localStorage.setItem('nba_workout_pro_v6', JSON.stringify(state));
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb => { 
+    if (cb.id !== 'deload') state.checks[cb.id] = cb.checked; 
+  });
+  localStorage.setItem('nba_workout_pro_v6_1', JSON.stringify(state));
 }
 
 function loadState() {
-  const saved = localStorage.getItem('nba_workout_pro_v6');
+  const saved = localStorage.getItem('nba_workout_pro_v6_1');
   if (saved) {
     const state = JSON.parse(saved);
     document.getElementById('deload').checked = state.deload || false;
-    for (const [id, checked] of Object.entries(state.checks)) { const el = document.getElementById(id); if (el) el.checked = checked; }
+    for (const [id, checked] of Object.entries(state.checks)) { 
+      const el = document.getElementById(id); 
+      if (el) el.checked = checked; 
+    }
   }
+  // Forzar la UI a mostrar el día correcto tras cargar
+  showDay(currentDay);
 }
 
 render();
