@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Plan 44/85</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #121212; color: #e0e0e0; padding: 16px; max-width: 600px; margin: 0 auto; }
+  h1 { text-align: center; color: #4caf50; font-size: 1.3rem; margin-bottom: 16px; }
+  .tabs { display: flex; overflow-x: auto; gap: 8px; margin-bottom: 16px; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
+  .tab { background: #333; border: none; color: #fff; padding: 8px 16px; border-radius: 20px; white-space: nowrap; cursor: pointer; font-size: 0.9rem; }
+  .tab.active { background: #4caf50; color: #000; font-weight: bold; }
+  .day-content { display: none; }
+  .day-content.active { display: block; }
+  .block { background: #1e1e1e; padding: 12px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #4caf50; }
+  .block h3 { margin: 0 0 8px 0; font-size: 1rem; color: #81c784; }
+  .block.focus { border-left-color: #ff9800; }
+  .block.focus h3 { color: #ffb74d; }
+  .item { display: flex; align-items: flex-start; margin-bottom: 10px; }
+  .item input { margin-right: 12px; margin-top: 4px; transform: scale(1.3); accent-color: #4caf50; }
+  .item label { font-size: 0.95rem; line-height: 1.4; cursor: pointer; }
+  .focus-text { font-size: 0.9rem; color: #ffb74d; line-height: 1.4; font-style: italic; }
+  .deload-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 16px; background: #2c2c2c; padding: 10px; border-radius: 8px; }
+  .deload-toggle input { transform: scale(1.2); accent-color: #ff9800; }
+  .deload-label { font-size: 0.9rem; color: #ff9800; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>🏀 Plan 44/85: Muscle-Up & Zero Desgaste</h1>
+
+<div class="deload-toggle">
+  <input type="checkbox" id="deload" onchange="toggleDeload()">
+  <label class="deload-label" for="deload">🔄 Semana 5: DELOAD (Volumen a la mitad)</label>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab active" onclick="showDay(1)">Lun</button>
+  <button class="tab" onclick="showDay(2)">Mar</button>
+  <button class="tab" onclick="showDay(3)">Mié</button>
+  <button class="tab" onclick="showDay(4)">Jue</button>
+  <button class="tab" onclick="showDay(5)">Vie</button>
+  <button class="tab" onclick="showDay(6)">Sáb</button>
+  <button class="tab" onclick="showDay(7)">Dom</button>
+</div>
+
+<div id="content"></div>
+
+<script>
+const routine = {
+  1: [
+    { block: "🏀 Básquet (40')", type: "normal", items: ["10' Handles estático", "15' Transición + Tiro", "15' Tiro puro / Mecánica"] },
+    { block: "🤸 Calistenia (20')", type: "normal", items: ["Pull-ups explosivas (3x 1-3 reps)", "Dominadas negativas (3x3, bajar en 4 seg)", "Hanging Knee Raises (3x 8-10)"] },
+    { block: "🎯 Enfoque", type: "focus", items: ["Tracción y Muscle-Up. Nunca al fallo. Si hay dolor de codo, solo negativas lentas."] }
+  ],
+  2: [
+    { block: "🏀 Básquet (40')", type: "normal", items: ["10' Agilidad / Pies", "20' Arranques/sprints cortos (recuperar caminando)", "10' Tiro estático"] },
+    { block: "🤸 Calistenia (20')", type: "normal", items: ["Sentadillas búlgaras (3x 8 c/pierna, subir explosivo, bajar 3 seg)", "Lunges con pausa (3x 10 c/pierna)", "Elevación talones 1 pierna (3x 15 c/pierna)"] },
+    { block: "🎯 Enfoque", type: "focus", items: ["Pierna (Cuádriceps/Glúteo/Gemelo). Cero impacto. Controla la bajada para proteger rodillas."] }
+  ],
+  3: [
+    { block: "🏀 Básquet (40')", type: "normal", items: ["40' Circuito resistencia: Tiro 5 posiciones, rebote, dribling suave a triple y vuelta. Ritmo constante."] },
+    { block: "🤸 Calistenia (20')", type: "normal", items: ["Dips en paralelas (3x 5-7, controlados, sin rebote)", "Australian Pull-ups (3x 10-12, pausa 1s arriba)", "Tuck L-Sit en suelo/paralelas (3x 15-20 seg)"] },
+    { block: "🎯 Enfoque", type: "focus", items: ["Empuje y Core. Fortalece espalda media y compresión abdominal para el MU."] }
+  ],
+  4: [
+    { block: "🏀 Básquet (40')", type: "normal", items: ["20' Handles bajo presión (espacio reducido)", "20' Tiro a diferentes distancias (sin fatigar el salto)"] },
+    { block: "🤸 Calistenia (20')", type: "normal", items: ["Transición MU asistida (banda/salto) (4x 3)", "Chin-ups negativas o asistidas (3x 4)", "Sentadilla estática con puntillas levantadas (3x 45 seg)"] },
+    { block: "🎯 Enfoque", type: "focus", items: ["Técnica MU y Salud de Rodilla. La estática con puntillas aísla el cuádriceps sin cargar la articulación."] }
+  ],
+  5: [
+    { block: "🏀 Básquet (40')", type: "normal", items: ["15' Movilidad dinámica en cancha", "15' Sprints progresivos (50%, 70%, 90%)", "10' Tiro cansado (aterrizaje suave con 2 pies)"] },
+    { block: "🤸 Calistenia (20')", type: "normal", items: ["Dominadas agarre neutro (paralelas/barra) (3x máx reps técnicas)", "High Bar Dips (3x 5)", "Hollow Body Hold en suelo (3x 30 seg)"] },
+    { block: "🎯 Enfoque", type: "focus", items: ["Habilidades de Barra. Cierre de semana. Prioriza la forma perfecta sobre el número."] }
+  ],
+  6: [
+    { block: "🏠 Casa: Descanso Activo", type: "normal", items: ["Caminar, movilidad suave"] },
+    { block: "🤸 Rutina Casa (15 min)", type: "normal", items: ["Gato-Vaca (1 min)", "Bird-Dog (3x 8 c/lado, 3s pausa)", "Puente de Glúteos (3x 15, 2s pausa)", "Superman Hollow (3x 10)", "Flexiones (3x 6-10)"] },
+    { block: "🎯 Enfoque", type: "focus", items: ["Blindaje Lumbar Baja. Fortalece la zona sacra/glútea sin comprimir la columna."] }
+  ],
+  7: [
+    { block: "🏠 Casa: Descanso Activo", type: "normal", items: ["Caminar, movilidad suave"] },
+    { block: "🤸 Rutina Casa (15 min)", type: "normal", items: ["Gato-Vaca (1 min)", "Bird-Dog (3x 8 c/lado, 3s pausa)", "Puente de Glúteos (3x 15, 2s pausa)", "Superman Hollow (3x 10)", "Flexiones (3x 6-10)"] },
+    { block: "🎯 Enfoque", type: "focus", items: ["Blindaje Lumbar Baja. Fortalece la zona sacra/glútea sin comprimir la columna."] }
+  ]
+};
+
+let currentDay = 1;
+
+function render() {
+  const content = document.getElementById('content');
+  const isDeload = document.getElementById('deload').checked;
+  let html = '';
+  
+  for (let d = 1; d <= 7; d++) {
+    html += `<div class="day-content ${d === currentDay ? 'active' : ''}" id="day-${d}">`;
+    routine[d].forEach((section, sIdx) => {
+      const isFocus = section.type === 'focus';
+      html += `<div class="block ${isFocus ? 'focus' : ''}"><h3>${section.block}</h3>`;
+      section.items.forEach((item, iIdx) => {
+        const id = `d${d}-s${sIdx}-i${iIdx}`;
+        let displayItem = item;
+        
+        // Lógica de Deload: solo afecta a items que tengan formato "NxM" (ej: 3x8)
+        if (isDeload && item.match(/\d+\s*x\s*\d+/i)) {
+          displayItem = item.replace(/(\d+)\s*x\s*(\d+)/i, (match, sets, reps) => {
+            const newSets = Math.max(1, Math.floor(parseInt(sets) / 2));
+            const newReps = Math.max(1, Math.floor(parseInt(reps) / 2));
+            return `${newSets}x${newReps}`;
+          }) + " ⚠️ DELOAD";
+        }
+        
+        if (isFocus) {
+          html += `<div class="focus-text">${displayItem}</div>`;
+        } else {
+          html += `
+            <div class="item">
+              <input type="checkbox" id="${id}" onchange="saveState()">
+              <label for="${id}">${displayItem}</label>
+            </div>
+          `;
+        }
+      });
+      html += `</div>`;
+    });
+    html += `</div>`;
+  }
+  content.innerHTML = html;
+  loadState();
+}
+
+function showDay(d) {
+  currentDay = d;
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', i + 1 === d);
+  });
+  document.querySelectorAll('.day-content').forEach((c, i) => {
+    c.classList.toggle('active', i + 1 === d);
+  });
+}
+
+function toggleDeload() {
+  saveState();
+  render();
+}
+
+function saveState() {
+  const state = {
+    deload: document.getElementById('deload').checked,
+    checks: {}
+  };
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    if (cb.id !== 'deload') state.checks[cb.id] = cb.checked;
+  });
+  localStorage.setItem('workoutPlan4485_v4', JSON.stringify(state));
+}
+
+function loadState() {
+  const saved = localStorage.getItem('workoutPlan4485_v4');
+  if (saved) {
+    const state = JSON.parse(saved);
+    document.getElementById('deload').checked = state.deload || false;
+    for (const [id, checked] of Object.entries(state.checks)) {
+      const el = document.getElementById(id);
+      if (el) el.checked = checked;
+    }
+  }
+}
+
+render();
+</script>
+</body>
+</html>
