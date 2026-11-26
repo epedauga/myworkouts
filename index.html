@@ -718,13 +718,48 @@ function showDay(d) {
   saveState();
 }
 
-function onCheck() { saveState(); updateHeader(); }
+function onCheck() { saveState(); updateHeader(); broadcast(); }
+
+  // --- Sincronización en tiempo real entre ventanas/pestañas (móvil + desktop) ---
+const CHANNEL = 'myworkouts-sync';
+let syncing = false;
+let bc = null;
+if ('BroadcastChannel' in window) {
+  bc = new BroadcastChannel(CHANNEL);
+  bc.onmessage = (e) => { if (e.data && e.data.type === 'state') applyRemoteState(e.data.payload); };
+}
+window.addEventListener('storage', (e) => {   // fallback para navegadores sin BroadcastChannel
+  if (e.key === KEY && e.newValue && !syncing) { try { applyRemoteState(JSON.parse(e.newValue)); } catch (_) {} }
+});
+function broadcast() {
+  if (!bc) return;
+  const raw = localStorage.getItem(KEY);
+  if (raw) bc.postMessage({ type: 'state', payload: JSON.parse(raw) });
+}
+function applyRemoteState(state) {
+  syncing = true;
+  try {
+    const dl = !!state.deload;
+    const dlCb = document.getElementById('deload');
+    if (dlCb.checked !== dl) {
+      dlCb.checked = dl;
+      document.getElementById('deloadCard').classList.toggle('on', dl);
+      document.body.classList.toggle('deload-active', dl);
+      render();
+    }
+    document.querySelectorAll('.item input[type="checkbox"]').forEach(cb => {
+      const should = !!(state.checks && state.checks[cb.id]);
+      if (cb.checked !== should) cb.checked = should;
+    });
+    updateHeader();
+  } finally { syncing = false; }
+}
 
 function toggleDeload() {
   const on = document.getElementById('deload').checked;
   document.getElementById('deloadCard').classList.toggle('on', on);
   document.body.classList.toggle('deload-active', on);
-  saveState(); render();
+  saveState(); render(); broadcast();
   toast(on ? 'Modo Deload activado · volumen ÷ 2' : 'Modo Deload desactivado');
 }
 
@@ -743,7 +778,7 @@ function setActiveNav(btn) {
 
 document.getElementById('resetBtn').addEventListener('click', () => {
   document.querySelectorAll(`#day-${currentDay} .item input[type="checkbox"]`).forEach(cb => cb.checked = false);
-  saveState(); updateHeader();
+  saveState(); updateHeader(); broadcast();
   toast('Checks del día reiniciados');
 });
 
