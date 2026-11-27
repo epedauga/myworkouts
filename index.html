@@ -594,7 +594,11 @@ const KEY = "nba_workout_pro_v7";
 let currentDay = new Date().getDay() || 7;
 let today = currentDay;
 
-/* Parsea un item en: nombre, sets (badge) y detalle (paréntesis extra) */
+/* Parsea un item en 3 partes: nombre, sets (badge) y detalle (paréntesis extra).
+   Ej: "Transición MU asistida (banda/salto) (4x 3)"
+    -> { name: "Transición MU asistida", sets: "4×3", detail: "banda/salto" }
+   Ej: "Dominadas negativas (3x3, bajar en 4 seg)"
+    -> { name: "Dominadas negativas", sets: "3×3", detail: "bajar en 4 seg" } */
 function parseItem(raw) {
   const parens = [];
   const name = raw
@@ -605,9 +609,11 @@ function parseItem(raw) {
   for (const p of parens) {
     const s = p.match(/^(\d+)\s*[xX]\s*(.+)$/);
     if (s && !sets) {
-      const [reps, ...rest] = s[2].split(',');
-      sets = `${s[1]}×${reps.trim()}`;
-      if (rest.length && !detail) detail = rest.join(', ').trim();
+      // separa reps de notas: comas o " / " (respeta "c/pierna" que no tiene espacios)
+      const tokens = s[2].split(/,\s*|\s+\/\s+/);
+      sets = `${s[1]}×${tokens[0].trim()}`;
+      const rest = tokens.slice(1).join(', ').trim();
+      if (rest && !detail) detail = rest;
     } else if (!detail) {
       detail = p;
     }
