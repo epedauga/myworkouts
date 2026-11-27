@@ -594,11 +594,25 @@ const KEY = "nba_workout_pro_v7";
 let currentDay = new Date().getDay() || 7;
 let today = currentDay;
 
-/* Extrae "3x 8" -> badge, y limpia el texto si es formato "(NxM...)" */
-function extractSets(item) {
-  const m = item.match(/\((\d+)\s*x\s*(\d+[\w\-– ]*)\)/i);
-  if (!m) return { sets: null, clean: item };
-  return { sets: `${m[1]}×${m[2].trim().replace(/\s+/g,' ')}`, clean: item };
+/* Parsea un item en: nombre, sets (badge) y detalle (paréntesis extra) */
+function parseItem(raw) {
+  const parens = [];
+  const name = raw
+    .replace(/\s*\(([^)]*)\)/g, (m, p) => { parens.push(p.trim()); return ''; })
+    .trim();
+
+  let sets = null, detail = null;
+  for (const p of parens) {
+    const s = p.match(/^(\d+)\s*[xX]\s*(.+)$/);
+    if (s && !sets) {
+      const [reps, ...rest] = s[2].split(',');
+      sets = `${s[1]}×${reps.trim()}`;
+      if (rest.length && !detail) detail = rest.join(', ').trim();
+    } else if (!detail) {
+      detail = p;
+    }
+  }
+  return { name, sets, detail };
 }
 
 function applyDeload(item) {
@@ -650,12 +664,10 @@ function render() {
         if (isFocus) {
           html += `<div class="focus-text"><svg width="16" height="16"><use href="#i-shield"/></svg><span>${item}</span></div>`;
         } else {
-          const { sets } = extractSets(item);
-          const displayName = item.replace(/\s*\(\s*\d+\s*x\s*[^)]*\)\s*$/i, '').trim();
-          const detail = item.replace(/\s*\(\s*\d+\s*x\s*[^)]*\)\s*/i, ' ').trim();
+          const { name, sets, detail } = parseItem(item);
           html += `<div class="item">
             <input type="checkbox" id="${id}" onchange="onCheck()">
-            <label for="${id}"><span class="name">${displayName}${detail && displayName !== item ? ` <span style="color:var(--muted);font-weight:500">${detail}</span>` : ''}</span>${deloadBadge}</label>
+            <label for="${id}"><span class="name">${name}${detail ? ` <span style="color:var(--muted);font-weight:500">(${detail})</span>` : ''}</span>${deloadBadge}</label>
             ${sets ? `<span class="sets-badge">${sets}</span>` : ''}
           </div>`;
         }
