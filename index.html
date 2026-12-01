@@ -18,14 +18,11 @@
     --surface-3: #1e1e24;
     --border: #232329;
     --border-soft: rgba(255,255,255,0.05);
-    
-    /* Colores por defecto: Entrenamiento (Rosa) */
     --accent: #ff007f;
     --accent-bright: #ff2f96;
     --accent-soft: rgba(255, 0, 127, 0.12);
     --accent-glow: rgba(255, 0, 127, 0.35);
     --accent-gradient: linear-gradient(145deg, #ff007f 0%, #b3005a 100%);
-    
     --red: #ff3b30;
     --red-soft: rgba(255, 59, 48, 0.15);
     --text: #f7f7f8;
@@ -36,8 +33,6 @@
     --radius-sm: 12px;
     --font: "Sora", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
   }
-
-  /* TEMA NUTRICIÓN FULL (Verde Esmeralda) */
   body.mode-nutrition {
     --accent: #10b981;
     --accent-bright: #34d399;
@@ -45,8 +40,6 @@
     --accent-glow: rgba(16, 185, 129, 0.35);
     --accent-gradient: linear-gradient(145deg, #10b981 0%, #047857 100%);
   }
-
-  /* TEMA NUTRICIÓN AHORRO (Ámbar / Naranja) - CAMBIO DRÁSTICO */
   body.mode-nutrition.mode-economy {
     --accent: #f59e0b;
     --accent-bright: #fbbf24;
@@ -54,7 +47,6 @@
     --accent-glow: rgba(245, 158, 11, 0.35);
     --accent-gradient: linear-gradient(145deg, #f59e0b 0%, #b45309 100%);
   }
-
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: smooth; }
   body {
@@ -67,11 +59,8 @@
     overflow-x: hidden;
     transition: background 0.4s ease;
   }
-
   .app { width: 100%; max-width: 560px; margin: 0 auto; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   svg { display: block; flex-shrink: 0; }
-
-  /* ---------- Header ---------- */
   .header {
     position: relative;
     padding: calc(20px + env(safe-area-inset-top)) 20px 20px;
@@ -103,31 +92,17 @@
   }
   .icon-btn:hover { color: var(--text); border-color: var(--muted-2); }
   .icon-btn:active { transform: scale(0.94); }
-
-  /* ---------- Desktop Navigation ---------- */
   .desktop-nav {
-    display: none;
-    gap: 8px;
-    margin-top: 16px;
-    padding: 4px;
-    background: var(--surface);
-    border-radius: 99px;
-    border: 1px solid var(--border);
-    width: fit-content;
+    display: none; gap: 8px; margin-top: 16px; padding: 4px;
+    background: var(--surface); border-radius: 99px; border: 1px solid var(--border); width: fit-content;
   }
   .desktop-nav-btn {
-    background: transparent; border: none;
-    color: var(--muted); padding: 8px 16px; border-radius: 99px;
+    background: transparent; border: none; color: var(--muted); padding: 8px 16px; border-radius: 99px;
     cursor: pointer; font-family: var(--font); font-weight: 700; font-size: 0.85rem;
     display: flex; align-items: center; gap: 6px; transition: all 0.3s ease;
   }
-  .desktop-nav-btn.active {
-    background: var(--accent-soft); color: var(--accent-bright); 
-    box-shadow: 0 2px 8px var(--accent-glow);
-  }
+  .desktop-nav-btn.active { background: var(--accent-soft); color: var(--accent-bright); box-shadow: 0 2px 8px var(--accent-glow); }
   .desktop-nav-btn svg { width: 16px; height: 16px; }
-
-  /* ---------- Stats strip ---------- */
   .stats { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 10px; padding: 16px 16px 0; }
   .stat-card {
     background: var(--surface); border: 1px solid var(--border-soft);
@@ -147,21 +122,15 @@
   body.mode-nutrition.mode-economy .stat-card.accent { border-color: rgba(245,158,11,0.28); }
   .stat-card.accent .stat-label, .stat-card.accent .stat-value { color: var(--accent-bright); }
   .stat-card.accent .stat-label svg { color: var(--accent-bright); }
-
   .progress-ring { position: relative; display: flex; align-items: center; gap: 12px; }
   .ring-wrap { position: relative; width: 46px; height: 46px; }
   .ring-wrap svg { transform: rotate(-90deg); }
   .ring-bg { stroke: var(--surface-3); }
   .ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .45s cubic-bezier(.4,0,.2,1), stroke 0.4s ease; }
-  .ring-num {
-    position: absolute; inset: 0; display: grid; place-items: center;
-    font-size: 0.68rem; font-weight: 800; color: var(--text);
-  }
+  .ring-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.68rem; font-weight: 800; color: var(--text); }
   .ring-meta { min-width: 0; }
   .ring-meta .stat-value { font-size: 1rem; }
   .ring-meta .sub { color: var(--muted); font-size: 0.7rem; font-weight: 600; margin-top: 2px; }
-
-  /* ---------- Toggle Containers ---------- */
   .toggle-container {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     background: var(--surface); border: 1px solid var(--border);
@@ -183,7 +152,6 @@
   .toggle-sub { font-size: 0.7rem; color: var(--muted); font-weight: 500; margin-top: 2px; }
   .toggle-container.on .toggle-label { color: var(--red); }
   .toggle-container.nutrition-toggle .toggle-label { color: var(--accent-bright); }
-
   .switch { position: relative; display: inline-block; width: 50px; height: 30px; flex-shrink: 0; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .slider {
@@ -199,8 +167,6 @@
   input:checked + .slider { background-color: var(--accent); border-color: var(--accent); }
   .toggle-container.on input:checked + .slider { background-color: var(--red); border-color: var(--red); }
   input:checked + .slider:before { transform: translateX(20px); }
-
-  /* ---------- Day rail (tabs) ---------- */
   .tabs-container {
     position: sticky; top: 0; z-index: 100; margin-top: 18px;
     background: rgba(8,8,10,0.88); backdrop-filter: blur(16px) saturate(1.4);
@@ -225,17 +191,13 @@
   .tab.active .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
   .tab.done .dot { background: #2ecc71; }
   .tab:active { transform: scale(0.94); }
-
-  /* ---------- Content ---------- */
   .content { padding: 16px; }
   .day-content { display: none; animation: fadeIn .28s ease; }
   .day-content.active { display: block; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-
   .day-head { display: flex; align-items: baseline; justify-content: space-between; margin: 2px 2px 14px; }
   .day-title { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.4px; margin: 0; }
   .day-date { font-size: 0.74rem; font-weight: 600; color: var(--muted); text-transform: capitalize; }
-
   .block {
     background: var(--surface); border: 1px solid var(--border-soft);
     border-radius: var(--radius); margin-bottom: 14px; overflow: hidden;
@@ -259,7 +221,6 @@
     padding: 5px 9px; border-radius: 999px; letter-spacing: 0.02em; transition: all 0.4s ease;
   }
   .block-body { padding: 14px 16px 16px; }
-
   .block.focus { border-color: rgba(255,0,127,0.35); background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 100%); }
   body.mode-nutrition .block.focus { border-color: rgba(16,185,129,0.35); }
   body.mode-nutrition.mode-economy .block.focus { border-color: rgba(245,158,11,0.35); }
@@ -267,7 +228,6 @@
   body.mode-nutrition .block.focus .block-icon { border-color: rgba(16,185,129,0.35); }
   body.mode-nutrition.mode-economy .block.focus .block-icon { border-color: rgba(245,158,11,0.35); }
   .block.focus h3 { color: var(--accent-bright); }
-
   .item {
     display: flex; align-items: flex-start; gap: 12px;
     padding: 11px 12px; margin: 0 -4px; border-radius: var(--radius-sm);
@@ -296,7 +256,6 @@
   }
   .item input[type="checkbox"]:checked ~ label { color: var(--muted-2); }
   .item input[type="checkbox"]:checked ~ label .name { text-decoration: line-through; text-decoration-color: rgba(255,255,255,0.25); }
-
   .sets-badge {
     display: inline-flex; align-items: center; flex-shrink: 0;
     font-size: 0.7rem; font-weight: 800; letter-spacing: 0.02em;
@@ -317,7 +276,61 @@
   .focus-text svg { color: var(--accent-bright); margin-top: 2px; }
   .focus-text strong { color: var(--text); font-weight: 700; }
 
-  /* ---------- Bottom nav (mobile only) ---------- */
+  /* NUEVO: Tarjeta explicativa de macros */
+  .macros-explainer {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .macros-explainer h4 {
+    margin: 0 0 12px 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent-bright);
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .macro-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .macro-row:last-child { border-bottom: none; }
+  .macro-letter {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    display: grid; place-items: center;
+    font-size: 1rem; font-weight: 800;
+    color: var(--accent-bright);
+    flex-shrink: 0;
+  }
+  .macro-info { min-width: 0; }
+  .macro-name {
+    font-size: 0.85rem; font-weight: 700; color: var(--text);
+    margin-bottom: 2px;
+  }
+  .macro-desc {
+    font-size: 0.72rem; color: var(--muted); line-height: 1.4;
+  }
+  .macro-value {
+    font-size: 1.05rem; font-weight: 800; color: var(--accent-bright);
+    white-space: nowrap;
+  }
+  .macro-value small {
+    display: block;
+    font-size: 0.65rem; font-weight: 600; color: var(--muted);
+    text-align: right; margin-top: 2px;
+  }
+
   .bottom-nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 200;
     background: rgba(10,10,13,0.92); backdrop-filter: blur(18px) saturate(1.5);
@@ -336,8 +349,6 @@
   .nav-item.active { color: var(--accent-bright); }
   .nav-item.active svg { transform: translateY(-1px); filter: drop-shadow(0 2px 8px var(--accent-glow)); }
   .nav-item:active svg { transform: scale(0.9); }
-
-  /* ---------- Toast ---------- */
   .toast {
     position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom));
     transform: translate(-50%, 20px);
@@ -350,17 +361,13 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .toast svg { color: var(--accent-bright); }
-
-  /* ---------- Desktop / tablet ---------- */
   @media (min-width: 720px) {
     body { background: radial-gradient(60% 50% at 15% 0%, var(--accent-soft) 0%, rgba(255,0,127,0) 60%), var(--bg); }
     .app { max-width: 900px; padding-bottom: 48px; }
     .header { border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding-top: 28px; }
     .brand-mark { width: 50px; height: 50px; border-radius: 16px; }
     .brand-title { font-size: 1.35rem; }
-    
     .desktop-nav { display: flex; }
-    
     .stats { grid-template-columns: repeat(3, 1fr); padding: 20px 24px 0; gap: 14px; }
     .stat-card { padding: 16px 18px; border-radius: var(--radius); }
     .toggle-container { margin: 16px 24px 0; padding: 15px 18px; }
@@ -385,7 +392,6 @@
 </head>
 <body>
 
-<!-- Icon sprite -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-ball" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -425,6 +431,9 @@
       <path d="M12 20a7 7 0 0 0 7-7c0-2.5-1.5-4.5-3.5-5.5a4 4 0 0 0-3.5-1.5 4 4 0 0 0-3.5 1.5C6.5 8.5 5 10.5 5 13a7 7 0 0 0 7 7Z"/>
       <path d="M12 6V3"/><path d="M10 3h4"/>
     </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/>
+    </symbol>
   </defs>
 </svg>
 
@@ -444,8 +453,6 @@
         <svg width="20" height="20"><use href="#i-reset"/></svg>
       </button>
     </div>
-    
-    <!-- Navegación Desktop -->
     <div class="desktop-nav">
       <button class="desktop-nav-btn active" id="deskNavWorkout" onclick="setMode('workout', null, true)">
         <svg><use href="#i-barbell"/></svg> Entrenamiento
@@ -477,12 +484,11 @@
       </div>
     </div>
     <div class="stat-card">
-      <div class="stat-label"><svg width="14" height="14"><use href="#i-clock"/></svg> <span id="statTimeLabel">Volumen</span></div>
+      <div class="stat-label"><svg width="14" height="14"><use href="#i-clock"/></svg> <span id="statTimeLabel">Tiempo</span></div>
       <div class="stat-value" id="statTime">—<small>min</small></div>
     </div>
   </section>
 
-  <!-- Deload Toggle (Solo visible en modo workout) -->
   <div class="toggle-container" id="deloadCard">
     <div class="toggle-info">
       <div class="toggle-icon"><svg width="20" height="20"><use href="#i-down"/></svg></div>
@@ -497,7 +503,6 @@
     </label>
   </div>
 
-  <!-- Nutrition Toggle (Solo visible en modo nutrition) -->
   <div class="toggle-container nutrition-toggle" id="nutritionCard" style="display: none;">
     <div class="toggle-info">
       <div class="toggle-icon"><svg width="20" height="20"><use href="#i-apple"/></svg></div>
@@ -537,104 +542,78 @@
 <div class="toast" id="toast"><svg width="16" height="16"><use href="#i-check"/></svg><span id="toastMsg"></span></div>
 
 <script>
-// --- DATOS DE NUTRICIÓN (Con kcal por porción) ---
 const nutritionPlan = {
-  B: { // OPCIÓN PRINCIPAL (Default)
+  B: {
     name: "Opción B: Mixta / Full",
     sub: "Incluye carne magra. Estándar recomendado.",
     total: { kcal: 2160, pro: 133, car: 210, fat: 68 },
     meals: [
-      {
-        title: "Desayuno", time: "Post-despertar",
+      { title: "Desayuno", time: "Post-despertar",
         items: [
           { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "Revueltos o cocidos" },
           { name: "Pan salvado", amount: "60g", kcal: 150, detail: "2 rebanadas, tostado" },
           { name: "Banana", amount: "50g", kcal: 45, detail: "½ unidad" }
-        ],
-        macros: { kcal: 405, pro: 30, car: 38, fat: 21 }
-      },
-      {
-        title: "Almuerzo", time: "Carga principal para entrenar",
+        ], macros: { kcal: 405, pro: 30, car: 38, fat: 21 } },
+      { title: "Almuerzo", time: "Carga principal para entrenar",
         items: [
           { name: "Carne magra", amount: "150g", kcal: 240, detail: "Pechuga, lomo o cerdo magro. Peso YA COCIDO" },
           { name: "Arroz", amount: "200g", kcal: 260, detail: "Peso YA COCIDO (blanco o integral)" },
           { name: "Verduras mixtas", amount: "150g", kcal: 50, detail: "Peso YA COCIDO (zanahoria, calabacín, cebolla)" },
           { name: "Aceite", amount: "5g", kcal: 45, detail: "1 cucharadita para cocinar/saltear" }
-        ],
-        macros: { kcal: 595, pro: 45, car: 60, fat: 11 }
-      },
-      {
-        title: "Snack / Merienda", time: "Pre-entreno o media tarde",
+        ], macros: { kcal: 595, pro: 45, car: 60, fat: 11 } },
+      { title: "Snack / Merienda", time: "Pre-entreno o media tarde",
         items: [
           { name: "Yogur natural", amount: "300g", kcal: 180, detail: "Sin azúcar (solo leche y fermentos)" },
           { name: "Hojuelas de maíz", amount: "40g", kcal: 150, detail: "Sin azúcar añadida" },
           { name: "Manzana", amount: "150g", kcal: 80, detail: "1 unidad mediana" }
-        ],
-        macros: { kcal: 410, pro: 13, car: 55, fat: 6 }
-      },
-      {
-        title: "Cena", time: "Recuperación y sueño",
+        ], macros: { kcal: 410, pro: 13, car: 55, fat: 6 } },
+      { title: "Cena", time: "Recuperación y sueño",
         items: [
           { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "" },
           { name: "Pasta integral", amount: "200g", kcal: 280, detail: "Peso YA COCIDA (o 200g de papa cocida)" },
           { name: "Lentejas", amount: "100g", kcal: 120, detail: "Peso YA COCIDO (acompañante ligero)" },
           { name: "Verduras", amount: "150g", kcal: 50, detail: "Peso YA COCIDO" },
           { name: "Aceite", amount: "10g", kcal: 90, detail: "2 cucharaditas para cocinar/saltear" }
-        ],
-        macros: { kcal: 750, pro: 45, car: 57, fat: 30 }
-      }
+        ], macros: { kcal: 750, pro: 45, car: 57, fat: 30 } }
     ]
   },
-  A: { // OPCIÓN SECUNDARIA (Al activar el switch)
+  A: {
     name: "Opción A: Económica",
     sub: "Base huevo + lentejas. Máximo ahorro.",
     total: { kcal: 2150, pro: 119, car: 218, fat: 74 },
     meals: [
-      {
-        title: "Desayuno", time: "Post-despertar",
+      { title: "Desayuno", time: "Post-despertar",
         items: [
           { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "Revueltos o cocidos" },
           { name: "Pan salvado", amount: "60g", kcal: 150, detail: "2 rebanadas, tostado" },
           { name: "Banana", amount: "50g", kcal: 45, detail: "½ unidad" }
-        ],
-        macros: { kcal: 405, pro: 30, car: 38, fat: 21 }
-      },
-      {
-        title: "Almuerzo", time: "Carga principal para entrenar",
+        ], macros: { kcal: 405, pro: 30, car: 38, fat: 21 } },
+      { title: "Almuerzo", time: "Carga principal para entrenar",
         items: [
           { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "" },
           { name: "Lentejas", amount: "150g", kcal: 180, detail: "Peso YA COCIDO, sin embutidos" },
           { name: "Arroz", amount: "150g", kcal: 195, detail: "Peso YA COCIDO (blanco o integral)" },
           { name: "Verduras mixtas", amount: "150g", kcal: 50, detail: "Peso YA COCIDO (zanahoria, calabacín, cebolla)" },
           { name: "Aceite", amount: "5g", kcal: 45, detail: "1 cucharadita para cocinar/saltear" }
-        ],
-        macros: { kcal: 680, pro: 38, car: 65, fat: 26 }
-      },
-      {
-        title: "Snack / Merienda", time: "Pre-entreno o media tarde",
+        ], macros: { kcal: 680, pro: 38, car: 65, fat: 26 } },
+      { title: "Snack / Merienda", time: "Pre-entreno o media tarde",
         items: [
           { name: "Yogur natural", amount: "300g", kcal: 180, detail: "Sin azúcar (solo leche y fermentos)" },
           { name: "Hojuelas de maíz", amount: "40g", kcal: 150, detail: "Sin azúcar añadida" },
           { name: "Manzana", amount: "150g", kcal: 80, detail: "1 unidad mediana" }
-        ],
-        macros: { kcal: 410, pro: 13, car: 55, fat: 6 }
-      },
-      {
-        title: "Cena", time: "Recuperación y sueño",
+        ], macros: { kcal: 410, pro: 13, car: 55, fat: 6 } },
+      { title: "Cena", time: "Recuperación y sueño",
         items: [
           { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "" },
           { name: "Lentejas", amount: "150g", kcal: 180, detail: "Peso YA COCIDO" },
           { name: "Papa", amount: "200g", kcal: 170, detail: "Peso YA COCIDA (hervida o al horno)" },
           { name: "Verduras", amount: "150g", kcal: 50, detail: "Peso YA COCIDO (calabacín, cebolla)" },
           { name: "Aceite", amount: "5g", kcal: 45, detail: "1 cucharadita para cocinar/saltear" }
-        ],
-        macros: { kcal: 655, pro: 38, car: 60, fat: 21 }
-      }
+        ], macros: { kcal: 655, pro: 38, car: 60, fat: 21 } }
     ]
   }
 };
 
-// --- DATOS DE ENTRENAMIENTO ---
 const ICONS = { basquet: "#i-ball", calistenia: "#i-barbell", casa: "#i-home", enfoque: "#i-target" };
 const routine = {
   1: [
@@ -675,19 +654,17 @@ const routine = {
 };
 
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
-const KEY = "nba_workout_pro_v10";
+const KEY = "nba_workout_pro_v11";
 
 let currentMode = localStorage.getItem('mode') || 'workout';
 let nutritionOption = localStorage.getItem('nutritionOption') || 'B';
 let currentDay = new Date().getDay() || 7;
 let today = currentDay;
 
-// --- FUNCIONES DE RENDERIZADO ---
 function setMode(mode, btn, isDesktop = false) {
   currentMode = mode;
   localStorage.setItem('mode', mode);
   
-  // Actualizar botones móviles
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   if (btn && !isDesktop) {
     btn.classList.add('active');
@@ -696,20 +673,18 @@ function setMode(mode, btn, isDesktop = false) {
     if (mode === 'nutrition') document.getElementById('navNutrition').classList.add('active');
   }
 
-  // Actualizar botones desktop
   document.querySelectorAll('.desktop-nav-btn').forEach(b => b.classList.remove('active'));
   if (mode === 'workout') document.getElementById('deskNavWorkout').classList.add('active');
   if (mode === 'nutrition') document.getElementById('deskNavNutrition').classList.add('active');
 
+  // CORRECCIÓN: Resetear labels según el modo
   if (mode === 'nutrition') {
     document.body.classList.add('mode-nutrition');
-    // Aplicar tema de economía si corresponde
     if (nutritionOption === 'A') {
       document.body.classList.add('mode-economy');
     } else {
       document.body.classList.remove('mode-economy');
     }
-    
     document.getElementById('header-icon').setAttribute('href', '#i-apple');
     document.querySelector('.brand-title .league').textContent = 'NUTRI';
     document.getElementById('tagline').textContent = 'Déficit controlado · Pesos en cocido';
@@ -717,6 +692,11 @@ function setMode(mode, btn, isDesktop = false) {
     document.getElementById('nutritionCard').style.display = 'flex';
     document.getElementById('tabsContainer').style.display = 'none';
     document.getElementById('navDeload').style.display = 'none';
+    
+    // Labels correctos para nutrición
+    document.getElementById('statLabel').textContent = "Objetivo";
+    document.getElementById('statTimeLabel').textContent = "Macros";
+    document.getElementById('statSub').textContent = "diarios";
     
     document.getElementById('nutriOptionSwitch').checked = (nutritionOption === 'A');
     updateNutritionToggleUI();
@@ -729,6 +709,11 @@ function setMode(mode, btn, isDesktop = false) {
     document.getElementById('nutritionCard').style.display = 'none';
     document.getElementById('tabsContainer').style.display = 'block';
     document.getElementById('navDeload').style.display = 'flex';
+    
+    // Labels correctos para entrenamiento
+    document.getElementById('statLabel').textContent = "Hoy";
+    document.getElementById('statTimeLabel').textContent = "Tiempo";
+    document.getElementById('statSub').textContent = "ejercicios";
   }
 
   render();
@@ -769,20 +754,60 @@ function renderNutrition() {
   const plan = nutritionPlan[nutritionOption];
   const total = plan.total;
   
-  document.getElementById('statLabel').textContent = "Objetivo";
+  // Actualizar stats superiores
   document.getElementById('statDay').textContent = `${total.kcal}`;
   document.getElementById('statDone').innerHTML = `kcal<small>meta</small>`;
   document.getElementById('ringPct').textContent = "100%";
   document.getElementById('ringFg').style.strokeDashoffset = 0;
-  document.getElementById('statTimeLabel').textContent = "Macros";
   document.getElementById('statTime').innerHTML = `P:${total.pro} <small>|</small> C:${total.car} <small>|</small> G:${total.fat}`;
-  document.getElementById('statSub').textContent = "diarios";
 
+  // NUEVO: Tarjeta explicativa de macros
   let html = `
     <div class="day-head">
       <h2 class="day-title">Plan Alimenticio</h2>
       <span class="day-date">Pesos en COCIDO</span>
     </div>
+
+    <div class="macros-explainer">
+      <h4><svg width="16" height="16"><use href="#i-info"/></svg> ¿Qué significan tus macros?</h4>
+      
+      <div class="macro-row">
+        <div class="macro-letter">P</div>
+        <div class="macro-info">
+          <div class="macro-name">Proteínas</div>
+          <div class="macro-desc">Construyen y preservan músculo. Clave para no perder masa mientras pierdes grasa.</div>
+        </div>
+        <div class="macro-value">
+          ${total.pro}g
+          <small>${(total.pro * 4)} kcal</small>
+        </div>
+      </div>
+
+      <div class="macro-row">
+        <div class="macro-letter">C</div>
+        <div class="macro-info">
+          <div class="macro-name">Carbohidratos</div>
+          <div class="macro-desc">Tu combustible principal. Energía para el básquet, calistenia y explosividad.</div>
+        </div>
+        <div class="macro-value">
+          ${total.car}g
+          <small>${(total.car * 4)} kcal</small>
+        </div>
+      </div>
+
+      <div class="macro-row">
+        <div class="macro-letter">G</div>
+        <div class="macro-info">
+          <div class="macro-name">Grasas</div>
+          <div class="macro-desc">Regulan hormonas (testosterona, cortisol), absorben vitaminas y cuidan articulaciones.</div>
+        </div>
+        <div class="macro-value">
+          ${total.fat}g
+          <small>${(total.fat * 9)} kcal</small>
+        </div>
+      </div>
+    </div>
+
     <div class="blocks-grid">
   `;
 
@@ -1060,7 +1085,6 @@ function loadState() {
   showDay(currentDay);
 }
 
-// --- INICIALIZACIÓN ---
 renderTabs();
 setMode(currentMode, null, false);
 </script>
