@@ -19,7 +19,7 @@
     --border: #232329;
     --border-soft: rgba(255,255,255,0.05);
     
-    /* Colores dinámicos (por defecto: Entrenamiento / Rosa) */
+    /* Colores por defecto: Entrenamiento (Rosa) */
     --accent: #ff007f;
     --accent-bright: #ff2f96;
     --accent-soft: rgba(255, 0, 127, 0.12);
@@ -37,13 +37,22 @@
     --font: "Sora", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
   }
 
-  /* TEMA NUTRICIÓN (Verde Esmeralda) */
+  /* TEMA NUTRICIÓN FULL (Verde Esmeralda) */
   body.mode-nutrition {
     --accent: #10b981;
     --accent-bright: #34d399;
     --accent-soft: rgba(16, 185, 129, 0.12);
     --accent-glow: rgba(16, 185, 129, 0.35);
     --accent-gradient: linear-gradient(145deg, #10b981 0%, #047857 100%);
+  }
+
+  /* TEMA NUTRICIÓN AHORRO (Ámbar / Naranja) - CAMBIO DRÁSTICO */
+  body.mode-nutrition.mode-economy {
+    --accent: #f59e0b;
+    --accent-bright: #fbbf24;
+    --accent-soft: rgba(245, 158, 11, 0.12);
+    --accent-glow: rgba(245, 158, 11, 0.35);
+    --accent-gradient: linear-gradient(145deg, #f59e0b 0%, #b45309 100%);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -56,7 +65,7 @@
     min-height: 100dvh;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
-    transition: background 0.3s ease;
+    transition: background 0.4s ease;
   }
 
   .app { width: 100%; max-width: 560px; margin: 0 auto; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
@@ -95,7 +104,7 @@
   .icon-btn:hover { color: var(--text); border-color: var(--muted-2); }
   .icon-btn:active { transform: scale(0.94); }
 
-  /* ---------- Desktop Navigation (NUEVO) ---------- */
+  /* ---------- Desktop Navigation ---------- */
   .desktop-nav {
     display: none;
     gap: 8px;
@@ -110,7 +119,7 @@
     background: transparent; border: none;
     color: var(--muted); padding: 8px 16px; border-radius: 99px;
     cursor: pointer; font-family: var(--font); font-weight: 700; font-size: 0.85rem;
-    display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px; transition: all 0.3s ease;
   }
   .desktop-nav-btn.active {
     background: var(--accent-soft); color: var(--accent-bright); 
@@ -135,6 +144,7 @@
   .stat-value small { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-left: 2px; }
   .stat-card.accent { border-color: rgba(255,0,127,0.28); background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 90%); }
   body.mode-nutrition .stat-card.accent { border-color: rgba(16,185,129,0.28); }
+  body.mode-nutrition.mode-economy .stat-card.accent { border-color: rgba(245,158,11,0.28); }
   .stat-card.accent .stat-label, .stat-card.accent .stat-value { color: var(--accent-bright); }
   .stat-card.accent .stat-label svg { color: var(--accent-bright); }
 
@@ -156,7 +166,7 @@
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     background: var(--surface); border: 1px solid var(--border);
     margin: 14px 16px 0; padding: 13px 14px 13px 16px; border-radius: var(--radius);
-    transition: border-color .25s ease, background .25s ease;
+    transition: border-color .3s ease, background .3s ease;
   }
   .toggle-container.on { border-color: rgba(255,59,48,0.4); background: linear-gradient(180deg, var(--red-soft) 0%, var(--surface) 100%); }
   .toggle-container.nutrition-toggle { border-color: var(--accent); background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 100%); }
@@ -164,10 +174,10 @@
   .toggle-icon {
     width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
     background: var(--surface-2); border: 1px solid var(--border);
-    display: grid; place-items: center; color: var(--muted); transition: all .25s ease;
+    display: grid; place-items: center; color: var(--muted); transition: all .3s ease;
   }
   .toggle-container.on .toggle-icon { background: var(--red-soft); border-color: rgba(255,59,48,0.4); color: var(--red); }
-  .toggle-container.nutrition-toggle .toggle-icon { background: var(--accent-soft); border-color: rgba(16,185,129,0.4); color: var(--accent-bright); }
+  .toggle-container.nutrition-toggle .toggle-icon { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-bright); }
   .toggle-text { min-width: 0; }
   .toggle-label { font-size: 0.85rem; color: var(--text); font-weight: 700; letter-spacing: -0.1px; }
   .toggle-sub { font-size: 0.7rem; color: var(--muted); font-weight: 500; margin-top: 2px; }
@@ -211,6 +221,7 @@
   .tab.today::before { content: ""; position: absolute; top: 4px; right: 6px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
   .tab.active { color: var(--accent-bright); background: var(--accent-soft); border-color: rgba(255,0,127,0.35); }
   body.mode-nutrition .tab.active { border-color: rgba(16,185,129,0.35); }
+  body.mode-nutrition.mode-economy .tab.active { border-color: rgba(245,158,11,0.35); }
   .tab.active .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
   .tab.done .dot { background: #2ecc71; }
   .tab:active { transform: scale(0.94); }
@@ -237,7 +248,7 @@
   .block-icon {
     width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
     background: var(--surface-2); border: 1px solid var(--border);
-    display: grid; place-items: center; color: var(--accent-bright); transition: color 0.4s ease;
+    display: grid; place-items: center; color: var(--accent-bright); transition: color 0.4s ease, background 0.4s ease, border-color 0.4s ease;
   }
   .block h3 { margin: 0; font-size: 0.98rem; font-weight: 700; color: var(--text); letter-spacing: -0.2px; line-height: 1.25; }
   .block .sub { font-size: 0.7rem; color: var(--muted); font-weight: 500; margin-top: 2px; }
@@ -251,8 +262,10 @@
 
   .block.focus { border-color: rgba(255,0,127,0.35); background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 100%); }
   body.mode-nutrition .block.focus { border-color: rgba(16,185,129,0.35); }
+  body.mode-nutrition.mode-economy .block.focus { border-color: rgba(245,158,11,0.35); }
   .block.focus .block-icon { background: var(--accent-soft); border-color: rgba(255,0,127,0.35); }
   body.mode-nutrition .block.focus .block-icon { border-color: rgba(16,185,129,0.35); }
+  body.mode-nutrition.mode-economy .block.focus .block-icon { border-color: rgba(245,158,11,0.35); }
   .block.focus h3 { color: var(--accent-bright); }
 
   .item {
@@ -346,7 +359,6 @@
     .brand-mark { width: 50px; height: 50px; border-radius: 16px; }
     .brand-title { font-size: 1.35rem; }
     
-    /* Mostrar navegación desktop */
     .desktop-nav { display: flex; }
     
     .stats { grid-template-columns: repeat(3, 1fr); padding: 20px 24px 0; gap: 14px; }
@@ -362,7 +374,7 @@
     .blocks-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: start; }
     .block { margin-bottom: 0; border-radius: var(--radius-lg); }
     .block.focus { grid-column: 1 / -1; }
-    .bottom-nav { display: none; } /* Ocultar barra inferior en desktop */
+    .bottom-nav { display: none; }
   }
   @media (min-width: 1100px) {
     .app { max-width: 1040px; }
@@ -433,7 +445,7 @@
       </button>
     </div>
     
-    <!-- Navegación Desktop (NUEVO) -->
+    <!-- Navegación Desktop -->
     <div class="desktop-nav">
       <button class="desktop-nav-btn active" id="deskNavWorkout" onclick="setMode('workout', null, true)">
         <svg><use href="#i-barbell"/></svg> Entrenamiento
@@ -527,7 +539,7 @@
 <script>
 // --- DATOS DE NUTRICIÓN (Con kcal por porción) ---
 const nutritionPlan = {
-  B: { // AHORA ES LA OPCIÓN PRINCIPAL (Default)
+  B: { // OPCIÓN PRINCIPAL (Default)
     name: "Opción B: Mixta / Full",
     sub: "Incluye carne magra. Estándar recomendado.",
     total: { kcal: 2160, pro: 133, car: 210, fat: 68 },
@@ -663,10 +675,9 @@ const routine = {
 };
 
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
-const KEY = "nba_workout_pro_v9";
+const KEY = "nba_workout_pro_v10";
 
 let currentMode = localStorage.getItem('mode') || 'workout';
-// CAMBIO: Ahora el default es 'B' (Mixta/Full)
 let nutritionOption = localStorage.getItem('nutritionOption') || 'B';
 let currentDay = new Date().getDay() || 7;
 let today = currentDay;
@@ -692,6 +703,13 @@ function setMode(mode, btn, isDesktop = false) {
 
   if (mode === 'nutrition') {
     document.body.classList.add('mode-nutrition');
+    // Aplicar tema de economía si corresponde
+    if (nutritionOption === 'A') {
+      document.body.classList.add('mode-economy');
+    } else {
+      document.body.classList.remove('mode-economy');
+    }
+    
     document.getElementById('header-icon').setAttribute('href', '#i-apple');
     document.querySelector('.brand-title .league').textContent = 'NUTRI';
     document.getElementById('tagline').textContent = 'Déficit controlado · Pesos en cocido';
@@ -700,11 +718,10 @@ function setMode(mode, btn, isDesktop = false) {
     document.getElementById('tabsContainer').style.display = 'none';
     document.getElementById('navDeload').style.display = 'none';
     
-    // Actualizar switch de opción
     document.getElementById('nutriOptionSwitch').checked = (nutritionOption === 'A');
     updateNutritionToggleUI();
   } else {
-    document.body.classList.remove('mode-nutrition');
+    document.body.classList.remove('mode-nutrition', 'mode-economy');
     document.getElementById('header-icon').setAttribute('href', '#i-barbell');
     document.querySelector('.brand-title .league').textContent = 'NBA';
     document.getElementById('tagline').textContent = 'Fuerza · Explosividad';
@@ -718,9 +735,17 @@ function setMode(mode, btn, isDesktop = false) {
 }
 
 function toggleNutritionOption() {
-  // Si está checked, es A (Económica). Si no, es B (Full)
   nutritionOption = document.getElementById('nutriOptionSwitch').checked ? 'A' : 'B';
   localStorage.setItem('nutritionOption', nutritionOption);
+  
+  if (nutritionOption === 'A') {
+    document.body.classList.add('mode-economy');
+    toast('Modo Ahorro activado 🟠');
+  } else {
+    document.body.classList.remove('mode-economy');
+    toast('Modo Full / Mixto activado 🟢');
+  }
+  
   updateNutritionToggleUI();
   render();
 }
@@ -1037,7 +1062,7 @@ function loadState() {
 
 // --- INICIALIZACIÓN ---
 renderTabs();
-setMode(currentMode, null, false); // Esto renderiza la vista correcta y aplica el tema
+setMode(currentMode, null, false);
 </script>
 </body>
 </html>
