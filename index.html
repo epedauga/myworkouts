@@ -95,6 +95,29 @@
   .icon-btn:hover { color: var(--text); border-color: var(--muted-2); }
   .icon-btn:active { transform: scale(0.94); }
 
+  /* ---------- Desktop Navigation (NUEVO) ---------- */
+  .desktop-nav {
+    display: none;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 4px;
+    background: var(--surface);
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    width: fit-content;
+  }
+  .desktop-nav-btn {
+    background: transparent; border: none;
+    color: var(--muted); padding: 8px 16px; border-radius: 99px;
+    cursor: pointer; font-family: var(--font); font-weight: 700; font-size: 0.85rem;
+    display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+  }
+  .desktop-nav-btn.active {
+    background: var(--accent-soft); color: var(--accent-bright); 
+    box-shadow: 0 2px 8px var(--accent-glow);
+  }
+  .desktop-nav-btn svg { width: 16px; height: 16px; }
+
   /* ---------- Stats strip ---------- */
   .stats { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 10px; padding: 16px 16px 0; }
   .stat-card {
@@ -128,7 +151,7 @@
   .ring-meta .stat-value { font-size: 1rem; }
   .ring-meta .sub { color: var(--muted); font-size: 0.7rem; font-weight: 600; margin-top: 2px; }
 
-  /* ---------- Deload / Option toggle ---------- */
+  /* ---------- Toggle Containers ---------- */
   .toggle-container {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     background: var(--surface); border: 1px solid var(--border);
@@ -281,7 +304,7 @@
   .focus-text svg { color: var(--accent-bright); margin-top: 2px; }
   .focus-text strong { color: var(--text); font-weight: 700; }
 
-  /* ---------- Bottom nav ---------- */
+  /* ---------- Bottom nav (mobile only) ---------- */
   .bottom-nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 200;
     background: rgba(10,10,13,0.92); backdrop-filter: blur(18px) saturate(1.5);
@@ -322,6 +345,10 @@
     .header { border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding-top: 28px; }
     .brand-mark { width: 50px; height: 50px; border-radius: 16px; }
     .brand-title { font-size: 1.35rem; }
+    
+    /* Mostrar navegación desktop */
+    .desktop-nav { display: flex; }
+    
     .stats { grid-template-columns: repeat(3, 1fr); padding: 20px 24px 0; gap: 14px; }
     .stat-card { padding: 16px 18px; border-radius: var(--radius); }
     .toggle-container { margin: 16px 24px 0; padding: 15px 18px; }
@@ -335,7 +362,7 @@
     .blocks-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: start; }
     .block { margin-bottom: 0; border-radius: var(--radius-lg); }
     .block.focus { grid-column: 1 / -1; }
-    .bottom-nav { display: none; }
+    .bottom-nav { display: none; } /* Ocultar barra inferior en desktop */
   }
   @media (min-width: 1100px) {
     .app { max-width: 1040px; }
@@ -405,6 +432,16 @@
         <svg width="20" height="20"><use href="#i-reset"/></svg>
       </button>
     </div>
+    
+    <!-- Navegación Desktop (NUEVO) -->
+    <div class="desktop-nav">
+      <button class="desktop-nav-btn active" id="deskNavWorkout" onclick="setMode('workout', null, true)">
+        <svg><use href="#i-barbell"/></svg> Entrenamiento
+      </button>
+      <button class="desktop-nav-btn" id="deskNavNutrition" onclick="setMode('nutrition', null, true)">
+        <svg><use href="#i-apple"/></svg> Nutrición
+      </button>
+    </div>
   </header>
 
   <section class="stats" aria-label="Resumen">
@@ -453,12 +490,12 @@
     <div class="toggle-info">
       <div class="toggle-icon"><svg width="20" height="20"><use href="#i-apple"/></svg></div>
       <div class="toggle-text">
-        <div class="toggle-label" id="nutriToggleLabel">Opción A: Económica</div>
-        <div class="toggle-sub" id="nutriToggleSub">Base huevo + lentejas. Máximo ahorro.</div>
+        <div class="toggle-label" id="nutriToggleLabel">Opción B: Mixta / Full</div>
+        <div class="toggle-sub" id="nutriToggleSub">Incluye carne magra. Estándar recomendado.</div>
       </div>
     </div>
     <label class="switch">
-      <input type="checkbox" id="nutriOptionSwitch" onchange="toggleNutritionOption()" aria-label="Cambiar opción de nutrición">
+      <input type="checkbox" id="nutriOptionSwitch" onchange="toggleNutritionOption()" aria-label="Activar modo ahorro">
       <span class="slider"></span>
     </label>
   </div>
@@ -488,98 +525,98 @@
 <div class="toast" id="toast"><svg width="16" height="16"><use href="#i-check"/></svg><span id="toastMsg"></span></div>
 
 <script>
-// --- DATOS DE NUTRICIÓN ---
+// --- DATOS DE NUTRICIÓN (Con kcal por porción) ---
 const nutritionPlan = {
-  A: {
-    name: "Opción A: Económica",
-    sub: "Base huevo + lentejas. Máximo ahorro.",
-    total: { kcal: 2050, pro: 119, car: 218, fat: 74 },
+  B: { // AHORA ES LA OPCIÓN PRINCIPAL (Default)
+    name: "Opción B: Mixta / Full",
+    sub: "Incluye carne magra. Estándar recomendado.",
+    total: { kcal: 2160, pro: 133, car: 210, fat: 68 },
     meals: [
       {
         title: "Desayuno", time: "Post-despertar",
         items: [
-          { name: "Huevos enteros", amount: "3 unidades", detail: "Revueltos o cocidos" },
-          { name: "Pan salvado", amount: "60g", detail: "2 rebanadas, tostado" },
-          { name: "Banana", amount: "50g", detail: "½ unidad" }
+          { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "Revueltos o cocidos" },
+          { name: "Pan salvado", amount: "60g", kcal: 150, detail: "2 rebanadas, tostado" },
+          { name: "Banana", amount: "50g", kcal: 45, detail: "½ unidad" }
         ],
-        macros: { kcal: 460, pro: 30, car: 38, fat: 21 }
+        macros: { kcal: 405, pro: 30, car: 38, fat: 21 }
       },
       {
         title: "Almuerzo", time: "Carga principal para entrenar",
         items: [
-          { name: "Huevos enteros", amount: "3 unidades", detail: "" },
-          { name: "Lentejas", amount: "150g", detail: "Peso YA COCIDO, sin embutidos" },
-          { name: "Arroz", amount: "150g", detail: "Peso YA COCIDO (blanco o integral)" },
-          { name: "Verduras mixtas", amount: "150g", detail: "Peso YA COCIDO (zanahoria, calabacín, cebolla)" },
-          { name: "Aceite", amount: "5g", detail: "1 cucharadita para cocinar/saltear" }
+          { name: "Carne magra", amount: "150g", kcal: 240, detail: "Pechuga, lomo o cerdo magro. Peso YA COCIDO" },
+          { name: "Arroz", amount: "200g", kcal: 260, detail: "Peso YA COCIDO (blanco o integral)" },
+          { name: "Verduras mixtas", amount: "150g", kcal: 50, detail: "Peso YA COCIDO (zanahoria, calabacín, cebolla)" },
+          { name: "Aceite", amount: "5g", kcal: 45, detail: "1 cucharadita para cocinar/saltear" }
         ],
-        macros: { kcal: 650, pro: 38, car: 65, fat: 26 }
+        macros: { kcal: 595, pro: 45, car: 60, fat: 11 }
       },
       {
         title: "Snack / Merienda", time: "Pre-entreno o media tarde",
         items: [
-          { name: "Yogur natural", amount: "300g", detail: "Sin azúcar (solo leche y fermentos)" },
-          { name: "Hojuelas de maíz", amount: "40g", detail: "Sin azúcar añadida" },
-          { name: "Manzana", amount: "150g", detail: "1 unidad mediana" }
+          { name: "Yogur natural", amount: "300g", kcal: 180, detail: "Sin azúcar (solo leche y fermentos)" },
+          { name: "Hojuelas de maíz", amount: "40g", kcal: 150, detail: "Sin azúcar añadida" },
+          { name: "Manzana", amount: "150g", kcal: 80, detail: "1 unidad mediana" }
         ],
-        macros: { kcal: 320, pro: 13, car: 55, fat: 6 }
+        macros: { kcal: 410, pro: 13, car: 55, fat: 6 }
       },
       {
         title: "Cena", time: "Recuperación y sueño",
         items: [
-          { name: "Huevos enteros", amount: "3 unidades", detail: "" },
-          { name: "Lentejas", amount: "150g", detail: "Peso YA COCIDO" },
-          { name: "Papa", amount: "200g", detail: "Peso YA COCIDA (hervida o al horno)" },
-          { name: "Verduras", amount: "150g", detail: "Peso YA COCIDO (calabacín, cebolla)" },
-          { name: "Aceite", amount: "5g", detail: "1 cucharadita para cocinar/saltear" }
+          { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "" },
+          { name: "Pasta integral", amount: "200g", kcal: 280, detail: "Peso YA COCIDA (o 200g de papa cocida)" },
+          { name: "Lentejas", amount: "100g", kcal: 120, detail: "Peso YA COCIDO (acompañante ligero)" },
+          { name: "Verduras", amount: "150g", kcal: 50, detail: "Peso YA COCIDO" },
+          { name: "Aceite", amount: "10g", kcal: 90, detail: "2 cucharaditas para cocinar/saltear" }
         ],
-        macros: { kcal: 620, pro: 38, car: 60, fat: 21 }
+        macros: { kcal: 750, pro: 45, car: 57, fat: 30 }
       }
     ]
   },
-  B: {
-    name: "Opción B: Mixta",
-    sub: "Incluye carne magra. Mayor calidad proteica.",
-    total: { kcal: 2100, pro: 135, car: 210, fat: 65 },
+  A: { // OPCIÓN SECUNDARIA (Al activar el switch)
+    name: "Opción A: Económica",
+    sub: "Base huevo + lentejas. Máximo ahorro.",
+    total: { kcal: 2150, pro: 119, car: 218, fat: 74 },
     meals: [
       {
         title: "Desayuno", time: "Post-despertar",
         items: [
-          { name: "Huevos enteros", amount: "3 unidades", detail: "Revueltos o cocidos" },
-          { name: "Pan salvado", amount: "60g", detail: "2 rebanadas, tostado" },
-          { name: "Banana", amount: "50g", detail: "½ unidad" }
+          { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "Revueltos o cocidos" },
+          { name: "Pan salvado", amount: "60g", kcal: 150, detail: "2 rebanadas, tostado" },
+          { name: "Banana", amount: "50g", kcal: 45, detail: "½ unidad" }
         ],
-        macros: { kcal: 460, pro: 30, car: 38, fat: 21 }
+        macros: { kcal: 405, pro: 30, car: 38, fat: 21 }
       },
       {
         title: "Almuerzo", time: "Carga principal para entrenar",
         items: [
-          { name: "Carne magra", amount: "150g", detail: "Pechuga, lomo o cerdo magro. Peso YA COCIDO" },
-          { name: "Arroz", amount: "200g", detail: "Peso YA COCIDO" },
-          { name: "Verduras mixtas", amount: "150g", detail: "Peso YA COCIDO" },
-          { name: "Aceite", amount: "5g", detail: "1 cucharadita para cocinar/saltear" }
+          { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "" },
+          { name: "Lentejas", amount: "150g", kcal: 180, detail: "Peso YA COCIDO, sin embutidos" },
+          { name: "Arroz", amount: "150g", kcal: 195, detail: "Peso YA COCIDO (blanco o integral)" },
+          { name: "Verduras mixtas", amount: "150g", kcal: 50, detail: "Peso YA COCIDO (zanahoria, calabacín, cebolla)" },
+          { name: "Aceite", amount: "5g", kcal: 45, detail: "1 cucharadita para cocinar/saltear" }
         ],
-        macros: { kcal: 550, pro: 45, car: 60, fat: 11 }
+        macros: { kcal: 680, pro: 38, car: 65, fat: 26 }
       },
       {
         title: "Snack / Merienda", time: "Pre-entreno o media tarde",
         items: [
-          { name: "Yogur natural", amount: "300g", detail: "Sin azúcar" },
-          { name: "Hojuelas de maíz", amount: "40g", detail: "Sin azúcar añadida" },
-          { name: "Manzana", amount: "150g", detail: "1 unidad mediana" }
+          { name: "Yogur natural", amount: "300g", kcal: 180, detail: "Sin azúcar (solo leche y fermentos)" },
+          { name: "Hojuelas de maíz", amount: "40g", kcal: 150, detail: "Sin azúcar añadida" },
+          { name: "Manzana", amount: "150g", kcal: 80, detail: "1 unidad mediana" }
         ],
-        macros: { kcal: 320, pro: 13, car: 55, fat: 6 }
+        macros: { kcal: 410, pro: 13, car: 55, fat: 6 }
       },
       {
         title: "Cena", time: "Recuperación y sueño",
         items: [
-          { name: "Huevos enteros", amount: "3 unidades", detail: "" },
-          { name: "Pasta integral", amount: "200g", detail: "Peso YA COCIDA (o 200g de papa cocida)" },
-          { name: "Lentejas", amount: "100g", detail: "Peso YA COCIDO (acompañante ligero)" },
-          { name: "Verduras", amount: "150g", detail: "Peso YA COCIDO" },
-          { name: "Aceite", amount: "10g", detail: "2 cucharaditas para cocinar/saltear" }
+          { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "" },
+          { name: "Lentejas", amount: "150g", kcal: 180, detail: "Peso YA COCIDO" },
+          { name: "Papa", amount: "200g", kcal: 170, detail: "Peso YA COCIDA (hervida o al horno)" },
+          { name: "Verduras", amount: "150g", kcal: 50, detail: "Peso YA COCIDO (calabacín, cebolla)" },
+          { name: "Aceite", amount: "5g", kcal: 45, detail: "1 cucharadita para cocinar/saltear" }
         ],
-        macros: { kcal: 770, pro: 47, car: 57, fat: 27 }
+        macros: { kcal: 655, pro: 38, car: 60, fat: 21 }
       }
     ]
   }
@@ -626,25 +663,32 @@ const routine = {
 };
 
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
-const KEY = "nba_workout_pro_v8";
+const KEY = "nba_workout_pro_v9";
 
 let currentMode = localStorage.getItem('mode') || 'workout';
-let nutritionOption = localStorage.getItem('nutritionOption') || 'A';
+// CAMBIO: Ahora el default es 'B' (Mixta/Full)
+let nutritionOption = localStorage.getItem('nutritionOption') || 'B';
 let currentDay = new Date().getDay() || 7;
 let today = currentDay;
 
 // --- FUNCIONES DE RENDERIZADO ---
-function setMode(mode, btn) {
+function setMode(mode, btn, isDesktop = false) {
   currentMode = mode;
   localStorage.setItem('mode', mode);
   
+  // Actualizar botones móviles
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  if (btn) {
+  if (btn && !isDesktop) {
     btn.classList.add('active');
-  } else {
+  } else if (!isDesktop) {
     if (mode === 'workout') document.getElementById('navWorkout').classList.add('active');
     if (mode === 'nutrition') document.getElementById('navNutrition').classList.add('active');
   }
+
+  // Actualizar botones desktop
+  document.querySelectorAll('.desktop-nav-btn').forEach(b => b.classList.remove('active'));
+  if (mode === 'workout') document.getElementById('deskNavWorkout').classList.add('active');
+  if (mode === 'nutrition') document.getElementById('deskNavNutrition').classList.add('active');
 
   if (mode === 'nutrition') {
     document.body.classList.add('mode-nutrition');
@@ -657,7 +701,7 @@ function setMode(mode, btn) {
     document.getElementById('navDeload').style.display = 'none';
     
     // Actualizar switch de opción
-    document.getElementById('nutriOptionSwitch').checked = (nutritionOption === 'B');
+    document.getElementById('nutriOptionSwitch').checked = (nutritionOption === 'A');
     updateNutritionToggleUI();
   } else {
     document.body.classList.remove('mode-nutrition');
@@ -674,7 +718,8 @@ function setMode(mode, btn) {
 }
 
 function toggleNutritionOption() {
-  nutritionOption = document.getElementById('nutriOptionSwitch').checked ? 'B' : 'A';
+  // Si está checked, es A (Económica). Si no, es B (Full)
+  nutritionOption = document.getElementById('nutriOptionSwitch').checked ? 'A' : 'B';
   localStorage.setItem('nutritionOption', nutritionOption);
   updateNutritionToggleUI();
   render();
@@ -733,8 +778,10 @@ function renderNutrition() {
       html += `
         <div class="item" style="cursor: default;">
           <div style="flex:1">
-            <div style="font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 2px;">
-              ${item.name} <span style="color: var(--accent-bright); font-weight: 700;">${item.amount}</span>
+            <div style="font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+              ${item.name} 
+              <span style="color: var(--accent-bright); font-weight: 700;">${item.amount}</span>
+              <span style="font-size: 0.7rem; font-weight: 700; color: var(--accent-bright); background: var(--accent-soft); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1);">${item.kcal} kcal</span>
             </div>
             ${item.detail ? `<div style="font-size: 0.75rem; color: var(--muted);">${item.detail}</div>` : ''}
           </div>
@@ -990,7 +1037,7 @@ function loadState() {
 
 // --- INICIALIZACIÓN ---
 renderTabs();
-setMode(currentMode, null); // Esto renderiza la vista correcta y aplica el tema
+setMode(currentMode, null, false); // Esto renderiza la vista correcta y aplica el tema
 </script>
 </body>
 </html>
