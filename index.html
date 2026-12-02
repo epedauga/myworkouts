@@ -57,10 +57,16 @@
   .stat-label svg { color:var(--muted-2); }
   .stat-card.primary .stat-label { color:var(--accent-bright); }
   .stat-card.primary .stat-label svg { color:var(--accent-bright); }
+  /* CENTRADO del valor primario */
+  .stat-card.primary .stat-value {
+    font-size:1.4rem; font-weight:800; letter-spacing:-0.5px; line-height:1.1;
+    color:var(--accent-bright); text-align:center;
+    display:flex; align-items:center; justify-content:center;
+    flex:1; white-space:nowrap;
+  }
+  .stat-card.primary .stat-value small { color:var(--accent-bright); opacity:0.7; font-size:0.62rem; font-weight:600; margin-left:2px; }
   .stat-value { font-size:1.3rem; font-weight:800; letter-spacing:-0.5px; line-height:1; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .stat-card.primary .stat-value { color:var(--accent-bright); }
   .stat-value small { font-size:0.62rem; color:var(--muted); font-weight:600; margin-left:2px; }
-  .stat-card.primary .stat-value small { color:var(--accent-bright); opacity:0.7; }
   .stat-rows { display:flex; flex-direction:column; gap:6px; }
   .stat-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .stat-row-label { font-size:0.6rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; white-space:nowrap; }
@@ -230,7 +236,7 @@
   .stepper { display:flex; align-items:center; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
   .stepper button { width:34px; height:34px; background:transparent; border:none; color:var(--accent-bright); font-size:1.1rem; font-weight:800; cursor:pointer; font-family:var(--font); }
   .stepper button:active { background:var(--accent-soft); }
-  .stepper span { min-width:46px; text-align:center; font-size:0.85rem; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums; }
+  .stepper span { min-width:54px; text-align:center; font-size:0.85rem; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums; }
   .timer-preview { text-align:center; font-size:0.72rem; color:var(--muted); font-weight:600; margin-bottom:14px; }
   .timer-preview strong { color:var(--accent-bright); }
   .timer-controls { display:flex; flex-direction:column; gap:10px; }
@@ -460,7 +466,7 @@ const routine = {
 
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v19";
+const KEY = "nba_workout_pro_v20";
 const SLEEP_KEY = "nba_sleep_data_v1";
 const TIMER_KEY = "nba_timer_cfg_v1";
 
@@ -483,41 +489,75 @@ function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#day-${d} .item input[type="checkbox"]`).forEach(cb=>{total++; if(cb.checked)done++;}); return {total,done}; }
 
-/* ================= AUDIO (Web Audio API) ================= */
+/* ================= AUDIO ================= */
 let audioCtx=null, soundOn=true;
 function ensureAudio(){ if(!audioCtx){ try { audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} } if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); }
 function beep(freq,dur,vol){ if(!soundOn||!audioCtx) return; const o=audioCtx.createOscillator(); const g=audioCtx.createGain(); o.type='sine'; o.frequency.value=freq; o.connect(g); g.connect(audioCtx.destination); const t=audioCtx.currentTime; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.start(t); o.stop(t+dur); }
+function beepStart(){ beep(880,0.12,0.35); setTimeout(()=>beep(1100,0.18,0.35),140); }
 function beepWork(){ beep(880,0.18,0.4); }
 function beepRest(){ beep(440,0.22,0.4); }
 function beepFinish(){ beep(660,0.15,0.5); setTimeout(()=>beep(660,0.15,0.5),200); setTimeout(()=>beep(990,0.3,0.5),400); }
-function beepTick(){ beep(520,0.08,0.2); }
+function beepTick(){ beep(520,0.08,0.25); }
 
-/* ================= TIMER STATE ================= */
+/* ================= TIMER ================= */
+const REST_OPTIONS = [10, 20, 30, 60, 90]; // en segundos
+function fmtRest(s){ if(s<60) return `${s}s`; const m=s/60; return m===Math.floor(m)?`${m}m`:`${Math.floor(m)}:${String(s%60).padStart(2,'0')}`; }
+function fmtWorkMin(m){ return `${m}m`; }
+
 let timerCfg = loadTimerCfg();
-let timerState = { running:false, mode:timerCfg.mode, phase:'work', workLeft:timerCfg.work, restLeft:timerCfg.rest, round:1, interval:null };
-function loadTimerCfg(){ try { const c=JSON.parse(localStorage.getItem(TIMER_KEY)); if(c&&c.work!=null) return c; } catch(e){} return {mode:'intervals',work:40,rest:20,rounds:8,countdown:300}; }
+let timerState = { running:false, mode:timerCfg.mode, phase:'work', workLeft:timerCfg.work*60, restLeft:timerCfg.rest, round:1, interval:null, countdownLeft:timerCfg.countdown, lastBeepSec:-1 };
+function loadTimerCfg(){ try { const c=JSON.parse(localStorage.getItem(TIMER_KEY)); if(c&&c.work!=null) return c; } catch(e){} return {mode:'intervals',work:5,rest:20,rounds:8,countdown:300}; }
 function saveTimerCfg(){ localStorage.setItem(TIMER_KEY, JSON.stringify(timerCfg)); }
 function fmt(s){ const m=Math.floor(s/60); const sec=s%60; return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`; }
-function timerTotalSeconds(){ if(timerState.mode==='countdown') return timerCfg.countdown; return (timerCfg.work+timerCfg.rest)*timerCfg.rounds; }
-function timerStart(){ ensureAudio(); if(timerState.running) return; if(timerState.phase==='done') timerReset(); timerState.running=true; timerState.interval=setInterval(timerTick,1000); renderTimer(); }
+function timerTotalSeconds(){ if(timerState.mode==='countdown') return timerCfg.countdown; return (timerCfg.work*60+timerCfg.rest)*timerCfg.rounds; }
+function timerStart(){
+  ensureAudio();
+  if(timerState.running) return;
+  if(timerState.phase==='done') timerReset();
+  timerState.running=true;
+  timerState.lastBeepSec=-1;
+  beepStart(); // beep al activar
+  timerState.interval=setInterval(timerTick,1000);
+  renderTimer();
+}
 function timerPause(){ timerState.running=false; clearInterval(timerState.interval); renderTimer(); }
-function timerReset(){ timerState.running=false; clearInterval(timerState.interval); timerState.phase=timerState.mode==='countdown'?'work':'work'; timerState.workLeft=timerCfg.work; timerState.restLeft=timerCfg.rest; timerState.round=1; if(timerState.mode==='countdown') timerState.countdownLeft=timerCfg.countdown; renderTimer(); }
-function timerAddRest(){ if(timerState.mode==='countdown'){ timerState.countdownLeft=(timerState.countdownLeft||timerCfg.countdown)+15; } else { timerState.restLeft=timerCfg.rest+15; } beepTick(); renderTimer(); }
+function timerReset(){ timerState.running=false; clearInterval(timerState.interval); timerState.phase='work'; timerState.workLeft=timerCfg.work*60; timerState.restLeft=timerCfg.rest; timerState.round=1; timerState.countdownLeft=timerCfg.countdown; timerState.lastBeepSec=-1; renderTimer(); }
+function timerAddRest(){
+  if(timerState.mode==='countdown'){ timerState.countdownLeft=(timerState.countdownLeft||timerCfg.countdown)+15; }
+  else { timerState.restLeft=timerCfg.rest+15; }
+  beepTick(); renderTimer();
+}
 function timerTick(){
   if(timerState.mode==='countdown'){
-    timerState.countdownLeft--; if(timerState.countdownLeft<=0){ timerState.countdownLeft=0; timerState.phase='done'; timerPause(); beepFinish(); renderTimer(); return; }
-    if(timerState.countdownLeft<=3) beepTick();
+    timerState.countdownLeft--;
+    if(timerState.countdownLeft===5) beepTick(); // 5s antes
+    if(timerState.countdownLeft<=0){ timerState.countdownLeft=0; timerState.phase='done'; timerPause(); beepFinish(); renderTimer(); return; }
   } else {
     if(timerState.phase==='work'){
-      timerState.workLeft--; if(timerState.workLeft<=0){ if(timerState.round>=timerCfg.rounds){ timerState.phase='done'; timerPause(); beepFinish(); renderTimer(); return; } timerState.phase='rest'; timerState.restLeft=timerCfg.rest; beepWork(); }
+      timerState.workLeft--;
+      if(timerState.workLeft===5) beepTick(); // 5s antes
+      if(timerState.workLeft<=0){
+        if(timerState.round>=timerCfg.rounds){ timerState.phase='done'; timerPause(); beepFinish(); renderTimer(); return; }
+        timerState.phase='rest'; timerState.restLeft=timerCfg.rest; beepWork();
+      }
     } else {
-      timerState.restLeft--; if(timerState.restLeft<=0){ timerState.round++; timerState.phase='work'; timerState.workLeft=timerCfg.work; beepRest(); }
+      timerState.restLeft--;
+      if(timerState.restLeft===5) beepTick(); // 5s antes
+      if(timerState.restLeft<=0){ timerState.round++; timerState.phase='work'; timerState.workLeft=timerCfg.work*60; beepRest(); }
     }
   }
   renderTimerLive();
 }
 function setTimerMode(m){ timerCfg.mode=m; timerState.mode=m; saveTimerCfg(); timerReset(); renderTimer(); }
-function stepTimer(field,delta){ timerCfg[field]=Math.max(5,(timerCfg[field]||0)+delta); saveTimerCfg(); timerReset(); renderTimer(); }
+function stepWork(delta){ timerCfg.work=Math.max(1,timerCfg.work+delta); saveTimerCfg(); timerReset(); renderTimer(); }
+function stepRest(dir){
+  const idx=REST_OPTIONS.indexOf(timerCfg.rest);
+  const newIdx=Math.max(0,Math.min(REST_OPTIONS.length-1,idx+dir));
+  timerCfg.rest=REST_OPTIONS[newIdx];
+  saveTimerCfg(); timerReset(); renderTimer();
+}
+function stepRounds(delta){ timerCfg.rounds=Math.max(1,timerCfg.rounds+delta); saveTimerCfg(); timerReset(); renderTimer(); }
+function stepCountdown(delta){ timerCfg.countdown=Math.max(30,timerCfg.countdown+delta); saveTimerCfg(); timerReset(); renderTimer(); }
 
 /* ================= RENDER STATS ================= */
 function updateSecondaryStat(mode,data){
@@ -542,14 +582,11 @@ function renderWorkout(){
   const content=document.getElementById('content');
   const isDeload=document.getElementById('deload').checked;
   const {total,done}=dayStats(currentDay);
-  const pct=total?Math.round(done/total*100):0;
   let mins=0; routine[currentDay].forEach(s=>{const m=s.meta.match(/(\d+)\s*min/i); if(m)mins+=parseInt(m[1]);});
   document.getElementById('statDay').textContent=DAYS[currentDay-1];
   document.getElementById('statLabel').textContent='HOY';
   document.getElementById('statTimeLabel').textContent='TIEMPO';
   updateSecondaryStat('workout',{done,total,mins});
-  const C=119.4;
-  document.getElementById('ringFg')&&0;
   let html=`<div class="day-head"><h2 class="day-title">${DAYS[currentDay-1]}</h2><span class="day-date">${currentDay===today?'Día Actual':'Sesión programada'}</span></div><div class="blocks-grid">`;
   routine[currentDay].forEach((section,sIdx)=>{
     const isFocus=section.type==='focus'; const icon=ICONS[section.key]||"#i-target";
@@ -634,7 +671,7 @@ function renderTimer(){
   const content=document.getElementById('content');
   const m=timerState.mode;
   const total=timerTotalSeconds();
-  document.getElementById('statDay').textContent=m==='countdown'?fmt(timerCfg.countdown):`${timerCfg.work}×${timerCfg.rounds}`;
+  document.getElementById('statDay').textContent=m==='countdown'?fmt(timerCfg.countdown):`${timerCfg.work}m×${timerCfg.rounds}`;
   document.getElementById('statLabel').textContent='TIMER';
   document.getElementById('statTimeLabel').textContent='CONFIG';
   updateSecondaryStat('timer',{modeLabel:m==='countdown'?'Regresiva':'Intervalos',total:fmt(total)});
@@ -647,19 +684,20 @@ function renderTimer(){
     phaseText=timerState.phase==='done'?'COMPLETO':(timerState.running?'EN CURSO':'LISTO'); phaseClass=timerState.phase==='done'?'phase-done':'';
   } else {
     if(timerState.phase==='done'){ timeStr='00:00'; progress=0; phaseText='COMPLETO'; phaseClass='phase-done'; }
-    else if(timerState.phase==='work'){ timeStr=fmt(timerState.workLeft); progress=timerCfg.work?timerState.workLeft/timerCfg.work:0; phaseText='TRABAJO'; phaseClass=''; }
+    else if(timerState.phase==='work'){ timeStr=fmt(timerState.workLeft); progress=timerCfg.work*60?timerState.workLeft/(timerCfg.work*60):0; phaseText='TRABAJO'; phaseClass=''; }
     else { timeStr=fmt(timerState.restLeft); progress=timerCfg.rest?timerState.restLeft/timerCfg.rest:0; phaseText='DESCANSO'; phaseClass='phase-rest'; }
   }
   const offset=CIRC-(CIRC*progress);
 
   let cfgRows='';
   if(m==='countdown'){
-    cfgRows=`<div class="timer-config-row"><div><div class="timer-config-label">Tiempo total</div><div class="timer-config-sub">Cuenta regresiva</div></div><div class="stepper"><button onclick="stepTimer('countdown',-30)">−</button><span>${fmt(timerCfg.countdown)}</span><button onclick="stepTimer('countdown',30)">+</button></div></div>`;
+    cfgRows=`<div class="timer-config-row"><div><div class="timer-config-label">Tiempo total</div><div class="timer-config-sub">Cuenta regresiva</div></div><div class="stepper"><button onclick="stepCountdown(-30)">−</button><span>${fmt(timerCfg.countdown)}</span><button onclick="stepCountdown(30)">+</button></div></div>`;
   } else {
+    const restIdx=REST_OPTIONS.indexOf(timerCfg.rest);
     cfgRows=`
-      <div class="timer-config-row"><div><div class="timer-config-label">Trabajo</div><div class="timer-config-sub">por ronda</div></div><div class="stepper"><button onclick="stepTimer('work',-5)">−</button><span>${timerCfg.work}s</span><button onclick="stepTimer('work',5)">+</button></div></div>
-      <div class="timer-config-row"><div><div class="timer-config-label">Descanso</div><div class="timer-config-sub">entre rondas</div></div><div class="stepper"><button onclick="stepTimer('rest',-5)">−</button><span>${timerCfg.rest}s</span><button onclick="stepTimer('rest',5)">+</button></div></div>
-      <div class="timer-config-row"><div><div class="timer-config-label">Rondas</div><div class="timer-config-sub">repeticiones</div></div><div class="stepper"><button onclick="stepTimer('rounds',-1)">−</button><span>${timerCfg.rounds}</span><button onclick="stepTimer('rounds',1)">+</button></div></div>`;
+      <div class="timer-config-row"><div><div class="timer-config-label">Trabajo</div><div class="timer-config-sub">por ronda</div></div><div class="stepper"><button onclick="stepWork(-1)">−</button><span>${fmtWorkMin(timerCfg.work)}</span><button onclick="stepWork(1)">+</button></div></div>
+      <div class="timer-config-row"><div><div class="timer-config-label">Descanso</div><div class="timer-config-sub">entre rondas</div></div><div class="stepper"><button onclick="stepRest(-1)">−</button><span>${fmtRest(timerCfg.rest)}</span><button onclick="stepRest(1)">+</button></div></div>
+      <div class="timer-config-row"><div><div class="timer-config-label">Rondas</div><div class="timer-config-sub">repeticiones</div></div><div class="stepper"><button onclick="stepRounds(-1)">−</button><span>${timerCfg.rounds}</span><button onclick="stepRounds(1)">+</button></div></div>`;
   }
 
   const playIcon=timerState.running?'#i-pause':'#i-play';
@@ -667,7 +705,7 @@ function renderTimer(){
   const roundInfo=m==='intervals'?`<div class="timer-round">Ronda ${Math.min(timerState.round,timerCfg.rounds)} / ${timerCfg.rounds}</div>`:'';
 
   content.innerHTML=`
-    <div class="day-head"><h2 class="day-title">Timer</h2><span class="day-date">Estilo SmartWOD</span></div>
+    <div class="day-head"><h2 class="day-title">Timer</h2><span class="day-date">Entrenamiento</span></div>
     <div class="timer-card">
       <div class="timer-modes">
         <button class="timer-mode-btn ${m==='intervals'?'active':''}" onclick="setTimerMode('intervals')">Intervalos</button>
@@ -704,7 +742,7 @@ function renderTimerLive(){
   if(m==='countdown'){
     const left=timerState.countdownLeft; timeStr=fmt(left); progress=timerCfg.countdown?left/timerCfg.countdown:0; phaseText=timerState.phase==='done'?'COMPLETO':'EN CURSO'; phaseClass='';
   } else {
-    if(timerState.phase==='work'){ timeStr=fmt(timerState.workLeft); progress=timerCfg.work?timerState.workLeft/timerCfg.work:0; phaseText='TRABAJO'; phaseClass=''; }
+    if(timerState.phase==='work'){ timeStr=fmt(timerState.workLeft); progress=timerCfg.work*60?timerState.workLeft/(timerCfg.work*60):0; phaseText='TRABAJO'; phaseClass=''; }
     else if(timerState.phase==='rest'){ timeStr=fmt(timerState.restLeft); progress=timerCfg.rest?timerState.restLeft/timerCfg.rest:0; phaseText='DESCANSO'; phaseClass='phase-rest'; }
     else { timeStr='00:00'; progress=0; phaseText='COMPLETO'; phaseClass='phase-done'; }
   }
