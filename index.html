@@ -484,11 +484,12 @@ const routine = {
 
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v29";
+const KEY = "nba_workout_pro_v30";
 const SLEEP_KEY = "nba_sleep_data_v2";
-const TIMER_KEY = "nba_timer_cfg_v5";
+const TIMER_KEY = "nba_timer_cfg_v6";
 
-let currentMode = localStorage.getItem('mode') || 'workout';
+// SIEMPRE iniciar en rutina, sin leer del localStorage
+let currentMode = 'workout';
 let nutritionOption = localStorage.getItem('nutritionOption') || 'B';
 let currentDay = new Date().getDay() || 7;
 let today = currentDay;
@@ -514,30 +515,41 @@ function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>{ if(cb.id.startsWith(`d${d}-`)){ total++; if(cb.checked)done++; } }); return {total,done}; }
 
-/* ================= AUDIO (CrossFit/Competencia - UN SOLO BUZZER SOSTENIDO) ================= */
+/* ================= AUDIO (SmartWOD style) ================= */
 let audioCtx=null, soundOn=true;
 function ensureAudio(){
   if(!audioCtx){ try { audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
   if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
 }
 
-function buzzer(freq, dur, vol, when){
+// Buzzer estilo SmartWOD: square wave con armónicos para sonar como bocina electrónica
+function smartBuzzer(freq, dur, vol, when){
   if(!soundOn||!audioCtx) return;
   when = when||0;
   const t = audioCtx.currentTime + when;
-  const o = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  o.type = 'sawtooth';
-  o.frequency.setValueAtTime(freq, t);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(vol, t + 0.02);
-  g.gain.setValueAtTime(vol, t + dur * 0.85);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(audioCtx.destination);
-  o.start(t); o.stop(t + dur + 0.05);
+  // Fundamental
+  const o1 = audioCtx.createOscillator();
+  const g1 = audioCtx.createGain();
+  o1.type = 'square';
+  o1.frequency.setValueAtTime(freq, t);
+  g1.gain.setValueAtTime(vol, t);
+  g1.gain.setValueAtTime(vol, t + dur * 0.85);
+  g1.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o1.connect(g1); g1.connect(audioCtx.destination);
+  o1.start(t); o1.stop(t + dur + 0.05);
+  // Armónico para dar cuerpo
+  const o2 = audioCtx.createOscillator();
+  const g2 = audioCtx.createGain();
+  o2.type = 'sawtooth';
+  o2.frequency.setValueAtTime(freq * 0.5, t);
+  g2.gain.setValueAtTime(vol * 0.4, t);
+  g2.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o2.connect(g2); g2.connect(audioCtx.destination);
+  o2.start(t); o2.stop(t + dur + 0.05);
 }
 
-function tick(freq, dur, vol, when){
+// Tick corto para countdown
+function smartTick(freq, dur, vol, when){
   if(!soundOn||!audioCtx) return;
   when = when||0;
   const t = audioCtx.currentTime + when;
@@ -546,40 +558,41 @@ function tick(freq, dur, vol, when){
   o.type = 'square';
   o.frequency.setValueAtTime(freq, t);
   g.gain.setValueAtTime(vol, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g); g.connect(audioCtx.destination);
   o.start(t); o.stop(t + dur + 0.02);
 }
 
-// UN SOLO buzzer sostenido ~2 segundos (inicio)
+// Inicio: 3-2-1-GO estilo SmartWOD
 function beepStart(){
-  buzzer(800, 2.0, 0.9, 0);
+  smartTick(1800, 0.12, 0.7, 0);
+  smartTick(1800, 0.12, 0.7, 0.25);
+  smartTick(1800, 0.12, 0.7, 0.5);
+  smartBuzzer(600, 0.6, 0.85, 0.75);
 }
 
-// Tick agudo para countdown
+// Últimos 5 segundos: tick agudo
 function beepFinalCountdown(){
-  tick(2000, 0.08, 0.7);
+  smartTick(2200, 0.06, 0.75);
 }
 
-// Fin trabajo: buzzer grave sostenido
+// Fin trabajo (pasa a descanso): buzzer grave sostenido
 function beepWork(){
-  buzzer(220, 1.2, 0.85);
+  smartBuzzer(300, 1.5, 0.85);
 }
 
-// Fin descanso: buzzer agudo sostenido
+// Fin descanso (pasa a trabajo): buzzer agudo sostenido
 function beepRest(){
-  buzzer(1200, 1.0, 0.85);
+  smartBuzzer(1400, 1.2, 0.85);
 }
 
-// UN SOLO buzzer sostenido ~2.5 segundos (final)
+// Final: buzzer largo tipo bocina de competencia
 function beepFinish(){
-  buzzer(440, 2.5, 0.95, 0);
+  smartBuzzer(500, 2.5, 0.95);
 }
 
 /* ================= TIMER ================= */
-// Trabajo y regresiva: hasta 10 minutos
 const TIME_OPTIONS = [15, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600];
-// Descanso: hasta 3 minutos
 const REST_OPTIONS = [15, 30, 45, 60, 90, 120, 150, 180];
 
 function fmtTime(s){
@@ -588,11 +601,14 @@ function fmtTime(s){
   return m === Math.floor(m) ? `${m}m` : `${Math.floor(m)}:${pad2(s%60)}`;
 }
 
+// SIEMPRE iniciar en intervalos, sin leer el mode del localStorage
 const TIMER_DEFAULTS = { mode:'intervals', work:15, rest:15, rounds:1, countdown:15 };
 
 let timerCfg = loadTimerCfg();
+// Forzar modo intervalos al cargar
+timerCfg.mode = 'intervals';
 let timerCfgInitial = JSON.parse(JSON.stringify(timerCfg));
-let timerState = { running:false, mode:timerCfg.mode, phase:'work', workLeft:timerCfg.work, restLeft:timerCfg.rest, round:1, interval:null, countdownLeft:timerCfg.countdown, lastCountdownSec:-1 };
+let timerState = { running:false, mode:'intervals', phase:'work', workLeft:timerCfg.work, restLeft:timerCfg.rest, round:1, interval:null, countdownLeft:timerCfg.countdown, lastCountdownSec:-1 };
 
 function loadTimerCfg(){
   try {
@@ -984,7 +1000,8 @@ function renderTimerLive(){
 function toggleSound(){ soundOn=!soundOn; ensureAudio(); renderTimer(); }
 
 function setMode(mode,btn,isDesktop=false){
-  currentMode=mode; localStorage.setItem('mode',mode);
+  currentMode=mode;
+  // NO guardar el modo en localStorage para que siempre inicie en rutina
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   if(btn&&!isDesktop) btn.classList.add('active');
   else if(!isDesktop){ const map={workout:'navWorkout',nutrition:'navNutrition',sleep:'navSleep',timer:'navTimer'}; if(map[mode]) document.getElementById(map[mode]).classList.add('active'); }
@@ -1058,7 +1075,7 @@ function applyRemoteState(state){ syncing=true; try{ const dl=!!state.deload; co
 
 timerState.countdownLeft=timerCfg.countdown;
 renderTabs();
-setMode(currentMode,null,false);
+setMode('workout',null,false);
 </script>
 </body>
 </html>
