@@ -515,7 +515,7 @@ function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>{ if(cb.id.startsWith(`d${d}-`)){ total++; if(cb.checked)done++; } }); return {total,done}; }
 
-/* ================= AUDIO (SmartWOD style + voces) ================= */
+/* ================= AUDIO (SmartWOD style + voces graves) ================= */
 let audioCtx=null, soundOn=true;
 
 function ensureAudio(){
@@ -525,22 +525,23 @@ function ensureAudio(){
 
 function speak(text, delay){
   if(!soundOn || !('speechSynthesis' in window)) return;
-  // Cancelar cualquier speech previo para evitar cola
   window.speechSynthesis.cancel();
   setTimeout(() => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = 0.95;
-    utterance.pitch = 1.5; // Pitch alto = voz femenina
+    utterance.rate = 0.85; // Más lento para que se entienda
+    utterance.pitch = 0.85; // Más GRAVE (antes 1.5 que era agudo)
     utterance.volume = 1.0;
-    // Intentar buscar voz femenina en inglés
+    // Buscar voz masculina/grave en inglés
     const voices = window.speechSynthesis.getVoices();
-    const femaleVoice = voices.find(v => 
-      /female|samantha|victoria|karen|moira|tessa|fiona|zira|google us english/i.test(v.name)
+    const maleVoice = voices.find(v => 
+      /male|daniel|fred|alex|google uk english male|microsoft david|microsoft mark/i.test(v.name)
     );
-    if(femaleVoice) utterance.voice = femaleVoice;
+    const enVoice = voices.find(v => v.lang === 'en-US' || v.lang === 'en-GB');
+    if(maleVoice) utterance.voice = maleVoice;
+    else if(enVoice) utterance.voice = enVoice;
     window.speechSynthesis.speak(utterance);
-  }, delay);
+  }, delay || 0);
 }
 
 function smartBuzzer(freq, dur, vol, when){
@@ -583,13 +584,13 @@ function smartTick(freq, dur, vol, when){
   o.start(t); o.stop(t + dur + 0.02);
 }
 
-// Inicio: 3-2-1-GO con voz
+// Inicio: 3-2-1-GO con voz SIMULTÁNEA al buzzer
 function beepStart(){
   smartTick(1800, 0.12, 0.7, 0);
   smartTick(1800, 0.12, 0.7, 0.25);
   smartTick(1800, 0.12, 0.7, 0.5);
   smartBuzzer(600, 0.8, 0.95, 0.75);
-  speak('GO', 1700);
+  speak('GO', 750); // Simultáneo con el buzzer
 }
 
 // Últimos 5 segundos: tick agudo
@@ -600,7 +601,7 @@ function beepFinalCountdown(){
 // Fin trabajo (pasa a descanso): buzzer + voz REST
 function beepWork(){
   smartBuzzer(300, 1.5, 0.9, 0);
-  speak('REST', 1700);
+  speak('REST', 0); // Simultáneo con el buzzer
 }
 
 // Fin descanso (pasa a trabajo): buzzer agudo
@@ -611,7 +612,7 @@ function beepRest(){
 // Final del timer: buzzer + voz WELL DONE
 function beepFinish(){
   smartBuzzer(600, 1.0, 0.95, 0);
-  speak('WELL DONE', 1200);
+  speak('WELL DONE', 0); // Simultáneo con el buzzer
 }
 
 /* ================= TIMER ================= */
@@ -643,19 +644,17 @@ function saveTimerCfg(){ localStorage.setItem(TIMER_KEY, JSON.stringify(timerCfg
 function fmt(s){ const m=Math.floor(s/60); const sec=s%60; return `${pad2(m)}:${pad2(sec)}`; }
 function timerTotalSeconds(){ if(timerState.mode==='countdown') return timerCfg.countdown; return (timerCfg.work+timerCfg.rest)*timerCfg.rounds; }
 
-function timerRestartRound(){
-  timerPause();
-  if(timerState.mode==='countdown'){
-    timerState.phase='work';
-    timerState.countdownLeft = timerCfg.countdown;
-    timerState.lastCountdownSec = -1;
-  } else {
-    timerState.round = Math.max(1, Math.min(timerState.round, timerCfg.rounds));
-    timerState.phase='work';
-    timerState.workLeft = timerCfg.work;
-    timerState.restLeft = timerCfg.rest;
-  }
-  renderTimer();
+function loadTimerCfg(){
+  try {
+    const c=JSON.parse(localStorage.getItem(TIMER_KEY));
+    if(c && c.work!=null){
+      c.rounds = 1; // FORZAR rondas en 1 al cargar
+      return c;
+    }
+  } catch(e){}
+  const defaults = JSON.parse(JSON.stringify(TIMER_DEFAULTS));
+  defaults.rounds = 1;
+  return defaults;
 }
 
 function timerResetToDefaults(){
