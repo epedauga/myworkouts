@@ -87,10 +87,11 @@
   .brand-text { min-width: 0; flex: 1; }
   .brand-title {
     display: flex; align-items: baseline; gap: 6px;
-    font-size: 1.15rem; font-weight: 800; letter-spacing: -0.2px; line-height: 1.2;
+    font-size: 1.1rem; font-weight: 800; letter-spacing: -0.2px; line-height: 1.2;
+    white-space: nowrap;
   }
   .brand-title .league { color: var(--accent-bright); transition: color 0.4s ease; }
-  .tagline { color: var(--muted); font-size: 0.72rem; font-weight: 600; margin-top: 3px; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tagline { color: var(--muted); font-size: 0.7rem; font-weight: 600; margin-top: 3px; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .icon-btn {
     width: 42px; height: 42px; border-radius: 13px;
     background: var(--surface); border: 1px solid var(--border);
@@ -105,7 +106,7 @@
   .desktop-nav-btn.active { background: var(--accent-soft); color: var(--accent-bright); box-shadow: 0 2px 8px var(--accent-glow); }
   .desktop-nav-btn svg { width: 16px; height: 16px; }
 
-  /* ========== STATS - MOBILE OPTIMIZED ========== */
+  /* ========== STATS - REDESIGNED ========== */
   .stats { 
     display: grid; 
     grid-template-columns: 1fr 1fr 1fr; 
@@ -116,10 +117,10 @@
     background: var(--surface); 
     border: 1px solid var(--border-soft); 
     border-radius: var(--radius-sm); 
-    padding: 10px 10px; 
+    padding: 12px 10px; 
     display: flex; 
     flex-direction: column; 
-    gap: 5px;
+    gap: 6px;
     min-width: 0;
   }
   .stat-label { 
@@ -132,17 +133,13 @@
     letter-spacing: 0.04em; 
     text-transform: uppercase;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .stat-label svg { color: var(--muted-2); flex-shrink: 0; }
   .stat-value { 
-    font-size: 1rem; 
+    font-size: 1.1rem; 
     font-weight: 800; 
     letter-spacing: -0.3px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1;
   }
   .stat-value small { 
     font-size: 0.62rem; 
@@ -160,15 +157,37 @@
   .stat-card.accent .stat-label, .stat-card.accent .stat-value { color: var(--accent-bright); }
   .stat-card.accent .stat-label svg { color: var(--accent-bright); }
   
-  .progress-ring { position: relative; display: flex; align-items: center; gap: 8px; }
-  .ring-wrap { position: relative; width: 40px; height: 40px; flex-shrink: 0; }
+  .progress-ring { position: relative; display: flex; align-items: center; justify-content: center; }
+  .ring-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
   .ring-wrap svg { transform: rotate(-90deg); }
   .ring-bg { stroke: var(--surface-3); }
   .ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .45s cubic-bezier(.4,0,.2,1), stroke 0.4s ease; }
-  .ring-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.62rem; font-weight: 800; color: var(--text); }
-  .ring-meta { min-width: 0; flex: 1; }
-  .ring-meta .stat-value { font-size: 0.9rem; }
-  .ring-meta .sub { color: var(--muted); font-size: 0.62rem; font-weight: 600; margin-top: 1px; }
+  .ring-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.65rem; font-weight: 800; color: var(--text); }
+  
+  /* Macros compact display */
+  .macros-compact {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .macro-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--accent-bright);
+  }
+  .macro-item .m-label {
+    font-size: 0.6rem;
+    color: var(--muted);
+    font-weight: 600;
+    min-width: 12px;
+  }
+  .macro-item .m-value {
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
 
   .toggle-container { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface); border: 1px solid var(--border); margin: 12px 12px 0; padding: 12px 12px 12px 14px; border-radius: var(--radius); transition: border-color .3s ease, background .3s ease; }
   .toggle-container.on { border-color: rgba(255,59,48,0.4); background: linear-gradient(180deg, var(--red-soft) 0%, var(--surface) 100%); }
@@ -527,7 +546,7 @@
       <div class="stat-value" id="statDay">—</div>
     </div>
     <div class="stat-card">
-      <div class="progress-ring">
+      <div class="progress-ring" id="ringContainer">
         <div class="ring-wrap">
           <svg width="46" height="46" viewBox="0 0 46 46">
             <circle class="ring-bg" cx="23" cy="23" r="19" fill="none" stroke-width="5"/>
@@ -535,10 +554,10 @@
           </svg>
           <div class="ring-num" id="ringPct">0%</div>
         </div>
-        <div class="ring-meta">
-          <div class="stat-value" id="statDone">0<small>/0</small></div>
-          <div class="sub" id="statSub">ejercicios</div>
-        </div>
+      </div>
+      <div class="ring-meta" id="ringMeta">
+        <div class="stat-value" id="statDone">0<small>/0</small></div>
+        <div class="sub" id="statSub">ejercicios</div>
       </div>
     </div>
     <div class="stat-card">
@@ -729,7 +748,7 @@ const routine = {
 
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v16";
+const KEY = "nba_workout_pro_v17";
 const SLEEP_KEY = "nba_sleep_data_v1";
 
 let currentMode = localStorage.getItem('mode') || 'workout';
@@ -823,6 +842,12 @@ function setMode(mode, btn, isDesktop = false) {
 
   document.body.classList.remove('mode-nutrition', 'mode-economy', 'mode-sleep');
 
+  // Reset ring container
+  const ringContainer = document.getElementById('ringContainer');
+  const ringMeta = document.getElementById('ringMeta');
+  ringContainer.style.display = 'flex';
+  ringMeta.style.display = 'block';
+
   if (mode === 'nutrition') {
     document.body.classList.add('mode-nutrition');
     if (nutritionOption === 'A') document.body.classList.add('mode-economy');
@@ -836,7 +861,6 @@ function setMode(mode, btn, isDesktop = false) {
     document.getElementById('navDeload').style.display = 'none';
     document.getElementById('statLabel').textContent = "Kcal";
     document.getElementById('statTimeLabel').textContent = "Macros";
-    document.getElementById('statSub').textContent = "diarios";
     document.getElementById('nutriOptionSwitch').checked = (nutritionOption === 'A');
     updateNutritionToggleUI();
   } else if (mode === 'sleep') {
@@ -851,7 +875,6 @@ function setMode(mode, btn, isDesktop = false) {
     document.getElementById('navDeload').style.display = 'none';
     document.getElementById('statLabel').textContent = "Prom";
     document.getElementById('statTimeLabel').textContent = "Deuda";
-    document.getElementById('statSub').textContent = "semanal";
     updateSleepQuickUI();
   } else {
     document.getElementById('header-icon').setAttribute('href', '#i-barbell');
@@ -864,7 +887,6 @@ function setMode(mode, btn, isDesktop = false) {
     document.getElementById('navDeload').style.display = 'flex';
     document.getElementById('statLabel').textContent = "Hoy";
     document.getElementById('statTimeLabel').textContent = "Tiempo";
-    document.getElementById('statSub').textContent = "min";
   }
   render();
 }
@@ -959,6 +981,7 @@ function renderSleep() {
   document.getElementById('ringPct').textContent = `${ringPct}%`;
   const C = 119.4;
   document.getElementById('ringFg').style.strokeDashoffset = C - (C * ringPct / 100);
+  document.getElementById('statSub').textContent = "semanal";
   document.getElementById('statTime').innerHTML = stats.debt > 0 ? `${stats.debt}<small>h</small>` : '0<small>h</small>';
   
   const tips = [
@@ -1006,7 +1029,7 @@ function renderSleep() {
   let html = `
     <div class="day-head">
       <h2 class="day-title">Control de Sueño</h2>
-      <span class="day-date">Estilo Rise Science</span>
+      <span class="day-date">Últimas 7 noches</span>
     </div>
 
     <div class="sleep-register-card">
@@ -1169,11 +1192,18 @@ function renderNutrition() {
   const plan = nutritionPlan[nutritionOption];
   const total = plan.total;
   
+  // Hide ring for nutrition mode
+  document.getElementById('ringContainer').style.display = 'none';
+  document.getElementById('ringMeta').style.display = 'none';
+  
   document.getElementById('statDay').textContent = `${total.kcal}`;
-  document.getElementById('statDone').innerHTML = `kcal<small>meta</small>`;
-  document.getElementById('ringPct').textContent = "100%";
-  document.getElementById('ringFg').style.strokeDashoffset = 0;
-  document.getElementById('statTime').innerHTML = `P:${total.pro} C:${total.car} G:${total.fat}`;
+  document.getElementById('statTime').innerHTML = `
+    <div class="macros-compact">
+      <div class="macro-item"><span class="m-label">P</span><span class="m-value">${total.pro}g</span></div>
+      <div class="macro-item"><span class="m-label">C</span><span class="m-value">${total.car}g</span></div>
+      <div class="macro-item"><span class="m-label">G</span><span class="m-value">${total.fat}g</span></div>
+    </div>
+  `;
 
   const tips = [
     "Pesa los alimentos después de cocinarlos para mayor precisión.",
