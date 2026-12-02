@@ -1,33 +1,1470 @@
-/* Ajuste para stat cards en móvil */
-@media (max-width: 719px) {
-  .stats {
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 8px;
-    padding: 12px 12px 0;
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#08080a">
+<title>NBA WORKOUT PRO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08080a;
+    --surface: #101014;
+    --surface-2: #17171c;
+    --surface-3: #1e1e24;
+    --border: #232329;
+    --border-soft: rgba(255,255,255,0.05);
+    --accent: #ec4899;
+    --accent-bright: #f472b6;
+    --accent-soft: rgba(236, 72, 153, 0.12);
+    --accent-glow: rgba(236, 72, 153, 0.25);
+    --accent-gradient: linear-gradient(145deg, #ec4899 0%, #be185d 100%);
+    --red: #ff3b30;
+    --red-soft: rgba(255, 59, 48, 0.15);
+    --text: #f7f7f8;
+    --muted: #8e8e97;
+    --muted-2: #5a5a63;
+    --radius-lg: 20px;
+    --radius: 16px;
+    --radius-sm: 12px;
+    --font: "Sora", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
   }
-  
-  .stat-card {
-    padding: 10px 10px;
+  body.mode-nutrition {
+    --accent: #10b981;
+    --accent-bright: #34d399;
+    --accent-soft: rgba(16, 185, 129, 0.12);
+    --accent-glow: rgba(16, 185, 129, 0.25);
+    --accent-gradient: linear-gradient(145deg, #10b981 0%, #047857 100%);
   }
-  
-  .stat-label {
-    font-size: 0.62rem;
-    letter-spacing: 0.04em;
+  body.mode-nutrition.mode-economy {
+    --accent: #f59e0b;
+    --accent-bright: #fbbf24;
+    --accent-soft: rgba(245, 158, 11, 0.12);
+    --accent-glow: rgba(245, 158, 11, 0.25);
+    --accent-gradient: linear-gradient(145deg, #f59e0b 0%, #b45309 100%);
   }
-  
-  .stat-value {
-    font-size: 1rem;
+  body.mode-sleep {
+    --accent: #8b5cf6;
+    --accent-bright: #a78bfa;
+    --accent-soft: rgba(139, 92, 246, 0.12);
+    --accent-glow: rgba(139, 92, 246, 0.25);
+    --accent-gradient: linear-gradient(145deg, #8b5cf6 0%, #6d28d9 100%);
   }
-  
-  .stat-value small {
-    font-size: 0.65rem;
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    margin: 0; padding: 0;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
-  
-  /* Asegurar que los labels no se corten */
-  .stat-label span {
+  .app { width: 100%; max-width: 560px; margin: 0 auto; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  svg { display: block; flex-shrink: 0; }
+  .header {
+    position: relative;
+    padding: calc(20px + env(safe-area-inset-top)) 20px 20px;
+    background: radial-gradient(120% 90% at 85% -20%, var(--accent-soft) 0%, rgba(255,0,127,0) 55%), linear-gradient(180deg, #0d0d11 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border-soft);
+    transition: background 0.4s ease;
+  }
+  .header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+  .brand-mark {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: var(--accent-gradient);
+    display: grid; place-items: center;
+    box-shadow: 0 6px 18px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.25);
+    color: #fff; transition: background 0.4s ease, box-shadow 0.4s ease;
+    flex-shrink: 0;
+  }
+  .brand-text { min-width: 0; flex: 1; }
+  .brand-title {
+    display: flex; align-items: baseline; gap: 6px;
+    font-size: 1.15rem; font-weight: 800; letter-spacing: -0.2px; line-height: 1.2;
+  }
+  .brand-title .league { color: var(--accent-bright); transition: color 0.4s ease; }
+  .tagline { color: var(--muted); font-size: 0.72rem; font-weight: 600; margin-top: 3px; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn {
+    width: 42px; height: 42px; border-radius: 13px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--muted); display: grid; place-items: center;
+    cursor: pointer; transition: all .18s ease;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--muted-2); }
+  .icon-btn:active { transform: scale(0.94); }
+  .desktop-nav { display: none; gap: 8px; margin-top: 16px; padding: 4px; background: var(--surface); border-radius: 99px; border: 1px solid var(--border); width: fit-content; }
+  .desktop-nav-btn { background: transparent; border: none; color: var(--muted); padding: 8px 16px; border-radius: 99px; cursor: pointer; font-family: var(--font); font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; gap: 6px; transition: all 0.3s ease; }
+  .desktop-nav-btn.active { background: var(--accent-soft); color: var(--accent-bright); box-shadow: 0 2px 8px var(--accent-glow); }
+  .desktop-nav-btn svg { width: 16px; height: 16px; }
+
+  /* ========== STATS - MOBILE OPTIMIZED ========== */
+  .stats { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr 1fr; 
+    gap: 8px; 
+    padding: 12px 12px 0; 
+  }
+  .stat-card { 
+    background: var(--surface); 
+    border: 1px solid var(--border-soft); 
+    border-radius: var(--radius-sm); 
+    padding: 10px 10px; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 5px;
+    min-width: 0;
+  }
+  .stat-label { 
+    display: flex; 
+    align-items: center; 
+    gap: 5px; 
+    color: var(--muted); 
+    font-size: 0.62rem; 
+    font-weight: 700; 
+    letter-spacing: 0.04em; 
+    text-transform: uppercase;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 100%;
+  }
+  .stat-label svg { color: var(--muted-2); flex-shrink: 0; }
+  .stat-value { 
+    font-size: 1rem; 
+    font-weight: 800; 
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stat-value small { 
+    font-size: 0.62rem; 
+    color: var(--muted); 
+    font-weight: 600; 
+    margin-left: 1px; 
+  }
+  .stat-card.accent { 
+    border-color: rgba(255,0,127,0.28); 
+    background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 90%); 
+  }
+  body.mode-nutrition .stat-card.accent { border-color: rgba(16,185,129,0.28); }
+  body.mode-nutrition.mode-economy .stat-card.accent { border-color: rgba(245,158,11,0.28); }
+  body.mode-sleep .stat-card.accent { border-color: rgba(139,92,246,0.28); }
+  .stat-card.accent .stat-label, .stat-card.accent .stat-value { color: var(--accent-bright); }
+  .stat-card.accent .stat-label svg { color: var(--accent-bright); }
+  
+  .progress-ring { position: relative; display: flex; align-items: center; gap: 8px; }
+  .ring-wrap { position: relative; width: 40px; height: 40px; flex-shrink: 0; }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg { stroke: var(--surface-3); }
+  .ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .45s cubic-bezier(.4,0,.2,1), stroke 0.4s ease; }
+  .ring-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.62rem; font-weight: 800; color: var(--text); }
+  .ring-meta { min-width: 0; flex: 1; }
+  .ring-meta .stat-value { font-size: 0.9rem; }
+  .ring-meta .sub { color: var(--muted); font-size: 0.62rem; font-weight: 600; margin-top: 1px; }
+
+  .toggle-container { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface); border: 1px solid var(--border); margin: 12px 12px 0; padding: 12px 12px 12px 14px; border-radius: var(--radius); transition: border-color .3s ease, background .3s ease; }
+  .toggle-container.on { border-color: rgba(255,59,48,0.4); background: linear-gradient(180deg, var(--red-soft) 0%, var(--surface) 100%); }
+  .toggle-container.nutrition-toggle, .toggle-container.sleep-toggle { border-color: var(--accent); background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 100%); }
+  .toggle-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .toggle-icon { width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0; background: var(--surface-2); border: 1px solid var(--border); display: grid; place-items: center; color: var(--muted); transition: all .3s ease; }
+  .toggle-container.on .toggle-icon { background: var(--red-soft); border-color: rgba(255,59,48,0.4); color: var(--red); }
+  .toggle-container.nutrition-toggle .toggle-icon, .toggle-container.sleep-toggle .toggle-icon { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-bright); }
+  .toggle-text { min-width: 0; flex: 1; }
+  .toggle-label { font-size: 0.82rem; color: var(--text); font-weight: 700; letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toggle-sub { font-size: 0.68rem; color: var(--muted); font-weight: 500; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toggle-container.on .toggle-label { color: var(--red); }
+  .toggle-container.nutrition-toggle .toggle-label, .toggle-container.sleep-toggle .toggle-label { color: var(--accent-bright); }
+  .switch { position: relative; display: inline-block; width: 48px; height: 28px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background-color: var(--surface-2); border: 1px solid var(--border); transition: .3s cubic-bezier(.4,0,.2,1); border-radius: 34px; }
+  .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: #fff; transition: .3s cubic-bezier(.4,0,.2,1); border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+  input:checked + .slider { background-color: var(--accent); border-color: var(--accent); }
+  .toggle-container.on input:checked + .slider { background-color: var(--red); border-color: var(--red); }
+  input:checked + .slider:before { transform: translateX(20px); }
+  
+  .tabs-container { position: sticky; top: 0; z-index: 100; margin-top: 16px; background: rgba(8,8,10,0.88); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border-bottom: 1px solid var(--border-soft); padding: 10px 12px; }
+  .tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; background: transparent; border: 1px solid transparent; color: var(--muted); padding: 9px 2px 8px; border-radius: 13px; cursor: pointer; font-family: var(--font); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; transition: all .18s ease; -webkit-tap-highlight-color: transparent; }
+  .tab .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--surface-3); transition: all .2s ease; }
+  .tab.today { color: var(--text); }
+  .tab.today::before { content: ""; position: absolute; top: 4px; right: 6px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+  .tab.active { color: var(--accent-bright); background: var(--accent-soft); border-color: rgba(255,0,127,0.35); }
+  body.mode-nutrition .tab.active { border-color: rgba(16,185,129,0.35); }
+  body.mode-nutrition.mode-economy .tab.active { border-color: rgba(245,158,11,0.35); }
+  body.mode-sleep .tab.active { border-color: rgba(139,92,246,0.35); }
+  .tab.active .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+  .tab.done .dot { background: #2ecc71; }
+  .tab:active { transform: scale(0.94); }
+  
+  .content { padding: 14px 12px; }
+  .day-content { display: none; animation: fadeIn .28s ease; }
+  .day-content.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .day-head { display: flex; align-items: baseline; justify-content: space-between; margin: 2px 2px 12px; }
+  .day-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.4px; margin: 0; }
+  .day-date { font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: capitalize; }
+  
+  .block { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+  .block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 14px 12px; border-bottom: 1px solid var(--border-soft); }
+  .block-title-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .block-icon { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; background: var(--surface-2); border: 1px solid var(--border); display: grid; place-items: center; color: var(--accent-bright); transition: color 0.4s ease, background 0.4s ease, border-color 0.4s ease; }
+  .block h3 { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text); letter-spacing: -0.2px; line-height: 1.25; }
+  .block .sub { font-size: 0.68rem; color: var(--muted); font-weight: 500; margin-top: 1px; }
+  .block .meta { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; color: var(--accent-bright); font-size: 0.7rem; font-weight: 700; background: var(--accent-soft); border: 1px solid rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 999px; letter-spacing: 0.02em; transition: all 0.4s ease; }
+  .block-body { padding: 12px 14px 14px; }
+  .block.focus { border-color: rgba(255,0,127,0.35); background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 100%); }
+  body.mode-nutrition .block.focus { border-color: rgba(16,185,129,0.35); }
+  body.mode-nutrition.mode-economy .block.focus { border-color: rgba(245,158,11,0.35); }
+  body.mode-sleep .block.focus { border-color: rgba(139,92,246,0.35); }
+  .block.focus .block-icon { background: var(--accent-soft); border-color: rgba(255,0,127,0.35); }
+  body.mode-nutrition .block.focus .block-icon { border-color: rgba(16,185,129,0.35); }
+  body.mode-nutrition.mode-economy .block.focus .block-icon { border-color: rgba(245,158,11,0.35); }
+  body.mode-sleep .block.focus .block-icon { border-color: rgba(139,92,246,0.35); }
+  .block.focus h3 { color: var(--accent-bright); }
+  
+  .item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 10px; margin: 0 -4px; border-radius: var(--radius-sm); cursor: pointer; transition: background .15s ease; }
+  .item + .item { border-top: 1px solid var(--border-soft); border-radius: 0; margin-top: 0; }
+  .item:hover { background: var(--surface-2); }
+  .item + .item:hover { border-top-color: transparent; }
+  .item input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; border: 2px solid var(--muted-2); border-radius: 7px; margin: 1px 0 0; flex-shrink: 0; cursor: pointer; position: relative; background: transparent; transition: all .18s ease; }
+  .item input[type="checkbox"]:checked { background: var(--accent-gradient); border-color: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
+  .item input[type="checkbox"]:checked::after { content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .item label { font-size: 0.88rem; line-height: 1.4; color: var(--text); cursor: pointer; flex: 1; font-weight: 500; transition: color .18s ease; }
+  .item input[type="checkbox"]:checked ~ label { color: var(--muted-2); }
+  .item input[type="checkbox"]:checked ~ label .name { text-decoration: line-through; text-decoration-color: rgba(255,255,255,0.25); }
+  .sets-badge { display: inline-flex; align-items: center; flex-shrink: 0; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.02em; color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); padding: 3px 7px; border-radius: 7px; margin-top: 1px; }
+  .deload-active .sets-badge { color: var(--red); border-color: rgba(255,59,48,0.35); background: var(--red-soft); }
+  .deload-badge { display: inline-flex; align-items: center; gap: 4px; background: var(--red-soft); color: var(--red); font-size: 0.6rem; font-weight: 800; padding: 2px 6px; border-radius: 6px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.06em; border: 1px solid rgba(255,59,48,0.3); }
+  .focus-text { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; color: var(--muted); line-height: 1.5; font-weight: 500; }
+  .focus-text svg { color: var(--accent-bright); margin-top: 1px; flex-shrink: 0; }
+  .focus-text strong { color: var(--text); font-weight: 700; }
+
+  /* ========== NUTRITION MOBILE ========== */
+  .dashboard-split { display: flex; flex-direction: column; gap: 14px; }
+  .dashboard-sidebar { display: flex; flex-direction: column; gap: 12px; order: 1; }
+  .dashboard-main { display: flex; flex-direction: column; gap: 12px; order: 2; }
+  .sidebar-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 14px; }
+  .sidebar-title { font-size: 0.68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .calorie-display { text-align: center; padding: 6px 0; }
+  .calorie-number { font-size: 2rem; font-weight: 800; color: var(--accent-bright); line-height: 1; margin-bottom: 3px; }
+  .calorie-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+  .macro-progress { margin-bottom: 12px; }
+  .macro-progress:last-child { margin-bottom: 0; }
+  .macro-progress-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  .macro-progress-label { font-size: 0.78rem; font-weight: 700; color: var(--text); }
+  .macro-progress-value { font-size: 0.78rem; font-weight: 800; color: var(--accent-bright); }
+  .macro-progress-bar { height: 5px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+  .macro-progress-fill { height: 100%; background: var(--accent-gradient); border-radius: 3px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+  .tip-card { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 12px; }
+  .tip-title { font-size: 0.72rem; font-weight: 700; color: var(--accent-bright); margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+  .tip-text { font-size: 0.75rem; color: var(--text); line-height: 1.4; }
+  .meal-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); overflow: hidden; }
+  .meal-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--border-soft); }
+  .meal-title-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .meal-icon { width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0; background: var(--surface-2); border: 1px solid var(--border); display: grid; place-items: center; color: var(--accent-bright); }
+  .meal-title { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 1px; }
+  .meal-subtitle { font-size: 0.7rem; color: var(--muted); font-weight: 500; }
+  .meal-calories { font-size: 0.88rem; font-weight: 800; color: var(--accent-bright); background: var(--accent-soft); padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; }
+  .meal-body { padding: 12px 14px 14px; }
+  .meal-item { display: flex; align-items: flex-start; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border-soft); gap: 10px; }
+  .meal-item:last-child { border-bottom: none; }
+  .meal-item-info { flex: 1; min-width: 0; }
+  .meal-item-name { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 1px; }
+  .meal-item-detail { font-size: 0.7rem; color: var(--muted); line-height: 1.3; }
+  .meal-item-amount { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+  .meal-item-weight { font-size: 0.85rem; font-weight: 700; color: var(--accent-bright); }
+  .meal-item-kcal { font-size: 0.65rem; font-weight: 700; color: var(--accent-bright); background: var(--accent-soft); padding: 2px 6px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.1); }
+  .meal-macros { display: flex; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-soft); flex-wrap: wrap; }
+  .meal-macro-badge { font-size: 0.7rem; font-weight: 800; color: var(--accent-bright); background: var(--bg); border: 1px solid var(--accent-soft); padding: 4px 8px; border-radius: 7px; }
+
+  /* ========== SLEEP MOBILE ========== */
+  .sleep-register-card { background: var(--surface); border: 1px solid var(--accent); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 14px; }
+  .sleep-register-title { font-size: 0.72rem; font-weight: 700; color: var(--accent-bright); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; display: flex; align-items: center; gap: 7px; }
+  .sleep-time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .sleep-time-field label { display: block; font-size: 0.68rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; }
+  .sleep-time-field input[type="time"] { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 9px; font-family: var(--font); font-size: 1rem; font-weight: 700; color-scheme: dark; }
+  .sleep-time-field input[type="time"]:focus { outline: none; border-color: var(--accent); }
+  .sleep-quality-row { margin-bottom: 14px; }
+  .sleep-quality-row label { display: block; font-size: 0.68rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .sleep-quality-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .quality-option { position: relative; }
+  .quality-option input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .quality-option label { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 6px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; cursor: pointer; transition: all 0.2s ease; font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: none; letter-spacing: 0; margin-bottom: 0; }
+  .quality-option input:checked + label { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-bright); }
+  .quality-bars { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+  .quality-bar { width: 4px; background: var(--muted-2); border-radius: 2px; transition: background 0.2s ease; }
+  .quality-bar.b1 { height: 7px; }
+  .quality-bar.b2 { height: 13px; }
+  .quality-bar.b3 { height: 19px; }
+  .quality-option input:checked + label .quality-bar.active-good { background: #8b5cf6; }
+  .quality-option input:checked + label .quality-bar.active-fair { background: #f59e0b; }
+  .quality-option input:checked + label .quality-bar.active-poor { background: #ef4444; }
+  .sleep-save-btn { width: 100%; background: var(--accent-gradient); color: #fff; border: none; padding: 13px; border-radius: 11px; font-family: var(--font); font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.2s ease; box-shadow: 0 4px 12px var(--accent-glow); }
+  .sleep-save-btn:active { transform: scale(0.97); }
+  .sleep-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .sleep-stat-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 12px 8px; text-align: center; }
+  .sleep-stat-label { font-size: 0.62rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+  .sleep-stat-value { font-size: 1.05rem; font-weight: 800; color: var(--accent-bright); line-height: 1; }
+  .sleep-stat-value small { display: block; font-size: 0.6rem; color: var(--muted); font-weight: 600; margin-top: 3px; }
+  .sleep-timeline-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+  .sleep-timeline-title { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .sleep-timeline { display: flex; flex-direction: column; gap: 8px; }
+  .sleep-night-row { display: grid; grid-template-columns: 42px 1fr 60px; gap: 8px; align-items: center; }
+  .sleep-night-label { font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+  .sleep-night-bar-wrap { position: relative; height: 26px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+  .sleep-night-bar { position: absolute; top: 4px; bottom: 4px; background: var(--accent-gradient); border-radius: 4px; transition: all 0.3s ease; }
+  .sleep-night-bar.quality-good { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+  .sleep-night-bar.quality-fair { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .sleep-night-bar.quality-poor { background: linear-gradient(90deg, #ef4444, #f87171); }
+  .sleep-night-hours { font-size: 0.75rem; font-weight: 700; color: var(--text); text-align: right; }
+  .sleep-night-hours small { display: block; font-size: 0.6rem; color: var(--muted); font-weight: 500; }
+  .sleep-correlation-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 14px; }
+  .sleep-correlation-title { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; display: flex; align-items: center; gap: 5px; }
+  .correlation-item { display: flex; align-items: flex-start; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border-soft); }
+  .correlation-item:last-child { border-bottom: none; }
+  .correlation-icon { width: 30px; height: 30px; border-radius: 7px; background: var(--accent-soft); display: grid; place-items: center; color: var(--accent-bright); flex-shrink: 0; }
+  .correlation-text { font-size: 0.8rem; color: var(--text); line-height: 1.35; flex: 1; }
+  .correlation-text strong { color: var(--accent-bright); }
+
+  .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 200; background: rgba(10,10,13,0.92); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); border-top: 1px solid var(--border); padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; cursor: pointer; font-family: var(--font); color: var(--muted-2); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em; padding: 5px 10px; border-radius: 10px; transition: color .18s ease; }
+  .nav-item svg { transition: transform .18s ease; }
+  .nav-item.active { color: var(--accent-bright); }
+  .nav-item.active svg { transform: translateY(-1px); filter: drop-shadow(0 2px 8px var(--accent-glow)); }
+  .nav-item:active svg { transform: scale(0.9); }
+  .toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: var(--surface-3); color: var(--text); border: 1px solid var(--border); border-radius: 11px; padding: 9px 14px; font-size: 0.78rem; font-weight: 600; display: flex; align-items: center; gap: 7px; opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 300; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast svg { color: var(--accent-bright); }
+
+  /* ========== DESKTOP ========== */
+  @media (min-width: 1024px) {
+    body { background: radial-gradient(60% 50% at 15% 0%, var(--accent-soft) 0%, rgba(255,0,127,0) 60%), var(--bg); }
+    .app { max-width: 1400px; padding-bottom: 48px; }
+    .header { border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding-top: 28px; }
+    .brand-mark { width: 50px; height: 50px; border-radius: 16px; }
+    .brand-title { font-size: 1.35rem; }
+    .desktop-nav { display: flex; }
+    .stats { grid-template-columns: repeat(3, 1fr); padding: 20px 24px 0; gap: 16px; }
+    .stat-card { padding: 18px 20px; border-radius: var(--radius); }
+    .stat-value { font-size: 1.3rem; }
+    .stat-label { font-size: 0.75rem; }
+    .toggle-container { margin: 18px 24px 0; padding: 16px 20px; }
+    .tabs-container { position: static; background: transparent; border: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 20px 24px 0; margin-top: 0; }
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+    .tab { flex-direction: row; gap: 8px; padding: 12px 20px; font-size: 0.9rem; border-radius: 999px; background: var(--surface); border-color: var(--border); }
+    .tab .dot { order: 2; }
+    .tab.active { border-color: var(--accent); }
+    .content { padding: 24px; }
+    .day-title { font-size: 1.6rem; }
+    
+    .dashboard-split { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; }
+    .dashboard-sidebar { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; order: 1; }
+    .dashboard-main { order: 2; min-width: 0; }
+    .sidebar-card { padding: 24px; margin-bottom: 20px; border-radius: var(--radius-lg); }
+    .sidebar-title { font-size: 0.75rem; margin-bottom: 16px; }
+    .calorie-number { font-size: 3rem; }
+    .calorie-label { font-size: 0.85rem; }
+    .macro-progress { margin-bottom: 20px; }
+    .macro-progress-header { margin-bottom: 8px; }
+    .macro-progress-label { font-size: 0.85rem; }
+    .macro-progress-value { font-size: 0.85rem; }
+    .macro-progress-bar { height: 8px; border-radius: 4px; }
+    .macro-progress-fill { border-radius: 4px; }
+    .tip-card { padding: 16px; }
+    .tip-title { font-size: 0.8rem; }
+    .tip-text { font-size: 0.8rem; }
+    .meal-card { border-radius: var(--radius-lg); margin-bottom: 20px; }
+    .meal-header { padding: 20px 24px; }
+    .meal-icon { width: 44px; height: 44px; border-radius: 12px; }
+    .meal-title { font-size: 1.15rem; }
+    .meal-subtitle { font-size: 0.78rem; }
+    .meal-calories { font-size: 1.1rem; padding: 8px 14px; }
+    .meal-body { padding: 20px 24px; }
+    .meal-item { padding: 14px 0; }
+    .meal-item-name { font-size: 0.95rem; }
+    .meal-item-detail { font-size: 0.78rem; }
+    .meal-item-weight { font-size: 0.95rem; }
+    .meal-item-kcal { font-size: 0.75rem; padding: 3px 8px; }
+    .meal-macros { margin-top: 16px; padding-top: 16px; gap: 10px; }
+    .meal-macro-badge { font-size: 0.78rem; padding: 6px 12px; }
+    
+    .sleep-register-card { padding: 24px; margin-bottom: 20px; }
+    .sleep-time-field input[type="time"] { font-size: 1.2rem; padding: 14px; }
+    .sleep-stat-value { font-size: 1.4rem; }
+    .sleep-timeline-card { padding: 20px; }
+    .sleep-night-row { grid-template-columns: 70px 1fr 90px; }
+    .sleep-night-bar-wrap { height: 32px; }
+    .bottom-nav { display: none; }
+  }
+  
+  @media (min-width: 720px) and (max-width: 1023px) {
+    body { background: radial-gradient(60% 50% at 15% 0%, var(--accent-soft) 0%, rgba(255,0,127,0) 60%), var(--bg); }
+    .app { max-width: 900px; padding-bottom: 48px; }
+    .header { border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding-top: 28px; }
+    .brand-mark { width: 50px; height: 50px; border-radius: 16px; }
+    .brand-title { font-size: 1.35rem; }
+    .desktop-nav { display: flex; }
+    .stats { grid-template-columns: repeat(3, 1fr); padding: 20px 24px 0; gap: 14px; }
+    .stat-card { padding: 16px 18px; border-radius: var(--radius); }
+    .toggle-container { margin: 16px 24px 0; padding: 15px 18px; }
+    .tabs-container { position: static; background: transparent; border: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 20px 24px 0; margin-top: 0; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab { flex-direction: row; gap: 8px; padding: 11px 18px; font-size: 0.85rem; border-radius: 999px; background: var(--surface); border-color: var(--border); }
+    .tab .dot { order: 2; }
+    .tab.active { border-color: var(--accent); }
+    .content { padding: 20px 24px 0; }
+    .day-title { font-size: 1.5rem; }
+    .blocks-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: start; }
+    .block { margin-bottom: 0; border-radius: var(--radius-lg); }
+    .block.focus { grid-column: 1 / -1; }
+    .bottom-nav { display: none; }
+    .dashboard-main { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .dashboard-sidebar { order: -1; grid-column: 1 / -1; }
+    .sidebar-card { padding: 20px; border-radius: var(--radius-lg); }
+    .calorie-number { font-size: 2.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-ball" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/>
+    </symbol>
+    <symbol id="i-barbell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3 5 6v6c0 4.4 3 7.8 7 9 4-1.2 7-4.6 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>
+    </symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 21c4 0 6.5-2.6 6.5-6 0-4.2-4-5.8-4-10-3 1.5-4 4-4 6 0 1-.6 1.7-1.4 1.7-1 0-1.6-.9-1.6-2.4C5.6 11.5 5.5 13 5.5 15c0 3.4 2.5 6 6.5 6Z"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m4.5 12.5 5 5 10-11"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="5" width="17" height="16" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/>
+    </symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>
+    </symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 4v12M6.5 11.5 12 17l5.5-5.5M5 21h14"/>
+    </symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20a7 7 0 0 0 7-7c0-2.5-1.5-4.5-3.5-5.5a4 4 0 0 0-3.5-1.5 4 4 0 0 0-3.5 1.5C6.5 8.5 5 10.5 5 13a7 7 0 0 0 7 7Z"/>
+      <path d="M12 6V3"/><path d="M10 3h4"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/>
+    </symbol>
+    <symbol id="i-lightbulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18h6M10 22h4M12 2v1M12 7a5 5 0 0 0-5 5c0 2 1 3 2 4v2h6v-2c1-1 2-2 2-4a5 5 0 0 0-5-5Z"/>
+    </symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+    </symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="header">
+    <div class="header-row">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="24" height="24"><use href="#i-barbell" id="header-icon"/></svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title"><span class="league" id="brandLeague">NBA</span><span>WORKOUT PRO</span></div>
+          <div class="tagline" id="tagline">Fuerza · Explosividad</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="resetBtn" title="Reiniciar checks del día" aria-label="Reiniciar checks del día">
+        <svg width="20" height="20"><use href="#i-reset"/></svg>
+      </button>
+    </div>
+    <div class="desktop-nav">
+      <button class="desktop-nav-btn active" id="deskNavWorkout" onclick="setMode('workout', null, true)">
+        <svg><use href="#i-barbell"/></svg> Entrenamiento
+      </button>
+      <button class="desktop-nav-btn" id="deskNavNutrition" onclick="setMode('nutrition', null, true)">
+        <svg><use href="#i-apple"/></svg> Nutrición
+      </button>
+      <button class="desktop-nav-btn" id="deskNavSleep" onclick="setMode('sleep', null, true)">
+        <svg><use href="#i-moon"/></svg> Sueño
+      </button>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Resumen">
+    <div class="stat-card accent">
+      <div class="stat-label"><svg width="14" height="14"><use href="#i-calendar"/></svg> <span id="statLabel">Hoy</span></div>
+      <div class="stat-value" id="statDay">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="progress-ring">
+        <div class="ring-wrap">
+          <svg width="46" height="46" viewBox="0 0 46 46">
+            <circle class="ring-bg" cx="23" cy="23" r="19" fill="none" stroke-width="5"/>
+            <circle class="ring-fg" id="ringFg" cx="23" cy="23" r="19" fill="none" stroke-width="5" stroke-dasharray="119.4" stroke-dashoffset="119.4"/>
+          </svg>
+          <div class="ring-num" id="ringPct">0%</div>
+        </div>
+        <div class="ring-meta">
+          <div class="stat-value" id="statDone">0<small>/0</small></div>
+          <div class="sub" id="statSub">ejercicios</div>
+        </div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><svg width="14" height="14"><use href="#i-clock"/></svg> <span id="statTimeLabel">Tiempo</span></div>
+      <div class="stat-value" id="statTime">—<small>min</small></div>
+    </div>
+  </section>
+
+  <div class="toggle-container" id="deloadCard">
+    <div class="toggle-info">
+      <div class="toggle-icon"><svg width="20" height="20"><use href="#i-down"/></svg></div>
+      <div class="toggle-text">
+        <div class="toggle-label">Semana 5 · Deload</div>
+        <div class="toggle-sub">Reduce volumen series × reps a la mitad</div>
+      </div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="deload" onchange="toggleDeload()" aria-label="Activar semana de deload">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="toggle-container nutrition-toggle" id="nutritionCard" style="display: none;">
+    <div class="toggle-info">
+      <div class="toggle-icon"><svg width="20" height="20"><use href="#i-apple"/></svg></div>
+      <div class="toggle-text">
+        <div class="toggle-label" id="nutriToggleLabel">Opción B: Mixta / Full</div>
+        <div class="toggle-sub" id="nutriToggleSub">Incluye carne magra. Estándar recomendado.</div>
+      </div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="nutriOptionSwitch" onchange="toggleNutritionOption()" aria-label="Activar modo ahorro">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="toggle-container sleep-toggle" id="sleepQuickCard" style="display: none;">
+    <div class="toggle-info">
+      <div class="toggle-icon"><svg width="20" height="20"><use href="#i-moon"/></svg></div>
+      <div class="toggle-text">
+        <div class="toggle-label" id="sleepQuickLabel">Última noche</div>
+        <div class="toggle-sub" id="sleepQuickSub">Sin registro hoy</div>
+      </div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="sleepQuickSwitch" onchange="toggleSleepQuick()" aria-label="Registro rápido">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <nav class="tabs-container" aria-label="Días de la semana" id="tabsContainer">
+    <div class="tabs" id="tabs"></div>
+  </nav>
+
+  <main class="content" id="content"></main>
+</div>
+
+<nav class="bottom-nav" aria-label="Navegación principal">
+  <button class="nav-item active" id="navWorkout" onclick="setMode('workout', this)">
+    <svg width="22" height="22"><use href="#i-barbell"/></svg>
+    Rutina
+  </button>
+  <button class="nav-item" id="navNutrition" onclick="setMode('nutrition', this)">
+    <svg width="22" height="22"><use href="#i-apple"/></svg>
+    Nutrición
+  </button>
+  <button class="nav-item" id="navSleep" onclick="setMode('sleep', this)">
+    <svg width="22" height="22"><use href="#i-moon"/></svg>
+    Sueño
+  </button>
+  <button class="nav-item" id="navDeload" onclick="toggleDeloadFromNav(this)">
+    <svg width="22" height="22"><use href="#i-down"/></svg>
+    Deload
+  </button>
+</nav>
+
+<div class="toast" id="toast"><svg width="16" height="16"><use href="#i-check"/></svg><span id="toastMsg"></span></div>
+
+<script>
+const nutritionPlan = {
+  B: {
+    name: "Opción B: Mixta / Full", sub: "Incluye carne magra. Estándar recomendado.",
+    total: { kcal: 2160, pro: 133, car: 210, fat: 68 },
+    meals: [
+      { title: "Desayuno", time: "Post-despertar",
+        items: [
+          { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "Revueltos o cocidos" },
+          { name: "Pan salvado", amount: "60g", kcal: 150, detail: "2 rebanadas, tostado" },
+          { name: "Banana", amount: "50g", kcal: 45, detail: "½ unidad" }
+        ], macros: { kcal: 405, pro: 30, car: 38, fat: 21 } },
+      { title: "Almuerzo", time: "Carga principal para entrenar",
+        items: [
+          { name: "Carne magra", amount: "150g", kcal: 240, detail: "Pechuga, lomo o cerdo magro. Peso YA COCIDO" },
+          { name: "Arroz", amount: "200g", kcal: 260, detail: "Peso YA COCIDO (blanco o integral)" },
+          { name: "Verduras mixtas", amount: "150g", kcal: 50, detail: "Peso YA COCIDO (zanahoria, calabacín, cebolla)" },
+          { name: "Aceite", amount: "5g", kcal: 45, detail: "1 cucharadita para cocinar/saltear" }
+        ], macros: { kcal: 595, pro: 45, car: 60, fat: 11 } },
+      { title: "Snack / Merienda", time: "Pre-entreno o media tarde",
+        items: [
+          { name: "Yogur natural", amount: "300g", kcal: 180, detail: "Sin azúcar (solo leche y fermentos)" },
+          { name: "Hojuelas de maíz", amount: "40g", kcal: 150, detail: "Sin azúcar añadida" },
+          { name: "Manzana", amount: "150g", kcal: 80, detail: "1 unidad mediana" }
+        ], macros: { kcal: 410, pro: 13, car: 55, fat: 6 } },
+      { title: "Cena", time: "Recuperación y sueño",
+        items: [
+          { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "" },
+          { name: "Pasta integral", amount: "200g", kcal: 280, detail: "Peso YA COCIDA (o 200g de papa cocida)" },
+          { name: "Lentejas", amount: "100g", kcal: 120, detail: "Peso YA COCIDO (acompañante ligero)" },
+          { name: "Verduras", amount: "150g", kcal: 50, detail: "Peso YA COCIDO" },
+          { name: "Aceite", amount: "10g", kcal: 90, detail: "2 cucharaditas para cocinar/saltear" }
+        ], macros: { kcal: 750, pro: 45, car: 57, fat: 30 } }
+    ]
+  },
+  A: {
+    name: "Opción A: Económica", sub: "Base huevo + lentejas. Máximo ahorro.",
+    total: { kcal: 2150, pro: 119, car: 218, fat: 74 },
+    meals: [
+      { title: "Desayuno", time: "Post-despertar",
+        items: [
+          { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "Revueltos o cocidos" },
+          { name: "Pan salvado", amount: "60g", kcal: 150, detail: "2 rebanadas, tostado" },
+          { name: "Banana", amount: "50g", kcal: 45, detail: "½ unidad" }
+        ], macros: { kcal: 405, pro: 30, car: 38, fat: 21 } },
+      { title: "Almuerzo", time: "Carga principal para entrenar",
+        items: [
+          { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "" },
+          { name: "Lentejas", amount: "150g", kcal: 180, detail: "Peso YA COCIDO, sin embutidos" },
+          { name: "Arroz", amount: "150g", kcal: 195, detail: "Peso YA COCIDO (blanco o integral)" },
+          { name: "Verduras mixtas", amount: "150g", kcal: 50, detail: "Peso YA COCIDO (zanahoria, calabacín, cebolla)" },
+          { name: "Aceite", amount: "5g", kcal: 45, detail: "1 cucharadita para cocinar/saltear" }
+        ], macros: { kcal: 680, pro: 38, car: 65, fat: 26 } },
+      { title: "Snack / Merienda", time: "Pre-entreno o media tarde",
+        items: [
+          { name: "Yogur natural", amount: "300g", kcal: 180, detail: "Sin azúcar (solo leche y fermentos)" },
+          { name: "Hojuelas de maíz", amount: "40g", kcal: 150, detail: "Sin azúcar añadida" },
+          { name: "Manzana", amount: "150g", kcal: 80, detail: "1 unidad mediana" }
+        ], macros: { kcal: 410, pro: 13, car: 55, fat: 6 } },
+      { title: "Cena", time: "Recuperación y sueño",
+        items: [
+          { name: "Huevos enteros", amount: "3 unidades", kcal: 210, detail: "" },
+          { name: "Lentejas", amount: "150g", kcal: 180, detail: "Peso YA COCIDO" },
+          { name: "Papa", amount: "200g", kcal: 170, detail: "Peso YA COCIDA (hervida o al horno)" },
+          { name: "Verduras", amount: "150g", kcal: 50, detail: "Peso YA COCIDO (calabacín, cebolla)" },
+          { name: "Aceite", amount: "5g", kcal: 45, detail: "1 cucharadita para cocinar/saltear" }
+        ], macros: { kcal: 655, pro: 38, car: 60, fat: 21 } }
+    ]
+  }
+};
+
+const ICONS = { basquet: "#i-ball", calistenia: "#i-barbell", casa: "#i-home", enfoque: "#i-target" };
+const routine = {
+  1: [
+    { key:"basquet", block: "Básquet", sub: "Habilidad + tiro", meta: "40 min", type: "normal", items: ["10' Handles estático", "15' Transición + Tiro", "15' Tiro puro / Mecánica"] },
+    { key:"calistenia", block: "Calistenia", sub: "Tracción · barra", meta: "20 min", type: "normal", items: ["Pull-ups explosivas (3x 1-3 reps)", "Dominadas negativas (3x3, bajar en 4 seg)", "Hanging Knee Raises (3x 8-10)"] },
+    { key:"enfoque", block: "Enfoque", sub: "Seguridad articular", meta: "Seguridad", type: "focus", items: ["Tracción y Muscle-Up. Nunca al fallo. Si hay dolor de codo, solo negativas lentas."] }
+  ],
+  2: [
+    { key:"basquet", block: "Básquet", sub: "Velocidad + pies", meta: "40 min", type: "normal", items: ["10' Agilidad / Pies", "20' Arranques/sprints cortos (recuperar caminando)", "10' Tiro estático"] },
+    { key:"calistenia", block: "Calistenia", sub: "Pierna sin impacto", meta: "20 min", type: "normal", items: ["Sentadillas búlgaras (3x 8 c/pierna, subir explosivo, bajar 3 seg)", "Lunges con pausa (3x 10 c/pierna)", "Standing calf raises explosivas (3x 10 / sostener final 10 seg)"] },
+    { key:"enfoque", block: "Enfoque", sub: "Rodillas protegidas", meta: "Seguridad", type: "focus", items: ["Pierna (Cuádriceps/Glúteo/Gemelo). Cero impacto. Controla la bajada para proteger rodillas."] }
+  ],
+  3: [
+    { key:"basquet", block: "Básquet", sub: "Resistencia en cancha", meta: "40 min", type: "normal", items: ["40' Circuito resistencia: Tiro 5 posiciones, rebote, dribling suave a triple y vuelta. Ritmo constante."] },
+    { key:"calistenia", block: "Calistenia", sub: "Empuje + core", meta: "20 min", type: "normal", items: ["Dips en paralelas (3x 5-7, controlados, sin rebote)", "Australian Pull-ups con pierna flexionada (3x 10-12, pausa 1s arriba)", "L-Sit en barras/paralelas (3x 15-20 seg)"] },
+    { key:"enfoque", block: "Enfoque", sub: "Compresión de core", meta: "Seguridad", type: "focus", items: ["Empuje y Core. Fortalece espalda media y compresión abdominal para el MU."] }
+  ],
+  4: [
+    { key:"basquet", block: "Básquet", sub: "Handles + shooting", meta: "40 min", type: "normal", items: ["20' Handles bajo presión (espacio reducido)", "20' Tiro a diferentes distancias (sin fatigar el salto)"] },
+    { key:"calistenia", block: "Calistenia", sub: "Técnica muscle-up", meta: "20 min", type: "normal", items: ["Transición MU asistida (banda/salto) (4x 3)", "Chin-ups negativas o asistidas (3x 4)", "Sentadilla estática con puntillas levantadas (3x 45 seg)"] },
+    { key:"enfoque", block: "Enfoque", sub: "Mu & rodilla sanas", meta: "Seguridad", type: "focus", items: ["Técnica MU y Salud de Rodilla. La estática con puntillas aísla el cuádriceps sin cargar la articulación."] }
+  ],
+  5: [
+    { key:"basquet", block: "Básquet", sub: "Progresión + cierre", meta: "40 min", type: "normal", items: ["15' Movilidad dinámica en cancha", "15' Sprints progresivos (50%, 70%, 90%)", "10' Tiro cansado (aterrizaje suave con 2 pies)"] },
+    { key:"calistenia", block: "Calistenia", sub: "Skills de barra", meta: "20 min", type: "normal", items: ["Dominadas agarre neutro (paralelas/barra) (3x máx reps técnicas)", "High Bar Dips (3x 5)", "Hollow Body Hold en suelo (3x 30 seg)"] },
+    { key:"enfoque", block: "Enfoque", sub: "Forma > número", meta: "Seguridad", type: "focus", items: ["Habilidades de Barra. Cierre de semana. Prioriza la forma perfecta sobre el número."] }
+  ],
+  6: [
+    { key:"casa", block: "Casa", sub: "Recuperación activa", meta: "Descanso activo", type: "normal", items: ["Caminar, movilidad suave"] },
+    { key:"calistenia", block: "Rutina Casa", sub: "Core & movilidad", meta: "15 min", type: "normal", items: ["Gato-Vaca (1 min)", "Bird-Dog (3x 8 c/lado, 3s pausa)", "Puente de Glúteos (3x 15, 2s pausa)", "Superman Hollow (3x 10)", "Flexiones (3x 6-10)"] },
+    { key:"enfoque", block: "Enfoque", sub: "Zona lumbo-pélvica", meta: "Seguridad", type: "focus", items: ["Blindaje Lumbar Baja. Fortalece la zona sacra/glútea sin comprimir la columna."] }
+  ],
+  7: [
+    { key:"casa", block: "Casa", sub: "Recuperación activa", meta: "Descanso activo", type: "normal", items: ["Caminar, movilidad suave"] },
+    { key:"calistenia", block: "Rutina Casa", sub: "Core & movilidad", meta: "15 min", type: "normal", items: ["Gato-Vaca (1 min)", "Bird-Dog (3x 8 c/lado, 3s pausa)", "Puente de Glúteos (3x 15, 2s pausa)", "Superman Hollow (3x 10)", "Flexiones (3x 6-10)"] },
+    { key:"enfoque", block: "Enfoque", sub: "Zona lumbo-pélvica", meta: "Seguridad", type: "focus", items: ["Blindaje Lumbar Baja. Fortalece la zona sacra/glútea sin comprimir la columna."] }
+  ]
+};
+
+const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
+const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+const KEY = "nba_workout_pro_v16";
+const SLEEP_KEY = "nba_sleep_data_v1";
+
+let currentMode = localStorage.getItem('mode') || 'workout';
+let nutritionOption = localStorage.getItem('nutritionOption') || 'B';
+let currentDay = new Date().getDay() || 7;
+let today = currentDay;
+
+function getSleepData() {
+  try { return JSON.parse(localStorage.getItem(SLEEP_KEY)) || { nights: [] }; }
+  catch { return { nights: [] }; }
+}
+function saveSleepData(data) { localStorage.setItem(SLEEP_KEY, JSON.stringify(data)); }
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function getTodaySleep() {
+  const data = getSleepData();
+  return data.nights.find(n => n.date === todayKey());
+}
+function formatDuration(minutes) {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return `${h}h ${m}m`;
+}
+function calculateDuration(bedtime, wakeTime) {
+  const [bh, bm] = bedtime.split(':').map(Number);
+  const [wh, wm] = wakeTime.split(':').map(Number);
+  let bedMin = bh * 60 + bm;
+  let wakeMin = wh * 60 + wm;
+  if (wakeMin <= bedMin) wakeMin += 24 * 60;
+  return wakeMin - bedMin;
+}
+function getSleepStats() {
+  const data = getSleepData();
+  const last7 = data.nights.slice(-7);
+  if (last7.length === 0) return { avg: 0, total: 0, count: 0, best: 0, debt: 0 };
+  const total = last7.reduce((sum, n) => sum + n.duration, 0);
+  const avg = Math.round(total / last7.length);
+  const best = Math.max(...last7.map(n => n.duration));
+  const goal = 7.5 * 60;
+  const debt = Math.max(0, Math.round((goal * last7.length - total) / 60 * 10) / 10);
+  return { avg, total, count: last7.length, best, debt };
+}
+function getLast7Nights() {
+  const data = getSleepData();
+  const nights = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const night = data.nights.find(n => n.date === key);
+    nights.push({
+      date: key,
+      label: DAYS_SHORT[(d.getDay() + 6) % 7],
+      night: night || null
+    });
+  }
+  return nights;
+}
+
+function renderQualityBars(level, activeClass) {
+  const bars = [
+    { h: 7, active: level >= 1 },
+    { h: 13, active: level >= 2 },
+    { h: 19, active: level >= 3 }
+  ];
+  return `
+    <div class="quality-bars">
+      ${bars.map((b, i) => `<div class="quality-bar b${i+1} ${b.active ? activeClass : ''}"></div>`).join('')}
+    </div>
+  `;
+}
+
+function setMode(mode, btn, isDesktop = false) {
+  currentMode = mode;
+  localStorage.setItem('mode', mode);
+  
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (btn && !isDesktop) { btn.classList.add('active'); }
+  else if (!isDesktop) {
+    if (mode === 'workout') document.getElementById('navWorkout').classList.add('active');
+    if (mode === 'nutrition') document.getElementById('navNutrition').classList.add('active');
+    if (mode === 'sleep') document.getElementById('navSleep').classList.add('active');
+  }
+
+  document.querySelectorAll('.desktop-nav-btn').forEach(b => b.classList.remove('active'));
+  if (mode === 'workout') document.getElementById('deskNavWorkout').classList.add('active');
+  if (mode === 'nutrition') document.getElementById('deskNavNutrition').classList.add('active');
+  if (mode === 'sleep') document.getElementById('deskNavSleep').classList.add('active');
+
+  document.body.classList.remove('mode-nutrition', 'mode-economy', 'mode-sleep');
+
+  if (mode === 'nutrition') {
+    document.body.classList.add('mode-nutrition');
+    if (nutritionOption === 'A') document.body.classList.add('mode-economy');
+    document.getElementById('header-icon').setAttribute('href', '#i-apple');
+    document.getElementById('brandLeague').textContent = 'NUTRI';
+    document.getElementById('tagline').textContent = 'Déficit controlado · Pesos en cocido';
+    document.getElementById('deloadCard').style.display = 'none';
+    document.getElementById('nutritionCard').style.display = 'flex';
+    document.getElementById('sleepQuickCard').style.display = 'none';
+    document.getElementById('tabsContainer').style.display = 'none';
+    document.getElementById('navDeload').style.display = 'none';
+    document.getElementById('statLabel').textContent = "Kcal";
+    document.getElementById('statTimeLabel').textContent = "Macros";
+    document.getElementById('statSub').textContent = "diarios";
+    document.getElementById('nutriOptionSwitch').checked = (nutritionOption === 'A');
+    updateNutritionToggleUI();
+  } else if (mode === 'sleep') {
+    document.body.classList.add('mode-sleep');
+    document.getElementById('header-icon').setAttribute('href', '#i-moon');
+    document.getElementById('brandLeague').textContent = 'SLEEP';
+    document.getElementById('tagline').textContent = 'Recuperación · Calidad nocturna';
+    document.getElementById('deloadCard').style.display = 'none';
+    document.getElementById('nutritionCard').style.display = 'none';
+    document.getElementById('sleepQuickCard').style.display = 'flex';
+    document.getElementById('tabsContainer').style.display = 'none';
+    document.getElementById('navDeload').style.display = 'none';
+    document.getElementById('statLabel').textContent = "Prom";
+    document.getElementById('statTimeLabel').textContent = "Deuda";
+    document.getElementById('statSub').textContent = "semanal";
+    updateSleepQuickUI();
+  } else {
+    document.getElementById('header-icon').setAttribute('href', '#i-barbell');
+    document.getElementById('brandLeague').textContent = 'NBA';
+    document.getElementById('tagline').textContent = 'Fuerza · Explosividad';
+    document.getElementById('deloadCard').style.display = 'flex';
+    document.getElementById('nutritionCard').style.display = 'none';
+    document.getElementById('sleepQuickCard').style.display = 'none';
+    document.getElementById('tabsContainer').style.display = 'block';
+    document.getElementById('navDeload').style.display = 'flex';
+    document.getElementById('statLabel').textContent = "Hoy";
+    document.getElementById('statTimeLabel').textContent = "Tiempo";
+    document.getElementById('statSub').textContent = "min";
+  }
+  render();
+}
+
+function toggleNutritionOption() {
+  nutritionOption = document.getElementById('nutriOptionSwitch').checked ? 'A' : 'B';
+  localStorage.setItem('nutritionOption', nutritionOption);
+  if (nutritionOption === 'A') { document.body.classList.add('mode-economy'); toast('Modo Ahorro activado'); }
+  else { document.body.classList.remove('mode-economy'); toast('Modo Full / Mixto activado'); }
+  updateNutritionToggleUI();
+  render();
+}
+
+function updateNutritionToggleUI() {
+  const plan = nutritionPlan[nutritionOption];
+  document.getElementById('nutriToggleLabel').textContent = plan.name;
+  document.getElementById('nutriToggleSub').textContent = plan.sub;
+}
+
+function toggleSleepQuick() {
+  const on = document.getElementById('sleepQuickSwitch').checked;
+  const todaySleep = getTodaySleep();
+  if (on && !todaySleep) {
+    const bedInput = document.getElementById('bedtimeInput');
+    const wakeInput = document.getElementById('wakeTimeInput');
+    if (bedInput) bedInput.value = '23:30';
+    if (wakeInput) wakeInput.value = '07:00';
+  }
+  updateSleepQuickUI();
+}
+
+function updateSleepQuickUI() {
+  const todaySleep = getTodaySleep();
+  const label = document.getElementById('sleepQuickLabel');
+  const sub = document.getElementById('sleepQuickSub');
+  const sw = document.getElementById('sleepQuickSwitch');
+  if (todaySleep) {
+    label.textContent = `Última noche · ${formatDuration(todaySleep.duration)}`;
+    const qLabel = { good: 'Óptima', fair: 'Regular', poor: 'Deficiente' }[todaySleep.quality] || '';
+    sub.textContent = `${todaySleep.bedtime} → ${todaySleep.wakeTime} · ${qLabel}`;
+    sw.checked = true;
+  } else {
+    label.textContent = 'Registrar noche';
+    sub.textContent = 'Sin registro hoy';
+    sw.checked = false;
   }
 }
+
+function saveSleepEntry() {
+  const bedtime = document.getElementById('bedtimeInput').value;
+  const wakeTime = document.getElementById('wakeTimeInput').value;
+  const qualityEl = document.querySelector('input[name="sleepQuality"]:checked');
+  
+  if (!bedtime || !wakeTime) { toast('⚠️ Completa ambas horas'); return; }
+  if (!qualityEl) { toast('⚠️ Selecciona la calidad'); return; }
+  
+  const duration = calculateDuration(bedtime, wakeTime);
+  const entry = {
+    date: todayKey(),
+    bedtime, wakeTime, duration,
+    quality: qualityEl.value,
+    timestamp: Date.now()
+  };
+  
+  const data = getSleepData();
+  const existingIdx = data.nights.findIndex(n => n.date === entry.date);
+  if (existingIdx >= 0) data.nights[existingIdx] = entry;
+  else data.nights.push(entry);
+  if (data.nights.length > 30) data.nights = data.nights.slice(-30);
+  
+  saveSleepData(data);
+  updateSleepQuickUI();
+  render();
+  toast('✓ Noche registrada');
+}
+
+function render() {
+  if (currentMode === 'nutrition') renderNutrition();
+  else if (currentMode === 'sleep') renderSleep();
+  else renderWorkout();
+}
+
+function renderSleep() {
+  const content = document.getElementById('content');
+  const todaySleep = getTodaySleep();
+  const stats = getSleepStats();
+  const last7 = getLast7Nights();
+  
+  document.getElementById('statDay').textContent = stats.avg > 0 ? formatDuration(stats.avg) : '—';
+  document.getElementById('statDone').innerHTML = `${stats.count}<small>/7</small>`;
+  const ringPct = stats.count > 0 ? Math.round((stats.count / 7) * 100) : 0;
+  document.getElementById('ringPct').textContent = `${ringPct}%`;
+  const C = 119.4;
+  document.getElementById('ringFg').style.strokeDashoffset = C - (C * ringPct / 100);
+  document.getElementById('statTime').innerHTML = stats.debt > 0 ? `${stats.debt}<small>h</small>` : '0<small>h</small>';
+  
+  const tips = [
+    "Dormir menos de 7h reduce la testosterona hasta un 15% en hombres adultos.",
+    "Evita pantallas 45 min antes de dormir: la luz azul suprime la melatonina.",
+    "Tu última comida debe ser 2-3h antes de acostarte para mejorar la calidad del sueño.",
+    "Mantener horarios regulares (+/- 30 min) mejora la eficiencia del sueño.",
+    "La cafeína tiene una vida media de 5-6h. Evítala después de las 14h.",
+    "Dormir bien aumenta la sensibilidad a la insulina y facilita la pérdida de grasa."
+  ];
+  const randomTip = tips[Math.floor(Math.random() * tips.length)];
+  
+  const correlations = [];
+  if (todaySleep) {
+    if (todaySleep.duration < 7 * 60) {
+      correlations.push({
+        icon: '#i-zap',
+        text: `<strong>Recuperación reducida.</strong> Dormiste ${formatDuration(todaySleep.duration)}. Hoy prioriza técnica sobre intensidad.`
+      });
+    } else if (todaySleep.duration >= 7.5 * 60) {
+      correlations.push({
+        icon: '#i-trend',
+        text: `<strong>Recuperación óptima.</strong> ${formatDuration(todaySleep.duration)} de sueño. Tu cuerpo está listo para alta intensidad.`
+      });
+    }
+    if (todaySleep.quality === 'poor') {
+      correlations.push({
+        icon: '#i-moon',
+        text: `<strong>Calidad deficiente.</strong> Considera reducir cafeína, evitar pantallas antes de dormir y mantener la habitación oscura.`
+      });
+    }
+  } else {
+    correlations.push({
+      icon: '#i-moon',
+      text: `<strong>Sin registro hoy.</strong> Registra tus horas para ver correlaciones con tu rendimiento deportivo.`
+    });
+  }
+  if (stats.debt > 3) {
+    correlations.push({
+      icon: '#i-flame',
+      text: `<strong>Deuda de sueño: ${stats.debt}h.</strong> Tu cuerpo necesita recuperación. Prioriza 8h esta noche.`
+    });
+  }
+
+  let html = `
+    <div class="day-head">
+      <h2 class="day-title">Control de Sueño</h2>
+      <span class="day-date">Estilo Rise Science</span>
+    </div>
+
+    <div class="sleep-register-card">
+      <div class="sleep-register-title">
+        <svg width="16" height="16"><use href="#i-moon"/></svg>
+        Registrar noche de hoy
+      </div>
+      <div class="sleep-time-row">
+        <div class="sleep-time-field">
+          <label>Me acosté</label>
+          <input type="time" id="bedtimeInput" value="${todaySleep ? todaySleep.bedtime : '23:30'}">
+        </div>
+        <div class="sleep-time-field">
+          <label>Me levanté</label>
+          <input type="time" id="wakeTimeInput" value="${todaySleep ? todaySleep.wakeTime : '07:00'}">
+        </div>
+      </div>
+      <div class="sleep-quality-row">
+        <label>Calidad del sueño</label>
+        <div class="sleep-quality-options">
+          <div class="quality-option">
+            <input type="radio" name="sleepQuality" id="q-good" value="good" ${todaySleep && todaySleep.quality === 'good' ? 'checked' : ''}>
+            <label for="q-good">
+              ${renderQualityBars(3, 'active-good')}
+              <span>Óptima</span>
+            </label>
+          </div>
+          <div class="quality-option">
+            <input type="radio" name="sleepQuality" id="q-fair" value="fair" ${todaySleep && todaySleep.quality === 'fair' ? 'checked' : ''}>
+            <label for="q-fair">
+              ${renderQualityBars(2, 'active-fair')}
+              <span>Regular</span>
+            </label>
+          </div>
+          <div class="quality-option">
+            <input type="radio" name="sleepQuality" id="q-poor" value="poor" ${todaySleep && todaySleep.quality === 'poor' ? 'checked' : ''}>
+            <label for="q-poor">
+              ${renderQualityBars(1, 'active-poor')}
+              <span>Deficiente</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <button class="sleep-save-btn" onclick="saveSleepEntry()">
+        ${todaySleep ? 'Actualizar registro' : 'Guardar noche'}
+      </button>
+    </div>
+
+    <div class="sleep-stats-grid">
+      <div class="sleep-stat-card">
+        <div class="sleep-stat-label">Promedio</div>
+        <div class="sleep-stat-value">
+          ${stats.avg > 0 ? formatDuration(stats.avg) : '—'}
+          <small>últimas ${stats.count} noches</small>
+        </div>
+      </div>
+      <div class="sleep-stat-card">
+        <div class="sleep-stat-label">Mejor noche</div>
+        <div class="sleep-stat-value">
+          ${stats.best > 0 ? formatDuration(stats.best) : '—'}
+          <small>récord semanal</small>
+        </div>
+      </div>
+      <div class="sleep-stat-card">
+        <div class="sleep-stat-label">Deuda</div>
+        <div class="sleep-stat-value">
+          ${stats.debt > 0 ? stats.debt + 'h' : '0h'}
+          <small>${stats.debt > 0 ? 'acumulada' : 'al día ✓'}</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="sleep-timeline-card">
+      <div class="sleep-timeline-title">Últimas 7 noches</div>
+      <div class="sleep-timeline">
+  `;
+  
+  last7.forEach(night => {
+    if (night.night) {
+      const [bh, bm] = night.night.bedtime.split(':').map(Number);
+      const [wh, wm] = night.night.wakeTime.split(':').map(Number);
+      let bedMin = bh * 60 + bm;
+      let wakeMin = wh * 60 + wm;
+      if (wakeMin <= bedMin) wakeMin += 24 * 60;
+      
+      const windowStart = 20 * 60;
+      const windowEnd = 20 * 60 + 16 * 60;
+      const windowRange = windowEnd - windowStart;
+      
+      let leftPct = ((bedMin - windowStart) / windowRange) * 100;
+      let widthPct = ((wakeMin - bedMin) / windowRange) * 100;
+      leftPct = Math.max(0, Math.min(100, leftPct));
+      widthPct = Math.max(5, Math.min(100 - leftPct, widthPct));
+      
+      html += `
+        <div class="sleep-night-row">
+          <div class="sleep-night-label">${night.label}</div>
+          <div class="sleep-night-bar-wrap">
+            <div class="sleep-night-bar quality-${night.night.quality}" style="left: ${leftPct}%; width: ${widthPct}%;"></div>
+          </div>
+          <div class="sleep-night-hours">
+            ${formatDuration(night.night.duration)}
+            <small>${night.night.bedtime}→${night.night.wakeTime}</small>
+          </div>
+        </div>
+      `;
+    } else {
+      html += `
+        <div class="sleep-night-row">
+          <div class="sleep-night-label">${night.label}</div>
+          <div class="sleep-night-bar-wrap">
+            <div class="sleep-night-bar" style="left: 0%; width: 0%; background: var(--surface-3);"></div>
+          </div>
+          <div class="sleep-night-hours" style="color: var(--muted-2); font-weight: 500;">
+            —
+            <small>sin dato</small>
+          </div>
+        </div>
+      `;
+    }
+  });
+  
+  html += `
+      </div>
+    </div>
+
+    <div class="sleep-correlation-card">
+      <div class="sleep-correlation-title">
+        <svg width="14" height="14"><use href="#i-trend"/></svg>
+        Correlación sueño · rendimiento
+      </div>
+  `;
+  
+  correlations.forEach(c => {
+    html += `
+      <div class="correlation-item">
+        <div class="correlation-icon"><svg width="16" height="16"><use href="${c.icon}"/></svg></div>
+        <div class="correlation-text">${c.text}</div>
+      </div>
+    `;
+  });
+  
+  html += `
+    </div>
+
+    <div class="tip-card" style="margin-top: 14px;">
+      <div class="tip-title">
+        <svg width="14" height="14"><use href="#i-lightbulb"/></svg>
+        Tip del día
+      </div>
+      <div class="tip-text">${randomTip}</div>
+    </div>
+  `;
+  
+  content.innerHTML = html;
+}
+
+function renderNutrition() {
+  const content = document.getElementById('content');
+  const plan = nutritionPlan[nutritionOption];
+  const total = plan.total;
+  
+  document.getElementById('statDay').textContent = `${total.kcal}`;
+  document.getElementById('statDone').innerHTML = `kcal<small>meta</small>`;
+  document.getElementById('ringPct').textContent = "100%";
+  document.getElementById('ringFg').style.strokeDashoffset = 0;
+  document.getElementById('statTime').innerHTML = `P:${total.pro} C:${total.car} G:${total.fat}`;
+
+  const tips = [
+    "Pesa los alimentos después de cocinarlos para mayor precisión.",
+    "Bebe al menos 3 litros de agua al día para optimizar el metabolismo.",
+    "Dormir 7-8 horas mejora la sensibilidad a la insulina y reduce el hambre.",
+    "Si sientes hambre entre comidas, aumenta las verduras (bajas en calorías, altas en volumen)."
+  ];
+  const randomTip = tips[Math.floor(Math.random() * tips.length)];
+
+  let html = `
+    <div class="day-head">
+      <h2 class="day-title">Plan Alimenticio</h2>
+      <span class="day-date">Pesos en COCIDO</span>
+    </div>
+
+    <div class="dashboard-split">
+      <div class="dashboard-sidebar">
+        <div class="sidebar-card">
+          <div class="sidebar-title">Objetivo Diario</div>
+          <div class="calorie-display">
+            <div class="calorie-number">${total.kcal}</div>
+            <div class="calorie-label">kcal objetivo</div>
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-title">Macronutrientes</div>
+          <div class="macro-progress">
+            <div class="macro-progress-header">
+              <span class="macro-progress-label">Proteínas</span>
+              <span class="macro-progress-value">${total.pro}g</span>
+            </div>
+            <div class="macro-progress-bar">
+              <div class="macro-progress-fill" style="width: ${Math.min(100, (total.pro * 4 / total.kcal) * 100)}%"></div>
+            </div>
+          </div>
+          <div class="macro-progress">
+            <div class="macro-progress-header">
+              <span class="macro-progress-label">Carbohidratos</span>
+              <span class="macro-progress-value">${total.car}g</span>
+            </div>
+            <div class="macro-progress-bar">
+              <div class="macro-progress-fill" style="width: ${Math.min(100, (total.car * 4 / total.kcal) * 100)}%"></div>
+            </div>
+          </div>
+          <div class="macro-progress">
+            <div class="macro-progress-header">
+              <span class="macro-progress-label">Grasas</span>
+              <span class="macro-progress-value">${total.fat}g</span>
+            </div>
+            <div class="macro-progress-bar">
+              <div class="macro-progress-fill" style="width: ${Math.min(100, (total.fat * 9 / total.kcal) * 100)}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <div class="tip-title">
+            <svg width="14" height="14"><use href="#i-lightbulb"/></svg>
+            Tip del día
+          </div>
+          <div class="tip-text">${randomTip}</div>
+        </div>
+      </div>
+
+      <div class="dashboard-main">
+  `;
+
+  plan.meals.forEach(meal => {
+    html += `
+      <div class="meal-card">
+        <div class="meal-header">
+          <div class="meal-title-group">
+            <div class="meal-icon"><svg width="20" height="20"><use href="#i-clock"/></svg></div>
+            <div>
+              <div class="meal-title">${meal.title}</div>
+              <div class="meal-subtitle">${meal.time}</div>
+            </div>
+          </div>
+          <div class="meal-calories">${meal.macros.kcal} kcal</div>
+        </div>
+        <div class="meal-body">
+    `;
+    meal.items.forEach(item => {
+      html += `
+        <div class="meal-item">
+          <div class="meal-item-info">
+            <div class="meal-item-name">${item.name}</div>
+            ${item.detail ? `<div class="meal-item-detail">${item.detail}</div>` : ''}
+          </div>
+          <div class="meal-item-amount">
+            <div class="meal-item-weight">${item.amount}</div>
+            <div class="meal-item-kcal">${item.kcal} kcal</div>
+          </div>
+        </div>
+      `;
+    });
+    html += `
+          <div class="meal-macros">
+            <span class="meal-macro-badge">P: ${meal.macros.pro}g</span>
+            <span class="meal-macro-badge">C: ${meal.macros.car}g</span>
+            <span class="meal-macro-badge">G: ${meal.macros.fat}g</span>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  html += `</div></div>`;
+  content.innerHTML = html;
+}
+
+function renderWorkout() {
+  const content = document.getElementById('content');
+  const isDeload = document.getElementById('deload').checked;
+  let html = '';
+
+  for (let d = 1; d <= 7; d++) {
+    html += `<section class="day-content ${d === currentDay ? 'active' : ''}" id="day-${d}">`;
+    html += `<div class="day-head"><h2 class="day-title">${DAYS[d-1]}</h2><span class="day-date">${d === today ? 'Día actual' : 'Sesión programada'}</span></div>`;
+    html += `<div class="blocks-grid">`;
+    routine[d].forEach((section, sIdx) => {
+      const isFocus = section.type === 'focus';
+      const icon = ICONS[section.key] || "#i-target";
+      html += `<div class="block ${isFocus ? 'focus' : ''}">`;
+      html += `<div class="block-head"><div class="block-title-group"><div class="block-icon"><svg width="19" height="19"><use href="${icon}"/></svg></div><div><h3>${section.block}</h3><div class="sub">${section.sub}</div></div></div>${section.meta ? `<span class="meta">${isFocus ? '<svg width="13" height="13"><use href="#i-shield"/></svg>' : ''}${section.meta}</span>` : ''}</div>`;
+      html += `<div class="block-body">`;
+      section.items.forEach((rawItem, iIdx) => {
+        const id = `d${d}-s${sIdx}-i${iIdx}`;
+        let item = rawItem, deloadBadge = '';
+        if (isDeload && /\d+\s*x\s*\d+/i.test(item)) {
+          const changed = applyDeload(item);
+          if (changed !== item) { item = changed; deloadBadge = `<span class="deload-badge">DELOAD</span>`; }
+        }
+        if (isFocus) {
+          html += `<div class="focus-text"><svg width="16" height="16"><use href="#i-shield"/></svg><span>${item}</span></div>`;
+        } else {
+          const { name, sets, detail } = parseItem(item);
+          html += `<div class="item"><input type="checkbox" id="${id}" onchange="onCheck()"><label for="${id}"><span class="name">${name}${detail ? ` <span style="color:var(--muted);font-weight:500">(${detail})</span>` : ''}</span>${deloadBadge}</label>${sets ? `<span class="sets-badge">${sets}</span>` : ''}</div>`;
+        }
+      });
+      html += `</div></div>`;
+    });
+    html += `</div></section>`;
+  }
+  content.innerHTML = html;
+  loadState();
+}
+
+function renderTabs() {
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = DAYS.map((name, i) => {
+    const d = i + 1;
+    return `<button class="tab ${d === currentDay ? 'active' : ''} ${d === today ? 'today' : ''}" data-day="${d}" onclick="showDay(${d})">${name}<span class="dot"></span></button>`;
+  }).join('');
+}
+
+function parseItem(raw) {
+  const parens = [];
+  const name = raw.replace(/\s*\(([^)]*)\)/g, (m, p) => { parens.push(p.trim()); return ''; }).trim();
+  let sets = null, detail = null;
+  for (const p of parens) {
+    const s = p.match(/^(\d+)\s*[xX]\s*(.+)$/);
+    if (s && !sets) {
+      const tokens = s[2].split(/,\s*|\s+\/\s+/);
+      sets = `${s[1]}×${tokens[0].trim()}`;
+      const rest = tokens.slice(1).join(', ').trim();
+      if (rest && !detail) detail = rest;
+    } else if (!detail) { detail = p; }
+  }
+  return { name, sets, detail };
+}
+
+function applyDeload(item) {
+  return item.replace(/(\d+)\s*[xX]\s*(\d+)/g, (m, sets, reps) => {
+    const ns = Math.max(1, Math.floor(parseInt(sets) / 2));
+    const nr = Math.max(1, Math.floor(parseInt(reps) / 2));
+    return `${ns}x${nr}`;
+  });
+}
+
+function dayStats(d) {
+  let total = 0, done = 0;
+  document.querySelectorAll(`#day-${d} .item input[type="checkbox"]`).forEach(cb => { total++; if (cb.checked) done++; });
+  return { total, done };
+}
+
+function updateHeader() {
+  if (currentMode !== 'workout') return;
+  const { total, done } = dayStats(currentDay);
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('statDay').textContent = DAYS[currentDay - 1];
+  document.getElementById('statDone').innerHTML = `${done}<small>/${total}</small>`;
+  document.getElementById('ringPct').textContent = `${pct}%`;
+  const C = 119.4;
+  document.getElementById('ringFg').style.strokeDashoffset = C - (C * pct / 100);
+  let mins = 0;
+  routine[currentDay].forEach(s => { const m = s.meta.match(/(\d+)\s*min/i); if (m) mins += parseInt(m[1]); });
+  document.getElementById('statTime').innerHTML = mins ? `${mins}<small>min</small>` : '<small>—</small>';
+  const tab = document.querySelector(`.tab[data-day="${currentDay}"]`);
+  if (tab) tab.classList.toggle('done', total > 0 && done === total);
+}
+
+function showDay(d) {
+  currentDay = d;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', +t.dataset.day === d));
+  document.querySelectorAll('.day-content').forEach((c, i) => c.classList.toggle('active', i + 1 === d));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateHeader();
+  saveState();
+}
+
+function onCheck() { saveState(); updateHeader(); broadcast(); }
+
+const CHANNEL = 'myworkouts-sync';
+let syncing = false;
+let bc = null;
+if ('BroadcastChannel' in window) {
+  bc = new BroadcastChannel(CHANNEL);
+  bc.onmessage = (e) => { if (e.data && e.data.type === 'state') applyRemoteState(e.data.payload); };
+}
+window.addEventListener('storage', (e) => { if (e.key === KEY && e.newValue && !syncing) { try { applyRemoteState(JSON.parse(e.newValue)); } catch (_) {} } });
+
+function broadcast() { if (!bc) return; const raw = localStorage.getItem(KEY); if (raw) bc.postMessage({ type: 'state', payload: JSON.parse(raw) }); }
+
+function applyRemoteState(state) {
+  syncing = true;
+  try {
+    const dl = !!state.deload;
+    const dlCb = document.getElementById('deload');
+    if (dlCb && dlCb.checked !== dl) { dlCb.checked = dl; document.getElementById('deloadCard').classList.toggle('on', dl); document.body.classList.toggle('deload-active', dl); render(); }
+    document.querySelectorAll('.item input[type="checkbox"]').forEach(cb => { const should = !!(state.checks && state.checks[cb.id]); if (cb.checked !== should) cb.checked = should; });
+    updateHeader();
+  } finally { syncing = false; }
+}
+
+function toggleDeload() {
+  const on = document.getElementById('deload').checked;
+  document.getElementById('deloadCard').classList.toggle('on', on);
+  document.body.classList.toggle('deload-active', on);
+  saveState(); render(); broadcast();
+  toast(on ? 'Modo Deload activado · volumen ÷ 2' : 'Modo Deload desactivado');
+}
+
+function toggleDeloadFromNav(btn) {
+  const cb = document.getElementById('deload');
+  cb.checked = !cb.checked;
+  toggleDeload();
+  btn.classList.toggle('active', cb.checked);
+}
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (currentMode !== 'workout') return;
+  document.querySelectorAll(`#day-${currentDay} .item input[type="checkbox"]`).forEach(cb => cb.checked = false);
+  saveState(); updateHeader(); broadcast();
+  toast('Checks del día reiniciados');
+});
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function saveState() {
+  if (currentMode !== 'workout') return;
+  const state = { deload: document.getElementById('deload').checked, day: currentDay, checks: {} };
+  document.querySelectorAll('.item input[type="checkbox"]').forEach(cb => { if (cb.checked) state.checks[cb.id] = true; });
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+
+function loadState() {
+  if (currentMode !== 'workout') return;
+  const saved = localStorage.getItem(KEY);
+  if (saved) {
+    try {
+      const state = JSON.parse(saved);
+      const dlCb = document.getElementById('deload');
+      if(dlCb) { dlCb.checked = !!state.deload; document.getElementById('deloadCard').classList.toggle('on', !!state.deload); document.body.classList.toggle('deload-active', !!state.deload); }
+      if (state.day >= 1 && state.day <= 7) currentDay = state.day;
+      for (const [id, checked] of Object.entries(state.checks || {})) { const el = document.getElementById(id); if (el) el.checked = checked; }
+    } catch (e) { }
+  }
+  showDay(currentDay);
+}
+
+renderTabs();
+setMode(currentMode, null, false);
+</script>
+</body>
+</html>
