@@ -63,7 +63,7 @@
     display:flex; align-items:center; justify-content:center;
     flex:1; white-space:nowrap;
   }
-  .stat-card.primary .stat-value.small-text { font-size:1.3rem; }
+  .stat-card.primary .stat-value.small-text { font-size:1.1rem; letter-spacing:-0.3px; }
   .stat-card.primary .stat-value small { color:var(--accent-bright); opacity:0.7; font-size:0.62rem; font-weight:600; margin-left:2px; }
   .stat-value { font-size:1.3rem; font-weight:800; letter-spacing:-0.5px; line-height:1; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .stat-value small { font-size:0.62rem; color:var(--muted); font-weight:600; margin-left:2px; }
@@ -286,7 +286,7 @@
     .stat-card { padding:16px 18px; border-radius:var(--radius); }
     .stat-value { font-size:1.5rem; }
     .stat-card.primary .stat-value { font-size:2.2rem; }
-    .stat-card.primary .stat-value.small-text { font-size:1.6rem; }
+    .stat-card.primary .stat-value.small-text { font-size:1.4rem; }
     .stat-label { font-size:0.7rem; }
     .stat-row-value { font-size:0.95rem; }
     .mini-macro .mm-val { font-size:0.82rem; }
@@ -349,7 +349,7 @@
           <div class="tagline" id="tagline">Fuerza · Explosividad</div>
         </div>
       </div>
-      <button class="icon-btn" id="resetBtn" title="Reiniciar checks del día"><svg width="20" height="20"><use href="#i-reset"/></svg></button>
+      <button class="icon-btn" id="resetBtn" title="Reiniciar"><svg width="20" height="20"><use href="#i-reset"/></svg></button>
     </div>
     <div class="desktop-nav">
       <button class="desktop-nav-btn active" id="deskNavWorkout" onclick="setMode('workout',null,true)"><svg><use href="#i-barbell"/></svg> Entrenamiento</button>
@@ -409,7 +409,6 @@
   <button class="nav-item" id="navNutrition" onclick="setMode('nutrition',this)"><svg width="22" height="22"><use href="#i-apple"/></svg>Nutrición</button>
   <button class="nav-item" id="navSleep" onclick="setMode('sleep',this)"><svg width="22" height="22"><use href="#i-moon"/></svg>Sueño</button>
   <button class="nav-item" id="navTimer" onclick="setMode('timer',this)"><svg width="22" height="22"><use href="#i-timer"/></svg>Timer</button>
-  <button class="nav-item" id="navDeload" onclick="toggleDeloadFromNav(this)"><svg width="22" height="22"><use href="#i-down"/></svg>Deload</button>
 </nav>
 
 <div class="toast" id="toast"><svg width="16" height="16"><use href="#i-check"/></svg><span id="toastMsg"></span></div>
@@ -488,7 +487,7 @@ const routine = {
 
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v22";
+const KEY = "nba_workout_pro_v23";
 const SLEEP_KEY = "nba_sleep_data_v1";
 const TIMER_KEY = "nba_timer_cfg_v1";
 
@@ -511,7 +510,7 @@ function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#day-${d} .item input[type="checkbox"]`).forEach(cb=>{total++; if(cb.checked)done++;}); return {total,done}; }
 
-/* ================= AUDIO (gym/crossfit style) ================= */
+/* ================= AUDIO (gym/crossfit style - DISTINTO) ================= */
 let audioCtx=null, soundOn=true;
 function ensureAudio(){ if(!audioCtx){ try { audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} } if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); }
 function beep(freq,dur,vol,type='sine'){
@@ -524,16 +523,16 @@ function beep(freq,dur,vol,type='sine'){
   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.start(t); o.stop(t+dur);
 }
-// Al comenzar: doble beep seco tipo crossfit horn
-function beepStart(){ beep(800,0.1,0.65,'square'); setTimeout(()=>beep(1000,0.15,0.65,'square'),120); }
-// Últimos 5 segundos: beep corto tipo reloj de competencia (square, más seco)
-function beepFinalCountdown(){ beep(1400,0.08,0.6,'square'); }
-// Cambio a descanso (trabajo terminado)
-function beepWork(){ beep(600,0.15,0.6,'square'); setTimeout(()=>beep(800,0.15,0.6,'square'),170); }
-// Cambio a trabajo (descanso terminado)
-function beepRest(){ beep(1000,0.12,0.6,'square'); setTimeout(()=>beep(1200,0.12,0.6,'square'),140); setTimeout(()=>beep(1400,0.18,0.6,'square'),280); }
-// Fin total: triple beep tipo crossfit finisher
-function beepFinish(){ beep(800,0.12,0.7,'square'); setTimeout(()=>beep(1000,0.12,0.7,'square'),150); setTimeout(()=>beep(1200,0.12,0.7,'square'),300); setTimeout(()=>beep(1600,0.3,0.7,'square'),450); }
+// Al comenzar: beep largo grave tipo "listo"
+function beepStart(){ beep(500,0.25,0.7,'triangle'); setTimeout(()=>beep(700,0.3,0.7,'triangle'),280); }
+// Últimos 5 segundos: beep agudo corto tipo "tick" de reloj
+function beepFinalCountdown(){ beep(2000,0.05,0.7,'square'); }
+// Cambio a descanso (trabajo terminó)
+function beepWork(){ beep(400,0.2,0.7,'sawtooth'); setTimeout(()=>beep(500,0.2,0.7,'sawtooth'),220); }
+// Cambio a trabajo (descanso terminó) - más urgente
+function beepRest(){ beep(800,0.15,0.7,'square'); setTimeout(()=>beep(1000,0.15,0.7,'square'),170); setTimeout(()=>beep(1200,0.2,0.7,'square'),340); }
+// Fin total: patrón distintivo tipo "victoria"
+function beepFinish(){ beep(523,0.15,0.7,'sine'); setTimeout(()=>beep(659,0.15,0.7,'sine'),170); setTimeout(()=>beep(784,0.15,0.7,'sine'),340); setTimeout(()=>beep(1047,0.4,0.7,'sine'),510); }
 
 /* ================= TIMER ================= */
 const REST_OPTIONS = [10, 20, 30, 60, 90];
@@ -602,7 +601,7 @@ function updateSecondaryStat(mode,data){
     <div class="stat-row"><span class="stat-row-label">Duración</span><span class="stat-row-value">${d.mins}<small>min</small></span></div>`; }
 }
 
-/* ================= RENDER WORKOUT (FIX: no re-render completo en check) ================= */
+/* ================= RENDER WORKOUT ================= */
 function renderWorkout(){
   const content=document.getElementById('content');
   const isDeload=document.getElementById('deload').checked;
@@ -626,7 +625,6 @@ function renderWorkout(){
   });
   html+=`</div>`;
   content.innerHTML=html;
-  // Cargar estado guardado para este día
   loadStateForDay(currentDay);
 }
 
@@ -700,8 +698,8 @@ function renderTimer(){
   const timerLabel=m==='countdown'?fmt(timerCfg.countdown):`${fmtWork(timerCfg.work)}×${timerCfg.rounds}`;
   const statDayEl=document.getElementById('statDay');
   statDayEl.textContent=timerLabel;
-  // Ajustar tamaño de fuente si el texto es largo
-  if(timerLabel.length>7) statDayEl.classList.add('small-text');
+  // Reducir fuente si el texto es largo (más de 6 caracteres)
+  if(timerLabel.length>6) statDayEl.classList.add('small-text');
   else statDayEl.classList.remove('small-text');
   document.getElementById('statLabel').textContent='TIMER';
   document.getElementById('statTimeLabel').textContent='CONFIG';
@@ -820,7 +818,6 @@ function setMode(mode,btn,isDesktop=false){
   document.getElementById('nutritionCard').style.display=mode==='nutrition'?'flex':'none';
   document.getElementById('sleepQuickCard').style.display=mode==='sleep'?'flex':'none';
   document.getElementById('tabsContainer').style.display=showTabs?'block':'none';
-  document.getElementById('navDeload').style.display=mode==='workout'?'flex':'none';
   const iconMap={workout:['#i-barbell','NBA','Fuerza · Explosividad'],nutrition:['#i-apple','NUTRI','Déficit controlado · Pesos en cocido'],sleep:['#i-moon','SLEEP','Recuperación · Calidad nocturna'],timer:['#i-timer','TIMER','Intervalos · Regresiva']};
   const [ic,lg,tl]=iconMap[mode];
   document.getElementById('header-icon').setAttribute('href',ic);
@@ -835,38 +832,47 @@ function toggleNutritionOption(){ nutritionOption=document.getElementById('nutri
 function updateNutritionToggleUI(){ const p=nutritionPlan[nutritionOption]; document.getElementById('nutriToggleLabel').textContent=p.name; document.getElementById('nutriToggleSub').textContent=p.sub; }
 function render(){ if(currentMode==='nutrition') renderNutrition(); else if(currentMode==='sleep') renderSleep(); else if(currentMode==='timer') renderTimer(); else renderWorkout(); }
 
-/* ================= TABS / STATE (FIX: checks persisten entre días) ================= */
+/* ================= TABS / STATE ================= */
 function renderTabs(){ document.getElementById('tabs').innerHTML=DAYS.map((n,i)=>{const d=i+1; return `<button class="tab ${d===currentDay?'active':''} ${d===today?'today':''}" data-day="${d}" onclick="showDay(${d})">${n}<span class="dot"></span></button>`;}).join(''); }
 
 function showDay(d){
   currentDay=d;
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',+t.dataset.day===d));
-  document.querySelectorAll('.day-content').forEach((c,i)=>c.classList.toggle('active',i+1===d));
   window.scrollTo({top:0,behavior:'smooth'});
-  render(); // Re-renderiza el día seleccionado y carga su estado
+  render();
 }
 
-// FIX: onCheck solo guarda, NO re-renderiza (evita perder el check visual)
 function onCheck(){
   saveState();
   broadcast();
-  // Actualizar stats superiores sin re-renderizar todo
   const {total,done}=dayStats(currentDay);
   let mins=0; routine[currentDay].forEach(s=>{const m=s.meta.match(/(\d+)\s*min/i); if(m)mins+=parseInt(m[1]);});
   updateSecondaryStat('workout',{done,total,mins});
 }
 
 function toggleDeload(){ const on=document.getElementById('deload').checked; document.getElementById('deloadCard').classList.toggle('on',on); document.body.classList.toggle('deload-active',on); saveState(); render(); broadcast(); toast(on?'Deload activado · volumen ÷ 2':'Deload desactivado'); }
-function toggleDeloadFromNav(btn){ const cb=document.getElementById('deload'); cb.checked=!cb.checked; toggleDeload(); btn.classList.toggle('active',cb.checked); }
-document.getElementById('resetBtn').addEventListener('click',()=>{ if(currentMode!=='workout')return; document.querySelectorAll(`#day-${currentDay} .item input[type="checkbox"]`).forEach(cb=>cb.checked=false); saveState(); render(); broadcast(); toast('Checks del día reiniciados'); });
+
+// FIX: Botón de reinicio funciona en todos los modos
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(currentMode==='workout'){
+    document.querySelectorAll(`#day-${currentDay} .item input[type="checkbox"]`).forEach(cb=>cb.checked=false);
+    saveState(); render(); broadcast(); toast('Checks del día reiniciados');
+  } else if(currentMode==='timer'){
+    timerReset(); toast('Timer reiniciado');
+  } else if(currentMode==='sleep'){
+    // No hay reset para sueño, mostrar mensaje
+    toast('Registra una nueva noche para actualizar');
+  } else if(currentMode==='nutrition'){
+    toast('Plan nutricional fijo');
+  }
+});
+
 let toastTimer; function toast(msg){ const t=document.getElementById('toast'); document.getElementById('toastMsg').textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200); }
 
-// FIX: saveState guarda el estado del día ACTUAL que se está viendo
 function saveState(){
   if(currentMode!=='workout')return;
   const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
   if(!saved.checks) saved.checks={};
-  // Guardar checks del día actual
   const dayChecks={};
   document.querySelectorAll('.item input[type="checkbox"]').forEach(cb=>{
     if(cb.checked) dayChecks[cb.id]=true;
@@ -876,14 +882,11 @@ function saveState(){
   localStorage.setItem(KEY,JSON.stringify(saved));
 }
 
-// FIX: loadStateForDay carga SOLO el estado del día específico
 function loadStateForDay(d){
   if(currentMode!=='workout')return;
   const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
-  // Deload
   const dl=document.getElementById('deload');
   if(dl){ dl.checked=!!saved.deload; document.getElementById('deloadCard').classList.toggle('on',!!saved.deload); document.body.classList.toggle('deload-active',!!saved.deload); }
-  // Checks del día específico
   const dayChecks=saved[`day_${d}`]||{};
   document.querySelectorAll('.item input[type="checkbox"]').forEach(cb=>{
     cb.checked=!!dayChecks[cb.id];
