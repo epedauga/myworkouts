@@ -515,14 +515,15 @@ function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>{ if(cb.id.startsWith(`d${d}-`)){ total++; if(cb.checked)done++; } }); return {total,done}; }
 
-/* ================= AUDIO (SmartWOD style) ================= */
+/* ================= AUDIO (SmartWOD style - SIN FADE) ================= */
 let audioCtx=null, soundOn=true;
 function ensureAudio(){
   if(!audioCtx){ try { audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
   if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
 }
 
-function smartBuzzer(freq, dur, vol, when, noFade){
+// Buzzer SIN fade: volumen constante hasta el final, corte abrupto
+function smartBuzzer(freq, dur, vol, when){
   if(!soundOn||!audioCtx) return;
   when = when||0;
   const t = audioCtx.currentTime + when;
@@ -531,13 +532,8 @@ function smartBuzzer(freq, dur, vol, when, noFade){
   o1.type = 'square';
   o1.frequency.setValueAtTime(freq, t);
   g1.gain.setValueAtTime(vol, t);
-  if(noFade){
-    g1.gain.setValueAtTime(vol, t + dur);
-    g1.gain.setValueAtTime(0.0001, t + dur + 0.01);
-  } else {
-    g1.gain.setValueAtTime(vol, t + dur * 0.85);
-    g1.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  }
+  g1.gain.setValueAtTime(vol, t + dur);
+  g1.gain.setValueAtTime(0.0001, t + dur + 0.01);
   o1.connect(g1); g1.connect(audioCtx.destination);
   o1.start(t); o1.stop(t + dur + 0.05);
 
@@ -546,12 +542,8 @@ function smartBuzzer(freq, dur, vol, when, noFade){
   o2.type = 'sawtooth';
   o2.frequency.setValueAtTime(freq * 0.5, t);
   g2.gain.setValueAtTime(vol * 0.4, t);
-  if(noFade){
-    g2.gain.setValueAtTime(vol * 0.4, t + dur);
-    g2.gain.setValueAtTime(0.0001, t + dur + 0.01);
-  } else {
-    g2.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  }
+  g2.gain.setValueAtTime(vol * 0.4, t + dur);
+  g2.gain.setValueAtTime(0.0001, t + dur + 0.01);
   o2.connect(g2); g2.connect(audioCtx.destination);
   o2.start(t); o2.stop(t + dur + 0.05);
 }
@@ -565,37 +557,38 @@ function smartTick(freq, dur, vol, when){
   o.type = 'square';
   o.frequency.setValueAtTime(freq, t);
   g.gain.setValueAtTime(vol, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  g.gain.setValueAtTime(vol, t + dur);
+  g.gain.setValueAtTime(0.0001, t + dur + 0.01);
   o.connect(g); g.connect(audioCtx.destination);
   o.start(t); o.stop(t + dur + 0.02);
 }
 
-// Inicio: 3-2-1-GO (total ~1.5s) — final SIN fade, más contundente
+// Inicio: 3-2-1-GO (total ~1.5s) — corte abrupto
 function beepStart(){
   smartTick(1800, 0.12, 0.7, 0);
   smartTick(1800, 0.12, 0.7, 0.25);
   smartTick(1800, 0.12, 0.7, 0.5);
-  smartBuzzer(600, 0.8, 0.95, 0.75, true);
+  smartBuzzer(600, 0.8, 0.95, 0.75);
 }
 
-// Últimos 5 segundos: tick agudo
+// Últimos 5 segundos: tick agudo, corte abrupto
 function beepFinalCountdown(){
   smartTick(2200, 0.06, 0.75);
 }
 
-// Fin trabajo: buzzer grave sostenido
+// Fin trabajo (pasa a descanso): buzzer grave, corte abrupto
 function beepWork(){
-  smartBuzzer(300, 1.5, 0.85, 0, false);
+  smartBuzzer(300, 1.5, 0.9, 0);
 }
 
-// Fin descanso: buzzer agudo sostenido
+// Fin descanso (pasa a trabajo): buzzer agudo, corte abrupto
 function beepRest(){
-  smartBuzzer(1400, 1.2, 0.85, 0, false);
+  smartBuzzer(1400, 1.2, 0.9, 0);
 }
 
-// Final: 1 segundo, SIN fade, corte abrupto
+// Final del timer: 1 segundo, corte abrupto
 function beepFinish(){
-  smartBuzzer(600, 1.0, 0.95, 0, true);
+  smartBuzzer(600, 1.0, 0.95, 0);
 }
 
 /* ================= TIMER ================= */
