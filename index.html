@@ -169,7 +169,6 @@
   .meal-macros { display:flex; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-soft); flex-wrap:wrap; }
   .meal-macro-badge { font-size:0.7rem; font-weight:800; color:var(--accent-bright); background:var(--bg); border:1px solid var(--accent-soft); padding:4px 8px; border-radius:7px; }
 
-  /* ========== SLEEP: chips de días ========== */
   .sleep-register-card { background:var(--surface); border:1px solid var(--accent); border-radius:var(--radius-lg); padding:16px; margin-bottom:12px; }
   .sleep-register-title { font-size:0.72rem; font-weight:700; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px; display:flex; align-items:center; gap:7px; }
   .sleep-day-chips { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:14px; }
@@ -180,7 +179,6 @@
   .sleep-day-chip .chip-num { font-size:0.95rem; font-weight:800; color:var(--text); margin-top:2px; line-height:1; }
   .sleep-day-chip.active .chip-day, .sleep-day-chip.active .chip-num { color:var(--accent-bright); }
   .sleep-day-chip.has-record::after { content:""; display:block; width:4px; height:4px; border-radius:50%; background:var(--accent-bright); margin:4px auto 0; }
-  .sleep-day-chip.active.has-record::after { background:var(--accent-bright); }
   .sleep-form-status { font-size:0.72rem; font-weight:600; color:var(--muted); margin-bottom:12px; padding:8px 10px; background:var(--surface-2); border-radius:8px; border-left:3px solid var(--accent); }
   .sleep-form-status.editing { border-left-color:#fbbf24; color:#fbbf24; }
   .sleep-time-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
@@ -228,7 +226,6 @@
   .tip-title { font-size:0.72rem; font-weight:700; color:var(--accent-bright); margin-bottom:5px; display:flex; align-items:center; gap:5px; }
   .tip-text { font-size:0.75rem; color:var(--text); line-height:1.4; }
 
-  /* ========== TIMER ========== */
   .timer-card { background:var(--surface); border:1px solid var(--accent); border-radius:var(--radius-lg); padding:16px; margin-bottom:12px; }
   .timer-modes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
   .timer-mode-btn { background:var(--surface-2); border:1px solid var(--border); color:var(--muted); padding:10px; border-radius:10px; font-family:var(--font); font-size:0.78rem; font-weight:700; cursor:pointer; transition:all 0.2s ease; }
@@ -258,7 +255,6 @@
   .timer-btn { background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:13px; border-radius:11px; font-family:var(--font); font-size:0.85rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; transition:all 0.15s ease; }
   .timer-btn:active { transform:scale(0.97); }
   .timer-btn.primary { background:var(--accent-gradient); border-color:var(--accent); color:#fff; box-shadow:0 4px 12px var(--accent-glow); }
-  /* Botón reiniciar: estilo secundario, más sutil */
   .timer-btn.secondary { background:transparent; border:1px solid var(--border); color:var(--muted); padding:11px 14px; font-size:0.8rem; }
   .timer-btn.secondary:active { background:var(--surface-2); color:var(--text); }
   .timer-btn.secondary svg { color:var(--muted); }
@@ -337,7 +333,6 @@
     <symbol id="i-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.36"/><path d="M3 4v5h5"/></symbol>
     <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
     <symbol id="i-volume-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m16 9 5 6M21 9l-5 6"/></symbol>
-    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
   </defs>
 </svg>
 
@@ -489,7 +484,7 @@ const routine = {
 
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v25";
+const KEY = "nba_workout_pro_v26";
 const SLEEP_KEY = "nba_sleep_data_v2";
 const TIMER_KEY = "nba_timer_cfg_v2";
 
@@ -501,9 +496,6 @@ let today = currentDay;
 /* ================= HELPERS DE FECHA ================= */
 function pad2(n){ return String(n).padStart(2,'0'); }
 function dateKeyFromDate(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
-// La "noche" pertenece al día en que te acostaste.
-// Si son las 0-11am, la noche "activa" es la de ayer (te acostaste anoche).
-// Si son 12pm-11:59pm, la noche "activa" es la de hoy (aún no te acostaste, o te acostarás más tarde).
 function defaultNightKey(){
   const now = new Date();
   if(now.getHours() < 12){ now.setDate(now.getDate() - 1); }
@@ -547,37 +539,69 @@ function beepStart(){ tone(900,0.1,0.5,'square',0); tone(900,0.1,0.5,'square',0.
 function beepFinalCountdown(){ tone(1250,0.06,0.5,'square'); }
 function beepWork(){ tone(500,0.18,0.5,'square'); }
 function beepRest(){ tone(750,0.1,0.5,'square',0); tone(1000,0.14,0.5,'square',0.13); }
-function beepFinish(){ tone(1000,0.1,0.55,'square',0); tone(1000,0.1,0.55,'square',0.14); tone(1400,0.28,0.55,'square',0.28); }
+// Chicharra / bocina de juego: 8 pulsos rápidos de square a 440Hz, volumen alto
+function beepFinish(){
+  for(let i=0;i<8;i++){
+    tone(440, 0.09, 0.75, 'square', i*0.11);
+  }
+  // Un tono final más largo y grave para rematar
+  tone(220, 0.5, 0.75, 'sawtooth', 0.95);
+}
 
 /* ================= TIMER ================= */
 const REST_OPTIONS = [10, 20, 30, 60, 90];
+// Valores permitidos para trabajo: 15, 30, 45, 60, 120, 180, 240, 300, 360, 420, 480
+const WORK_OPTIONS = [15, 30, 45, 60, 120, 180, 240, 300, 360, 420, 480];
+
 function fmtRest(s){ if(s<60) return `${s}s`; const m=s/60; return m===Math.floor(m)?`${m}m`:`${Math.floor(m)}:${pad2(s%60)}`; }
-function fmtWork(s){ const m=Math.floor(s/60); const sec=s%60; if(sec===0) return `${m}m`; return `${m}:${pad2(sec)}`; }
+function fmtWork(s){
+  if(s < 60) return `${s}s`;
+  const m = s / 60;
+  return m === Math.floor(m) ? `${m}m` : `${Math.floor(m)}:${pad2(s%60)}`;
+}
 
 let timerCfg = loadTimerCfg();
+// Snapshot de valores iniciales (al abrir la página) para el botón de reset del header
+let timerCfgInitial = JSON.parse(JSON.stringify(timerCfg));
 let timerState = { running:false, mode:timerCfg.mode, phase:'work', workLeft:timerCfg.work, restLeft:timerCfg.rest, round:1, interval:null, countdownLeft:timerCfg.countdown };
 
-function loadTimerCfg(){ try { const c=JSON.parse(localStorage.getItem(TIMER_KEY)); if(c&&c.work!=null) return c; } catch(e){} return {mode:'intervals',work:60,rest:20,rounds:8,countdown:300}; }
+function loadTimerCfg(){ try { const c=JSON.parse(localStorage.getItem(TIMER_KEY)); if(c&&c.work!=null) return c; } catch(e){} return {mode:'intervals',work:15,rest:20,rounds:8,countdown:300}; }
 function saveTimerCfg(){ localStorage.setItem(TIMER_KEY, JSON.stringify(timerCfg)); }
 function fmt(s){ const m=Math.floor(s/60); const sec=s%60; return `${pad2(m)}:${pad2(sec)}`; }
 function timerTotalSeconds(){ if(timerState.mode==='countdown') return timerCfg.countdown; return (timerCfg.work+timerCfg.rest)*timerCfg.rounds; }
 
-// Reinicia el estado de ejecución ( ronda, phase, tiempos ) pero NO toca la configuración.
-// Así el usuario puede editar trabajo/descanso/rondas libremente y al reiniciar
-// el timer arranca con los nuevos valores desde la ronda actual.
+// Reinicia SOLO el estado de ejecución (no la config). Permite editar libremente.
 function timerRestartRound(){
   timerPause();
   if(timerState.mode==='countdown'){
     timerState.phase='work';
     timerState.countdownLeft = timerCfg.countdown;
   } else {
-    // Conserva la ronda actual (clamp al nuevo total)
     timerState.round = Math.max(1, Math.min(timerState.round, timerCfg.rounds));
     timerState.phase='work';
     timerState.workLeft = timerCfg.work;
     timerState.restLeft = timerCfg.rest;
   }
   renderTimer();
+}
+
+// Reset TOTAL: restaura la config a los valores iniciales de la página
+function timerResetToDefaults(){
+  timerPause();
+  timerCfg = JSON.parse(JSON.stringify(timerCfgInitial));
+  saveTimerCfg();
+  timerState.mode = timerCfg.mode;
+  if(timerState.mode==='countdown'){
+    timerState.phase='work';
+    timerState.countdownLeft = timerCfg.countdown;
+  } else {
+    timerState.round = 1;
+    timerState.phase='work';
+    timerState.workLeft = timerCfg.work;
+    timerState.restLeft = timerCfg.rest;
+  }
+  renderTimer();
+  toast('Valores restaurados');
 }
 
 function timerStart(){
@@ -613,7 +637,20 @@ function timerTick(){
   renderTimerLive();
 }
 function setTimerMode(m){ timerCfg.mode=m; timerState.mode=m; saveTimerCfg(); timerRestartRound(); }
-function stepWork(delta){ timerCfg.work=Math.max(30,timerCfg.work+delta); saveTimerCfg(); timerRestartRound(); }
+
+function stepWork(dir){
+  const idx = WORK_OPTIONS.indexOf(timerCfg.work);
+  if(idx === -1){
+    // Si el valor actual no está en la lista (config vieja), buscar el más cercano
+    let closest = WORK_OPTIONS.reduce((prev, curr) => Math.abs(curr - timerCfg.work) < Math.abs(prev - timerCfg.work) ? curr : prev);
+    timerCfg.work = closest;
+  }
+  const currentIdx = WORK_OPTIONS.indexOf(timerCfg.work);
+  const newIdx = Math.max(0, Math.min(WORK_OPTIONS.length-1, currentIdx + dir));
+  timerCfg.work = WORK_OPTIONS[newIdx];
+  saveTimerCfg();
+  timerRestartRound();
+}
 function stepRest(dir){ const idx=REST_OPTIONS.indexOf(timerCfg.rest); const newIdx=Math.max(0,Math.min(REST_OPTIONS.length-1,idx+dir)); timerCfg.rest=REST_OPTIONS[newIdx]; saveTimerCfg(); timerRestartRound(); }
 function stepRounds(delta){ timerCfg.rounds=Math.max(1,timerCfg.rounds+delta); saveTimerCfg(); timerRestartRound(); }
 function stepCountdown(delta){ timerCfg.countdown=Math.max(30,timerCfg.countdown+delta); saveTimerCfg(); timerRestartRound(); }
@@ -683,7 +720,7 @@ function renderNutrition(){
   content.innerHTML=html;
 }
 
-/* ================= RENDER SLEEP (con chips de días) ================= */
+/* ================= RENDER SLEEP ================= */
 let selectedSleepDate = defaultNightKey();
 
 function renderSleep(){
@@ -709,7 +746,6 @@ function renderSleep(){
   } else corr.push({icon:'#i-moon',text:`<strong>Sin registro de la noche actual.</strong> Registra tus horas para ver correlaciones con tu rendimiento.`});
   if(stats.debt>3) corr.push({icon:'#i-flame',text:`<strong>Deuda de sueño: ${stats.debt}h.</strong> Tu cuerpo necesita recuperación. Prioriza 8h esta noche.`});
 
-  // Chips de los últimos 7 días
   let chipsHtml = '';
   last7.forEach(n=>{
     const isActive = n.date === selectedSleepDate;
@@ -772,7 +808,6 @@ function saveSleepEntry(){
   const key=selectedSleepDate;
   const duration=calculateDuration(b,w); const entry={date:key,bedtime:b,wakeTime:w,duration,quality:q.value,timestamp:Date.now()};
   const data=getSleepData();
-  // Reemplazar si existe, sino agregar. Sin duplicados.
   const idx=data.nights.findIndex(n=>n.date===key);
   if(idx>=0) data.nights[idx]=entry; else data.nights.push(entry);
   data.nights.sort((a,c)=>a.date<c.date?-1:1);
@@ -829,7 +864,7 @@ function renderTimer(){
     cfgRows=`<div class="timer-config-row"><div><div class="timer-config-label">Tiempo total</div><div class="timer-config-sub">Cuenta regresiva</div></div><div class="stepper"><button onclick="stepCountdown(-30)">−</button><span>${fmt(timerCfg.countdown)}</span><button onclick="stepCountdown(30)">+</button></div></div>`;
   } else {
     cfgRows=`
-      <div class="timer-config-row"><div><div class="timer-config-label">Trabajo</div><div class="timer-config-sub">por ronda</div></div><div class="stepper"><button onclick="stepWork(-30)">−</button><span>${fmtWork(timerCfg.work)}</span><button onclick="stepWork(30)">+</button></div></div>
+      <div class="timer-config-row"><div><div class="timer-config-label">Trabajo</div><div class="timer-config-sub">por ronda</div></div><div class="stepper"><button onclick="stepWork(-1)">−</button><span>${fmtWork(timerCfg.work)}</span><button onclick="stepWork(1)">+</button></div></div>
       <div class="timer-config-row"><div><div class="timer-config-label">Descanso</div><div class="timer-config-sub">entre rondas</div></div><div class="stepper"><button onclick="stepRest(-1)">−</button><span>${fmtRest(timerCfg.rest)}</span><button onclick="stepRest(1)">+</button></div></div>
       <div class="timer-config-row"><div><div class="timer-config-label">Rondas</div><div class="timer-config-sub">repeticiones</div></div><div class="stepper"><button onclick="stepRounds(-1)">−</button><span>${timerCfg.rounds}</span><button onclick="stepRounds(1)">+</button></div></div>`;
   }
@@ -916,12 +951,14 @@ function showDay(d){ currentDay=d; document.querySelectorAll('.tab').forEach(t=>
 function onCheck(){ saveState(); broadcast(); const {total,done}=dayStats(currentDay); let mins=0; routine[currentDay].forEach(s=>{const m=s.meta.match(/(\d+)\s*min/i); if(m)mins+=parseInt(m[1]);}); updateSecondaryStat('workout',{done,total,mins}); }
 function toggleDeload(){ const on=document.getElementById('deload').checked; document.getElementById('deloadCard').classList.toggle('on',on); document.body.classList.toggle('deload-active',on); saveState(); render(); broadcast(); toast(on?'Deload activado · volumen ÷ 2':'Deload desactivado'); }
 
+// Botón de reset del header: comportamiento por modo
 document.getElementById('resetBtn').addEventListener('click',()=>{
   if(currentMode==='workout'){
     document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>cb.checked=false);
     saveState(); render(); broadcast(); toast('Checks del día reiniciados');
   } else if(currentMode==='timer'){
-    timerRestartRound();
+    // Restaura TODOS los valores a los de origen (como al abrir la página)
+    timerResetToDefaults();
   } else if(currentMode==='sleep'){
     selectedSleepDate = defaultNightKey();
     render();
