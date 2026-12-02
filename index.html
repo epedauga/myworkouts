@@ -63,6 +63,7 @@
     display:flex; align-items:center; justify-content:center;
     flex:1; white-space:nowrap;
   }
+  .stat-card.primary .stat-value.small-text { font-size:1.3rem; }
   .stat-card.primary .stat-value small { color:var(--accent-bright); opacity:0.7; font-size:0.62rem; font-weight:600; margin-left:2px; }
   .stat-value { font-size:1.3rem; font-weight:800; letter-spacing:-0.5px; line-height:1; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .stat-value small { font-size:0.62rem; color:var(--muted); font-weight:600; margin-left:2px; }
@@ -97,7 +98,6 @@
   .toggle-container.on input:checked + .slider { background-color:var(--red); border-color:var(--red); }
   input:checked + .slider:before { transform:translateX(20px); }
 
-  /* Indicador de estado de sueño (reemplaza el switch) */
   .sleep-status {
     display:flex; align-items:center; gap:8px;
     font-size:0.75rem; font-weight:700;
@@ -261,7 +261,6 @@
   .timer-btn { background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:13px; border-radius:11px; font-family:var(--font); font-size:0.85rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; }
   .timer-btn:active { transform:scale(0.97); }
   .timer-btn.primary { background:var(--accent-gradient); border-color:var(--accent); color:#fff; box-shadow:0 4px 12px var(--accent-glow); }
-  .timer-btn.rest { background:rgba(245,158,11,0.12); border-color:rgba(245,158,11,0.4); color:#fbbf24; }
   .timer-sound-toggle { display:flex; align-items:center; justify-content:center; gap:6px; background:transparent; border:none; color:var(--muted); font-family:var(--font); font-size:0.7rem; font-weight:600; cursor:pointer; padding:8px; margin:0 auto; }
   .timer-sound-toggle svg { color:var(--accent-bright); }
   .timer-sound-toggle.off svg { color:var(--muted-2); }
@@ -287,6 +286,7 @@
     .stat-card { padding:16px 18px; border-radius:var(--radius); }
     .stat-value { font-size:1.5rem; }
     .stat-card.primary .stat-value { font-size:2.2rem; }
+    .stat-card.primary .stat-value.small-text { font-size:1.6rem; }
     .stat-label { font-size:0.7rem; }
     .stat-row-value { font-size:0.95rem; }
     .mini-macro .mm-val { font-size:0.82rem; }
@@ -415,7 +415,6 @@
 <div class="toast" id="toast"><svg width="16" height="16"><use href="#i-check"/></svg><span id="toastMsg"></span></div>
 
 <script>
-/* ================= DATOS ================= */
 const nutritionPlan = {
   B: { name:"Opción B: Mixta / Full", sub:"Incluye carne magra. Estándar recomendado.", total:{kcal:2160,pro:133,car:210,fat:68}, meals:[
     { title:"Desayuno", time:"Post-despertar", items:[
@@ -489,7 +488,7 @@ const routine = {
 
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v21";
+const KEY = "nba_workout_pro_v22";
 const SLEEP_KEY = "nba_sleep_data_v1";
 const TIMER_KEY = "nba_timer_cfg_v1";
 
@@ -497,7 +496,6 @@ let currentMode = localStorage.getItem('mode') || 'workout';
 let nutritionOption = localStorage.getItem('nutritionOption') || 'B';
 let currentDay = new Date().getDay() || 7;
 let today = currentDay;
-let userNavigatedDay = false; // Flag para evitar que loadState() sobrescriba navegación manual
 
 /* ================= HELPERS ================= */
 function getSleepData(){ try { return JSON.parse(localStorage.getItem(SLEEP_KEY)) || {nights:[]}; } catch(e){ return {nights:[]}; } }
@@ -513,7 +511,7 @@ function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#day-${d} .item input[type="checkbox"]`).forEach(cb=>{total++; if(cb.checked)done++;}); return {total,done}; }
 
-/* ================= AUDIO (más fuerte y diferenciado) ================= */
+/* ================= AUDIO (gym/crossfit style) ================= */
 let audioCtx=null, soundOn=true;
 function ensureAudio(){ if(!audioCtx){ try { audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} } if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); }
 function beep(freq,dur,vol,type='sine'){
@@ -526,16 +524,16 @@ function beep(freq,dur,vol,type='sine'){
   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.start(t); o.stop(t+dur);
 }
-// Al comenzar: doble beep agudo fuerte (square wave para que se note más)
-function beepStart(){ beep(1000,0.15,0.6,'square'); setTimeout(()=>beep(1300,0.2,0.6,'square'),160); }
-// Últimos 5 segundos: beep agudo corto y penetrante (sawtooth)
-function beepFinalCountdown(){ beep(1200,0.12,0.55,'sawtooth'); }
-// Cambio a descanso
-function beepWork(){ beep(900,0.2,0.55); }
-// Cambio a trabajo
-function beepRest(){ beep(450,0.25,0.55); }
-// Fin total
-function beepFinish(){ beep(700,0.15,0.6); setTimeout(()=>beep(700,0.15,0.6),180); setTimeout(()=>beep(1050,0.35,0.6),360); }
+// Al comenzar: doble beep seco tipo crossfit horn
+function beepStart(){ beep(800,0.1,0.65,'square'); setTimeout(()=>beep(1000,0.15,0.65,'square'),120); }
+// Últimos 5 segundos: beep corto tipo reloj de competencia (square, más seco)
+function beepFinalCountdown(){ beep(1400,0.08,0.6,'square'); }
+// Cambio a descanso (trabajo terminado)
+function beepWork(){ beep(600,0.15,0.6,'square'); setTimeout(()=>beep(800,0.15,0.6,'square'),170); }
+// Cambio a trabajo (descanso terminado)
+function beepRest(){ beep(1000,0.12,0.6,'square'); setTimeout(()=>beep(1200,0.12,0.6,'square'),140); setTimeout(()=>beep(1400,0.18,0.6,'square'),280); }
+// Fin total: triple beep tipo crossfit finisher
+function beepFinish(){ beep(800,0.12,0.7,'square'); setTimeout(()=>beep(1000,0.12,0.7,'square'),150); setTimeout(()=>beep(1200,0.12,0.7,'square'),300); setTimeout(()=>beep(1600,0.3,0.7,'square'),450); }
 
 /* ================= TIMER ================= */
 const REST_OPTIONS = [10, 20, 30, 60, 90];
@@ -543,7 +541,7 @@ function fmtRest(s){ if(s<60) return `${s}s`; const m=s/60; return m===Math.floo
 function fmtWork(s){ const m=Math.floor(s/60); const sec=s%60; if(sec===0) return `${m}m`; return `${m}:${String(sec).padStart(2,'0')}`; }
 
 let timerCfg = loadTimerCfg();
-let timerState = { running:false, mode:timerCfg.mode, phase:'work', workLeft:timerCfg.work, restLeft:timerCfg.rest, round:1, interval:null, countdownLeft:timerCfg.countdown, lastBeepSec:-1 };
+let timerState = { running:false, mode:timerCfg.mode, phase:'work', workLeft:timerCfg.work, restLeft:timerCfg.rest, round:1, interval:null, countdownLeft:timerCfg.countdown };
 function loadTimerCfg(){ try { const c=JSON.parse(localStorage.getItem(TIMER_KEY)); if(c&&c.work!=null) return c; } catch(e){} return {mode:'intervals',work:60,rest:20,rounds:8,countdown:300}; }
 function saveTimerCfg(){ localStorage.setItem(TIMER_KEY, JSON.stringify(timerCfg)); }
 function fmt(s){ const m=Math.floor(s/60); const sec=s%60; return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`; }
@@ -553,13 +551,12 @@ function timerStart(){
   if(timerState.running) return;
   if(timerState.phase==='done') timerReset();
   timerState.running=true;
-  timerState.lastBeepSec=-1;
   beepStart();
   timerState.interval=setInterval(timerTick,1000);
   renderTimer();
 }
 function timerPause(){ timerState.running=false; clearInterval(timerState.interval); renderTimer(); }
-function timerReset(){ timerState.running=false; clearInterval(timerState.interval); timerState.phase='work'; timerState.workLeft=timerCfg.work; timerState.restLeft=timerCfg.rest; timerState.round=1; timerState.countdownLeft=timerCfg.countdown; timerState.lastBeepSec=-1; renderTimer(); }
+function timerReset(){ timerState.running=false; clearInterval(timerState.interval); timerState.phase='work'; timerState.workLeft=timerCfg.work; timerState.restLeft=timerCfg.rest; timerState.round=1; timerState.countdownLeft=timerCfg.countdown; renderTimer(); }
 function timerTick(){
   if(timerState.mode==='countdown'){
     timerState.countdownLeft--;
@@ -605,7 +602,7 @@ function updateSecondaryStat(mode,data){
     <div class="stat-row"><span class="stat-row-label">Duración</span><span class="stat-row-value">${d.mins}<small>min</small></span></div>`; }
 }
 
-/* ================= RENDER WORKOUT ================= */
+/* ================= RENDER WORKOUT (FIX: no re-render completo en check) ================= */
 function renderWorkout(){
   const content=document.getElementById('content');
   const isDeload=document.getElementById('deload').checked;
@@ -629,8 +626,8 @@ function renderWorkout(){
   });
   html+=`</div>`;
   content.innerHTML=html;
-  // FIX: solo cargar estado la primera vez, no en cada render
-  if(!window._workoutStateLoaded){ loadState(); window._workoutStateLoaded=true; }
+  // Cargar estado guardado para este día
+  loadStateForDay(currentDay);
 }
 
 /* ================= RENDER NUTRITION ================= */
@@ -700,7 +697,12 @@ function renderTimer(){
   const content=document.getElementById('content');
   const m=timerState.mode;
   const total=timerTotalSeconds();
-  document.getElementById('statDay').textContent=m==='countdown'?fmt(timerCfg.countdown):`${fmtWork(timerCfg.work)}×${timerCfg.rounds}`;
+  const timerLabel=m==='countdown'?fmt(timerCfg.countdown):`${fmtWork(timerCfg.work)}×${timerCfg.rounds}`;
+  const statDayEl=document.getElementById('statDay');
+  statDayEl.textContent=timerLabel;
+  // Ajustar tamaño de fuente si el texto es largo
+  if(timerLabel.length>7) statDayEl.classList.add('small-text');
+  else statDayEl.classList.remove('small-text');
   document.getElementById('statLabel').textContent='TIMER';
   document.getElementById('statTimeLabel').textContent='CONFIG';
   updateSecondaryStat('timer',{modeLabel:m==='countdown'?'Regresiva':'Intervalos',total:fmt(total)});
@@ -791,7 +793,6 @@ function saveSleepEntry(){
 function updateSleepStatus(){
   const ts=getTodaySleep();
   const statusEl=document.getElementById('sleepStatus');
-  const textEl=document.getElementById('sleepStatusText');
   const subEl=document.getElementById('sleepQuickSub');
   if(ts){
     const ql={good:'Óptima',fair:'Regular',poor:'Deficiente'}[ts.quality]||'';
@@ -808,7 +809,6 @@ function updateSleepStatus(){
 /* ================= MODE ================= */
 function setMode(mode,btn,isDesktop=false){
   currentMode=mode; localStorage.setItem('mode',mode);
-  userNavigatedDay=false; // Reset al cambiar de modo
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   if(btn&&!isDesktop) btn.classList.add('active');
   else if(!isDesktop){ const map={workout:'navWorkout',nutrition:'navNutrition',sleep:'navSleep',timer:'navTimer'}; if(map[mode]) document.getElementById(map[mode]).classList.add('active'); }
@@ -829,45 +829,77 @@ function setMode(mode,btn,isDesktop=false){
   if(mode==='nutrition'){ document.body.classList.add('mode-nutrition'); if(nutritionOption==='A') document.body.classList.add('mode-economy'); document.getElementById('nutriOptionSwitch').checked=(nutritionOption==='A'); updateNutritionToggleUI(); }
   else if(mode==='sleep'){ document.body.classList.add('mode-sleep'); updateSleepStatus(); }
   else if(mode==='timer'){ document.body.classList.add('mode-timer'); }
-  // Reset flag de workout state loaded al cambiar de modo
-  if(mode!=='workout') window._workoutStateLoaded=false;
   render();
 }
 function toggleNutritionOption(){ nutritionOption=document.getElementById('nutriOptionSwitch').checked?'A':'B'; localStorage.setItem('nutritionOption',nutritionOption); if(nutritionOption==='A'){document.body.classList.add('mode-economy');toast('Modo Ahorro activado');} else {document.body.classList.remove('mode-economy');toast('Modo Full activado');} updateNutritionToggleUI(); render(); }
 function updateNutritionToggleUI(){ const p=nutritionPlan[nutritionOption]; document.getElementById('nutriToggleLabel').textContent=p.name; document.getElementById('nutriToggleSub').textContent=p.sub; }
 function render(){ if(currentMode==='nutrition') renderNutrition(); else if(currentMode==='sleep') renderSleep(); else if(currentMode==='timer') renderTimer(); else renderWorkout(); }
 
-/* ================= TABS / STATE ================= */
+/* ================= TABS / STATE (FIX: checks persisten entre días) ================= */
 function renderTabs(){ document.getElementById('tabs').innerHTML=DAYS.map((n,i)=>{const d=i+1; return `<button class="tab ${d===currentDay?'active':''} ${d===today?'today':''}" data-day="${d}" onclick="showDay(${d})">${n}<span class="dot"></span></button>`;}).join(''); }
+
 function showDay(d){
   currentDay=d;
-  userNavigatedDay=true; // Marcamos que el usuario navegó manualmente
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',+t.dataset.day===d));
   document.querySelectorAll('.day-content').forEach((c,i)=>c.classList.toggle('active',i+1===d));
   window.scrollTo({top:0,behavior:'smooth'});
-  render();
-  saveState();
+  render(); // Re-renderiza el día seleccionado y carga su estado
 }
-function onCheck(){ saveState(); render(); broadcast(); }
+
+// FIX: onCheck solo guarda, NO re-renderiza (evita perder el check visual)
+function onCheck(){
+  saveState();
+  broadcast();
+  // Actualizar stats superiores sin re-renderizar todo
+  const {total,done}=dayStats(currentDay);
+  let mins=0; routine[currentDay].forEach(s=>{const m=s.meta.match(/(\d+)\s*min/i); if(m)mins+=parseInt(m[1]);});
+  updateSecondaryStat('workout',{done,total,mins});
+}
+
 function toggleDeload(){ const on=document.getElementById('deload').checked; document.getElementById('deloadCard').classList.toggle('on',on); document.body.classList.toggle('deload-active',on); saveState(); render(); broadcast(); toast(on?'Deload activado · volumen ÷ 2':'Deload desactivado'); }
 function toggleDeloadFromNav(btn){ const cb=document.getElementById('deload'); cb.checked=!cb.checked; toggleDeload(); btn.classList.toggle('active',cb.checked); }
 document.getElementById('resetBtn').addEventListener('click',()=>{ if(currentMode!=='workout')return; document.querySelectorAll(`#day-${currentDay} .item input[type="checkbox"]`).forEach(cb=>cb.checked=false); saveState(); render(); broadcast(); toast('Checks del día reiniciados'); });
 let toastTimer; function toast(msg){ const t=document.getElementById('toast'); document.getElementById('toastMsg').textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200); }
-function saveState(){ if(currentMode!=='workout')return; const state={deload:document.getElementById('deload').checked,day:currentDay,checks:{}}; document.querySelectorAll('.item input[type="checkbox"]').forEach(cb=>{if(cb.checked)state.checks[cb.id]=true;}); localStorage.setItem(KEY,JSON.stringify(state)); }
+
+// FIX: saveState guarda el estado del día ACTUAL que se está viendo
+function saveState(){
+  if(currentMode!=='workout')return;
+  const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+  if(!saved.checks) saved.checks={};
+  // Guardar checks del día actual
+  const dayChecks={};
+  document.querySelectorAll('.item input[type="checkbox"]').forEach(cb=>{
+    if(cb.checked) dayChecks[cb.id]=true;
+  });
+  saved[`day_${currentDay}`]=dayChecks;
+  saved.deload=document.getElementById('deload').checked;
+  localStorage.setItem(KEY,JSON.stringify(saved));
+}
+
+// FIX: loadStateForDay carga SOLO el estado del día específico
+function loadStateForDay(d){
+  if(currentMode!=='workout')return;
+  const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+  // Deload
+  const dl=document.getElementById('deload');
+  if(dl){ dl.checked=!!saved.deload; document.getElementById('deloadCard').classList.toggle('on',!!saved.deload); document.body.classList.toggle('deload-active',!!saved.deload); }
+  // Checks del día específico
+  const dayChecks=saved[`day_${d}`]||{};
+  document.querySelectorAll('.item input[type="checkbox"]').forEach(cb=>{
+    cb.checked=!!dayChecks[cb.id];
+  });
+}
+
 function loadState(){
   if(currentMode!=='workout')return;
-  const saved=localStorage.getItem(KEY);
-  if(saved){
-    try{
-      const state=JSON.parse(saved);
-      const dl=document.getElementById('deload');
-      if(dl){dl.checked=!!state.deload; document.getElementById('deloadCard').classList.toggle('on',!!state.deload); document.body.classList.toggle('deload-active',!!state.deload);}
-      // FIX: solo restaurar currentDay si el usuario no navegó manualmente
-      if(!userNavigatedDay && state.day>=1 && state.day<=7) currentDay=state.day;
-      for(const [id,ck] of Object.entries(state.checks||{})){const el=document.getElementById(id); if(el)el.checked=ck;}
-    }catch(e){}
-  }
+  const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+  const dl=document.getElementById('deload');
+  if(dl){ dl.checked=!!saved.deload; document.getElementById('deloadCard').classList.toggle('on',!!saved.deload); document.body.classList.toggle('deload-active',!!saved.deload); }
+  if(saved.day>=1&&saved.day<=7) currentDay=saved.day;
+  const dayChecks=saved[`day_${currentDay}`]||{};
+  document.querySelectorAll('.item input[type="checkbox"]').forEach(cb=>{ cb.checked=!!dayChecks[cb.id]; });
 }
+
 const CHANNEL='myworkouts-sync'; let syncing=false, bc=null;
 if('BroadcastChannel' in window){ bc=new BroadcastChannel(CHANNEL); bc.onmessage=e=>{ if(e.data&&e.data.type==='state') applyRemoteState(e.data.payload); }; }
 window.addEventListener('storage',e=>{ if(e.key===KEY&&e.newValue&&!syncing){ try{applyRemoteState(JSON.parse(e.newValue));}catch(_){} } });
