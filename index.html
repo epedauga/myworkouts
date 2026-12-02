@@ -169,14 +169,23 @@
   .meal-macros { display:flex; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-soft); flex-wrap:wrap; }
   .meal-macro-badge { font-size:0.7rem; font-weight:800; color:var(--accent-bright); background:var(--bg); border:1px solid var(--accent-soft); padding:4px 8px; border-radius:7px; }
 
+  /* ========== SLEEP: chips de días ========== */
   .sleep-register-card { background:var(--surface); border:1px solid var(--accent); border-radius:var(--radius-lg); padding:16px; margin-bottom:12px; }
-  .sleep-register-title { font-size:0.72rem; font-weight:700; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px; display:flex; align-items:center; gap:7px; }
-  .sleep-date-field { margin-bottom:14px; }
-  .sleep-date-field label { display:block; font-size:0.66rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px; }
-  .sleep-date-field input[type="date"] { width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:10px; border-radius:9px; font-family:var(--font); font-size:0.95rem; font-weight:700; color-scheme:dark; }
+  .sleep-register-title { font-size:0.72rem; font-weight:700; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px; display:flex; align-items:center; gap:7px; }
+  .sleep-day-chips { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:14px; }
+  .sleep-day-chip { background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:8px 4px; text-align:center; cursor:pointer; transition:all 0.2s ease; }
+  .sleep-day-chip:active { transform:scale(0.95); }
+  .sleep-day-chip.active { background:var(--accent-soft); border-color:var(--accent); }
+  .sleep-day-chip .chip-day { font-size:0.6rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
+  .sleep-day-chip .chip-num { font-size:0.95rem; font-weight:800; color:var(--text); margin-top:2px; line-height:1; }
+  .sleep-day-chip.active .chip-day, .sleep-day-chip.active .chip-num { color:var(--accent-bright); }
+  .sleep-day-chip.has-record::after { content:""; display:block; width:4px; height:4px; border-radius:50%; background:var(--accent-bright); margin:4px auto 0; }
+  .sleep-day-chip.active.has-record::after { background:var(--accent-bright); }
+  .sleep-form-status { font-size:0.72rem; font-weight:600; color:var(--muted); margin-bottom:12px; padding:8px 10px; background:var(--surface-2); border-radius:8px; border-left:3px solid var(--accent); }
+  .sleep-form-status.editing { border-left-color:#fbbf24; color:#fbbf24; }
   .sleep-time-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
   .sleep-time-field label { display:block; font-size:0.66rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px; }
-  .sleep-time-field input[type="time"] { width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:10px; border-radius:9px; font-family:var(--font); font-size:1rem; font-weight:700; color-scheme:dark; }
+  .sleep-time-field input[type="time"] { width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:12px; border-radius:10px; font-family:var(--font); font-size:1.1rem; font-weight:700; color-scheme:dark; }
   .sleep-time-field input[type="time"]:focus { outline:none; border-color:var(--accent); }
   .sleep-quality-row { margin-bottom:14px; }
   .sleep-quality-row label { display:block; font-size:0.66rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px; }
@@ -191,12 +200,14 @@
   .quality-option input:checked + label .quality-bar.active-good { background:#8b5cf6; }
   .quality-option input:checked + label .quality-bar.active-fair { background:#f59e0b; }
   .quality-option input:checked + label .quality-bar.active-poor { background:#ef4444; }
-  .sleep-save-btn { width:100%; background:var(--accent-gradient); color:#fff; border:none; padding:13px; border-radius:11px; font-family:var(--font); font-size:0.88rem; font-weight:700; cursor:pointer; box-shadow:0 4px 12px var(--accent-glow); }
+  .sleep-save-btn { width:100%; background:var(--accent-gradient); color:#fff; border:none; padding:13px; border-radius:11px; font-family:var(--font); font-size:0.88rem; font-weight:700; cursor:pointer; box-shadow:0 4px 12px var(--accent-glow); margin-bottom:8px; }
   .sleep-save-btn:active { transform:scale(0.97); }
+  .sleep-cancel-btn { width:100%; background:transparent; border:1px solid var(--border); color:var(--muted); padding:11px; border-radius:11px; font-family:var(--font); font-size:0.82rem; font-weight:600; cursor:pointer; }
+  .sleep-cancel-btn:active { background:var(--surface-2); }
   .sleep-timeline-card { background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:14px; margin-bottom:12px; }
   .sleep-timeline-title { font-size:0.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px; }
   .sleep-timeline { display:flex; flex-direction:column; gap:8px; }
-  .sleep-night-row { display:grid; grid-template-columns:42px 1fr 64px; gap:8px; align-items:center; cursor:pointer; padding:4px 6px; margin:-4px -6px; border-radius:8px; transition:background .15s ease; }
+  .sleep-night-row { display:grid; grid-template-columns:42px 1fr 64px; gap:8px; align-items:center; cursor:pointer; padding:6px 8px; margin:-6px -8px; border-radius:8px; transition:background .15s ease; }
   .sleep-night-row:hover { background:var(--surface-2); }
   .sleep-night-label { font-size:0.7rem; font-weight:600; color:var(--muted); text-transform:uppercase; }
   .sleep-night-bar-wrap { position:relative; height:26px; background:var(--surface-2); border-radius:5px; overflow:hidden; }
@@ -206,7 +217,6 @@
   .sleep-night-bar.quality-poor { background:linear-gradient(90deg,#ef4444,#f87171); }
   .sleep-night-hours { font-size:0.74rem; font-weight:700; color:var(--text); text-align:right; }
   .sleep-night-hours small { display:block; font-size:0.6rem; color:var(--muted); font-weight:500; }
-  .sleep-edit-hint { font-size:0.62rem; color:var(--muted-2); margin-top:10px; text-align:center; }
   .sleep-correlation-card { background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:14px; margin-bottom:12px; }
   .sleep-correlation-title { font-size:0.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px; display:flex; align-items:center; gap:5px; }
   .correlation-item { display:flex; align-items:flex-start; gap:8px; padding:9px 0; border-bottom:1px solid var(--border-soft); }
@@ -218,6 +228,7 @@
   .tip-title { font-size:0.72rem; font-weight:700; color:var(--accent-bright); margin-bottom:5px; display:flex; align-items:center; gap:5px; }
   .tip-text { font-size:0.75rem; color:var(--text); line-height:1.4; }
 
+  /* ========== TIMER ========== */
   .timer-card { background:var(--surface); border:1px solid var(--accent); border-radius:var(--radius-lg); padding:16px; margin-bottom:12px; }
   .timer-modes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
   .timer-mode-btn { background:var(--surface-2); border:1px solid var(--border); color:var(--muted); padding:10px; border-radius:10px; font-family:var(--font); font-size:0.78rem; font-weight:700; cursor:pointer; transition:all 0.2s ease; }
@@ -244,10 +255,13 @@
   .timer-preview { text-align:center; font-size:0.72rem; color:var(--muted); font-weight:600; margin-bottom:14px; }
   .timer-preview strong { color:var(--accent-bright); }
   .timer-controls { display:flex; flex-direction:column; gap:10px; }
-  .timer-btn { background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:13px; border-radius:11px; font-family:var(--font); font-size:0.85rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; }
+  .timer-btn { background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:13px; border-radius:11px; font-family:var(--font); font-size:0.85rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; transition:all 0.15s ease; }
   .timer-btn:active { transform:scale(0.97); }
   .timer-btn.primary { background:var(--accent-gradient); border-color:var(--accent); color:#fff; box-shadow:0 4px 12px var(--accent-glow); }
-  .timer-btn.danger { color:var(--red); border-color:rgba(255,59,48,0.35); background:var(--red-soft); }
+  /* Botón reiniciar: estilo secundario, más sutil */
+  .timer-btn.secondary { background:transparent; border:1px solid var(--border); color:var(--muted); padding:11px 14px; font-size:0.8rem; }
+  .timer-btn.secondary:active { background:var(--surface-2); color:var(--text); }
+  .timer-btn.secondary svg { color:var(--muted); }
   .timer-sound-toggle { display:flex; align-items:center; justify-content:center; gap:6px; background:transparent; border:none; color:var(--muted); font-family:var(--font); font-size:0.7rem; font-weight:600; cursor:pointer; padding:8px; margin:0 auto; }
   .timer-sound-toggle svg { color:var(--accent-bright); }
   .timer-sound-toggle.off svg { color:var(--muted-2); }
@@ -475,9 +489,9 @@ const routine = {
 
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v24";
-const SLEEP_KEY = "nba_sleep_data_v1";
-const TIMER_KEY = "nba_timer_cfg_v1";
+const KEY = "nba_workout_pro_v25";
+const SLEEP_KEY = "nba_sleep_data_v2";
+const TIMER_KEY = "nba_timer_cfg_v2";
 
 let currentMode = localStorage.getItem('mode') || 'workout';
 let nutritionOption = localStorage.getItem('nutritionOption') || 'B';
@@ -487,15 +501,14 @@ let today = currentDay;
 /* ================= HELPERS DE FECHA ================= */
 function pad2(n){ return String(n).padStart(2,'0'); }
 function dateKeyFromDate(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
-// La "noche" pertenece al día en que te acostaste. Si registras de madrugada (hora actual < 12),
-// la noche corresponde al día anterior. Esto hace que acostarte 00:22 se asocie a la noche de ayer.
+// La "noche" pertenece al día en que te acostaste.
+// Si son las 0-11am, la noche "activa" es la de ayer (te acostaste anoche).
+// Si son 12pm-11:59pm, la noche "activa" es la de hoy (aún no te acostaste, o te acostarás más tarde).
 function defaultNightKey(){
   const now = new Date();
   if(now.getHours() < 12){ now.setDate(now.getDate() - 1); }
   return dateKeyFromDate(now);
 }
-function keyToDateInput(key){ return key; } // formato YYYY-MM-DD ya coincide con input date
-function dateInputToKey(val){ return val; } // sin conversión, el input date ya da YYYY-MM-DD
 
 /* ================= SLEEP DATA ================= */
 function getSleepData(){ try { return JSON.parse(localStorage.getItem(SLEEP_KEY)) || {nights:[]}; } catch(e){ return {nights:[]}; } }
@@ -504,7 +517,7 @@ function getNightByKey(key){ return getSleepData().nights.find(n=>n.date===key);
 function formatDuration(m){ const h=Math.floor(m/60); const mm=m%60; return h>0?`${h}h ${mm}m`:`${mm}m`; }
 function calculateDuration(b,w){ const [bh,bm]=b.split(':').map(Number); const [wh,wm]=w.split(':').map(Number); let bd=bh*60+bm, wk=wh*60+wm; if(wk<=bd) wk+=1440; return wk-bd; }
 function getSleepStats(){ const d=getSleepData(); const last=d.nights.slice(-7); if(!last.length) return {avg:0,count:0,best:0,debt:0}; const tot=last.reduce((s,n)=>s+n.duration,0); const avg=Math.round(tot/last.length); const best=Math.max(...last.map(n=>n.duration)); const debt=Math.max(0,Math.round((450*last.length-tot)/60*10)/10); return {avg,count:last.length,best,debt}; }
-function getLast7Nights(){ const d=getSleepData(); const out=[]; for(let i=6;i>=0;i--){ const dt=new Date(); dt.setDate(dt.getDate()-i); const key=dateKeyFromDate(dt); const night=d.nights.find(n=>n.date===key); out.push({date:key,label:DAYS_SHORT[(dt.getDay()+6)%7],night:night||null}); } return out; }
+function getLast7Nights(){ const d=getSleepData(); const out=[]; for(let i=6;i>=0;i--){ const dt=new Date(); dt.setDate(dt.getDate()-i); const key=dateKeyFromDate(dt); const night=d.nights.find(n=>n.date===key); out.push({date:key,label:DAYS_SHORT[(dt.getDay()+6)%7],num:dt.getDate(),night:night||null}); } return out; }
 function renderQualityBars(level,cls){ const bars=[{h:7,a:level>=1},{h:13,a:level>=2},{h:19,a:level>=3}]; return `<div class="quality-bars">${bars.map((b,i)=>`<div class="quality-bar b${i+1} ${b.a?cls:''}"></div>`).join('')}</div>`; }
 
 /* ================= WORKOUT HELPERS ================= */
@@ -512,7 +525,7 @@ function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>{ if(cb.id.startsWith(`d${d}-`)){ total++; if(cb.checked)done++; } }); return {total,done}; }
 
-/* ================= AUDIO (estilo temporizador de gym, seco y contundente) ================= */
+/* ================= AUDIO ================= */
 let audioCtx=null, soundOn=true;
 function ensureAudio(){ if(!audioCtx){ try { audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} } if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); }
 function tone(freq,dur,vol,type,when){
@@ -524,17 +537,17 @@ function tone(freq,dur,vol,type,when){
   o.type=type||'square';
   o.frequency.setValueAtTime(freq,t);
   g.gain.setValueAtTime(0.0001,t);
-  g.gain.linearRampToValueAtTime(vol,t+0.004);   // attack casi instantáneo = sonido seco, no de juguete
+  g.gain.linearRampToValueAtTime(vol,t+0.004);
   g.gain.setValueAtTime(vol,t+dur*0.7);
   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.connect(g); g.connect(audioCtx.destination);
   o.start(t); o.stop(t+dur+0.02);
 }
-function beepStart(){ tone(900,0.1,0.5,'square',0); tone(900,0.1,0.5,'square',0.15); }            // dos clicks secos "listo"
-function beepFinalCountdown(){ tone(1250,0.06,0.5,'square'); }                                     // tick agudo tipo reloj
-function beepWork(){ tone(500,0.18,0.5,'square'); }                                                // grave = descanso
-function beepRest(){ tone(750,0.1,0.5,'square',0); tone(1000,0.14,0.5,'square',0.13); }            // doble ascendente = vamos
-function beepFinish(){ tone(1000,0.1,0.55,'square',0); tone(1000,0.1,0.55,'square',0.14); tone(1400,0.28,0.55,'square',0.28); } // triple + nota larga final
+function beepStart(){ tone(900,0.1,0.5,'square',0); tone(900,0.1,0.5,'square',0.15); }
+function beepFinalCountdown(){ tone(1250,0.06,0.5,'square'); }
+function beepWork(){ tone(500,0.18,0.5,'square'); }
+function beepRest(){ tone(750,0.1,0.5,'square',0); tone(1000,0.14,0.5,'square',0.13); }
+function beepFinish(){ tone(1000,0.1,0.55,'square',0); tone(1000,0.1,0.55,'square',0.14); tone(1400,0.28,0.55,'square',0.28); }
 
 /* ================= TIMER ================= */
 const REST_OPTIONS = [10, 20, 30, 60, 90];
@@ -542,12 +555,31 @@ function fmtRest(s){ if(s<60) return `${s}s`; const m=s/60; return m===Math.floo
 function fmtWork(s){ const m=Math.floor(s/60); const sec=s%60; if(sec===0) return `${m}m`; return `${m}:${pad2(sec)}`; }
 
 let timerCfg = loadTimerCfg();
-const timerCfgInitial = JSON.parse(JSON.stringify(timerCfg)); // snapshot de cuando se abrió la página
 let timerState = { running:false, mode:timerCfg.mode, phase:'work', workLeft:timerCfg.work, restLeft:timerCfg.rest, round:1, interval:null, countdownLeft:timerCfg.countdown };
+
 function loadTimerCfg(){ try { const c=JSON.parse(localStorage.getItem(TIMER_KEY)); if(c&&c.work!=null) return c; } catch(e){} return {mode:'intervals',work:60,rest:20,rounds:8,countdown:300}; }
 function saveTimerCfg(){ localStorage.setItem(TIMER_KEY, JSON.stringify(timerCfg)); }
 function fmt(s){ const m=Math.floor(s/60); const sec=s%60; return `${pad2(m)}:${pad2(sec)}`; }
 function timerTotalSeconds(){ if(timerState.mode==='countdown') return timerCfg.countdown; return (timerCfg.work+timerCfg.rest)*timerCfg.rounds; }
+
+// Reinicia el estado de ejecución ( ronda, phase, tiempos ) pero NO toca la configuración.
+// Así el usuario puede editar trabajo/descanso/rondas libremente y al reiniciar
+// el timer arranca con los nuevos valores desde la ronda actual.
+function timerRestartRound(){
+  timerPause();
+  if(timerState.mode==='countdown'){
+    timerState.phase='work';
+    timerState.countdownLeft = timerCfg.countdown;
+  } else {
+    // Conserva la ronda actual (clamp al nuevo total)
+    timerState.round = Math.max(1, Math.min(timerState.round, timerCfg.rounds));
+    timerState.phase='work';
+    timerState.workLeft = timerCfg.work;
+    timerState.restLeft = timerCfg.rest;
+  }
+  renderTimer();
+}
+
 function timerStart(){
   ensureAudio();
   if(timerState.running) return;
@@ -558,25 +590,7 @@ function timerStart(){
   renderTimer();
 }
 function timerPause(){ timerState.running=false; clearInterval(timerState.interval); renderTimer(); }
-// Botón único "Reiniciar": restaura TODA la config a los valores iniciales de la página
-// y reinicia el timer DESDE LA RONDA ACTUAL (clamp a la nueva cantidad de rondas).
-function timerRestartRound(){
-  timerPause();
-  timerCfg = JSON.parse(JSON.stringify(timerCfgInitial));
-  saveTimerCfg();
-  timerState.mode = timerCfg.mode;
-  if(timerState.mode==='countdown'){
-    timerState.phase='work';
-    timerState.countdownLeft = timerCfg.countdown;
-  } else {
-    timerState.round = Math.max(1, Math.min(timerState.round, timerCfg.rounds));
-    timerState.phase='work';
-    timerState.workLeft = timerCfg.work;
-    timerState.restLeft = timerCfg.rest;
-  }
-  renderTimer();
-  toast('Reiniciado · valores iniciales');
-}
+
 function timerTick(){
   if(timerState.mode==='countdown'){
     timerState.countdownLeft--;
@@ -669,13 +683,13 @@ function renderNutrition(){
   content.innerHTML=html;
 }
 
-/* ================= RENDER SLEEP (con fecha editable + edición desde timeline) ================= */
-let editingNightKey = null; // null = nueva noche (fecha default)
+/* ================= RENDER SLEEP (con chips de días) ================= */
+let selectedSleepDate = defaultNightKey();
+
 function renderSleep(){
   const content=document.getElementById('content');
   const stats=getSleepStats(); const last7=getLast7Nights();
-  const activeKey = editingNightKey || defaultNightKey();
-  const activeNight = getNightByKey(activeKey);
+  const activeNight = getNightByKey(selectedSleepDate);
   const isEditing = !!activeNight;
 
   document.getElementById('statDay').textContent=stats.avg>0?formatDuration(stats.avg):'—';
@@ -686,7 +700,6 @@ function renderSleep(){
   const tips=["Dormir menos de 7h reduce la testosterona hasta un 15% en hombres adultos.","Evita pantallas 45 min antes de dormir: la luz azul suprime la melatonina.","Tu última comida debe ser 2-3h antes de acostarte.","Mantener horarios regulares (+/- 30 min) mejora la eficiencia del sueño.","La cafeína tiene vida media de 5-6h. Evítala después de las 14h.","Dormir bien aumenta la sensibilidad a la insulina y facilita la pérdida de grasa."];
   const tip=tips[Math.floor(Math.random()*tips.length)];
 
-  // Correlaciones basadas en la noche actual (default)
   const todaySleep = getNightByKey(defaultNightKey());
   const corr=[];
   if(todaySleep){
@@ -696,61 +709,76 @@ function renderSleep(){
   } else corr.push({icon:'#i-moon',text:`<strong>Sin registro de la noche actual.</strong> Registra tus horas para ver correlaciones con tu rendimiento.`});
   if(stats.debt>3) corr.push({icon:'#i-flame',text:`<strong>Deuda de sueño: ${stats.debt}h.</strong> Tu cuerpo necesita recuperación. Prioriza 8h esta noche.`});
 
-  const dateLabel = isEditing ? 'Editar noche' : 'Registrar noche';
-  const btnLabel = isEditing ? 'Actualizar registro' : 'Guardar noche';
-  const cancelBtn = isEditing ? `<button class="timer-btn" style="margin-top:10px;" onclick="cancelNightEdit()">Cancelar edición</button>` : '';
+  // Chips de los últimos 7 días
+  let chipsHtml = '';
+  last7.forEach(n=>{
+    const isActive = n.date === selectedSleepDate;
+    const hasRecord = !!n.night;
+    chipsHtml += `<div class="sleep-day-chip ${isActive?'active':''} ${hasRecord?'has-record':''}" onclick="selectSleepDate('${n.date}')">
+      <div class="chip-day">${n.label}</div>
+      <div class="chip-num">${n.num}</div>
+    </div>`;
+  });
+
+  const statusText = isEditing
+    ? `Editando ${DAYS_SHORT[(new Date(selectedSleepDate+'T12:00:00').getDay()+6)%7]} ${activeNight.bedtime} → ${activeNight.wakeTime} · ${formatDuration(activeNight.duration)}`
+    : `Nuevo registro · ${DAYS_SHORT[(new Date(selectedSleepDate+'T12:00:00').getDay()+6)%7]}`;
 
   let html=`<div class="day-head"><h2 class="day-title">Control de Sueño</h2><span class="day-date">Últimas 7 noches</span></div>
-    <div class="sleep-register-card"><div class="sleep-register-title"><svg width="16" height="16"><use href="#i-moon"/></svg> ${dateLabel}</div>
-    <div class="sleep-date-field"><label>Noche (fecha)</label><input type="date" id="nightDateInput" value="${activeKey}"></div>
-    <div class="sleep-time-row"><div class="sleep-time-field"><label>Me acosté</label><input type="time" id="bedtimeInput" value="${activeNight?activeNight.bedtime:'23:30'}"></div><div class="sleep-time-field"><label>Me levanté</label><input type="time" id="wakeTimeInput" value="${activeNight?activeNight.wakeTime:'07:00'}"></div></div>
-    <div class="sleep-quality-row"><label>Calidad del sueño</label><div class="sleep-quality-options">
-      <div class="quality-option"><input type="radio" name="sleepQuality" id="q-good" value="good" ${activeNight&&activeNight.quality==='good'?'checked':''}><label for="q-good">${renderQualityBars(3,'active-good')}<span>Óptima</span></label></div>
-      <div class="quality-option"><input type="radio" name="sleepQuality" id="q-fair" value="fair" ${activeNight&&activeNight.quality==='fair'?'checked':''}><label for="q-fair">${renderQualityBars(2,'active-fair')}<span>Regular</span></label></div>
-      <div class="quality-option"><input type="radio" name="sleepQuality" id="q-poor" value="poor" ${activeNight&&activeNight.quality==='poor'?'checked':''}><label for="q-poor">${renderQualityBars(1,'active-poor')}<span>Deficiente</span></label></div>
-    </div></div>
-    <button class="sleep-save-btn" onclick="saveSleepEntry()">${btnLabel}</button>
-    ${cancelBtn}</div>
-    <div class="sleep-timeline-card"><div class="sleep-timeline-title">Últimas 7 noches · toca para editar</div><div class="sleep-timeline">`;
+    <div class="sleep-register-card">
+      <div class="sleep-register-title"><svg width="16" height="16"><use href="#i-moon"/></svg> Selecciona la noche</div>
+      <div class="sleep-day-chips">${chipsHtml}</div>
+      <div class="sleep-form-status ${isEditing?'editing':''}">${isEditing?'✎ ':'+ '}${statusText}</div>
+      <div class="sleep-time-row"><div class="sleep-time-field"><label>Me acosté</label><input type="time" id="bedtimeInput" value="${activeNight?activeNight.bedtime:'23:30'}"></div><div class="sleep-time-field"><label>Me levanté</label><input type="time" id="wakeTimeInput" value="${activeNight?activeNight.wakeTime:'07:00'}"></div></div>
+      <div class="sleep-quality-row"><label>Calidad del sueño</label><div class="sleep-quality-options">
+        <div class="quality-option"><input type="radio" name="sleepQuality" id="q-good" value="good" ${activeNight&&activeNight.quality==='good'?'checked':''}><label for="q-good">${renderQualityBars(3,'active-good')}<span>Óptima</span></label></div>
+        <div class="quality-option"><input type="radio" name="sleepQuality" id="q-fair" value="fair" ${activeNight&&activeNight.quality==='fair'?'checked':''}><label for="q-fair">${renderQualityBars(2,'active-fair')}<span>Regular</span></label></div>
+        <div class="quality-option"><input type="radio" name="sleepQuality" id="q-poor" value="poor" ${activeNight&&activeNight.quality==='poor'?'checked':''}><label for="q-poor">${renderQualityBars(1,'active-poor')}<span>Deficiente</span></label></div>
+      </div></div>
+      <button class="sleep-save-btn" onclick="saveSleepEntry()">${isEditing?'Actualizar registro':'Guardar noche'}</button>
+      ${isEditing?'<button class="sleep-cancel-btn" onclick="cancelSleepEdit()">Cancelar edición</button>':''}
+    </div>
+    <div class="sleep-timeline-card"><div class="sleep-timeline-title">Últimas 7 noches</div><div class="sleep-timeline">`;
   last7.forEach(n=>{
     if(n.night){
       const [bh,bm]=n.night.bedtime.split(':').map(Number); const [wh,wm]=n.night.wakeTime.split(':').map(Number);
       let bd=bh*60+bm, wk=wh*60+wm; if(wk<=bd) wk+=1440;
       const ws=1200, we=2160, wr=we-ws;
       let left=Math.max(0,Math.min(100,(bd-ws)/wr*100)); let w=Math.max(5,Math.min(100-left,(wk-bd)/wr*100));
-      html+=`<div class="sleep-night-row" onclick="editNight('${n.date}')"><div class="sleep-night-label">${n.label}</div><div class="sleep-night-bar-wrap"><div class="sleep-night-bar quality-${n.night.quality}" style="left:${left}%;width:${w}%"></div></div><div class="sleep-night-hours">${formatDuration(n.night.duration)}<small>${n.night.bedtime}→${n.night.wakeTime}</small></div></div>`;
-    } else html+=`<div class="sleep-night-row" onclick="editNight('${n.date}')"><div class="sleep-night-label">${n.label}</div><div class="sleep-night-bar-wrap"></div><div class="sleep-night-hours" style="color:var(--muted-2);font-weight:500">+<small>agregar</small></div></div>`;
+      html+=`<div class="sleep-night-row" onclick="selectSleepDate('${n.date}')"><div class="sleep-night-label">${n.label}</div><div class="sleep-night-bar-wrap"><div class="sleep-night-bar quality-${n.night.quality}" style="left:${left}%;width:${w}%"></div></div><div class="sleep-night-hours">${formatDuration(n.night.duration)}<small>${n.night.bedtime}→${n.night.wakeTime}</small></div></div>`;
+    } else html+=`<div class="sleep-night-row" onclick="selectSleepDate('${n.date}')"><div class="sleep-night-label">${n.label}</div><div class="sleep-night-bar-wrap"></div><div class="sleep-night-hours" style="color:var(--muted-2);font-weight:500">+<small>agregar</small></div></div>`;
   });
-  html+=`</div><div class="sleep-edit-hint"><svg width="12" height="12" style="display:inline;vertical-align:-2px"><use href="#i-edit"/></svg> Toca cualquier noche para editar o agregar</div></div>
+  html+=`</div></div>
     <div class="sleep-correlation-card"><div class="sleep-correlation-title"><svg width="14" height="14"><use href="#i-trend"/></svg> Correlación sueño · rendimiento</div>`;
   corr.forEach(c=>{ html+=`<div class="correlation-item"><div class="correlation-icon"><svg width="16" height="16"><use href="${c.icon}"/></svg></div><div class="correlation-text">${c.text}</div></div>`; });
   html+=`</div><div class="tip-card"><div class="tip-title"><svg width="14" height="14"><use href="#i-lightbulb"/></svg> Tip del día</div><div class="tip-text">${tip}</div></div>`;
   content.innerHTML=html;
 }
 
-function editNight(key){
-  editingNightKey = key;
+function selectSleepDate(key){
+  selectedSleepDate = key;
   render();
   const card=document.querySelector('.sleep-register-card');
   if(card) card.scrollIntoView({behavior:'smooth',block:'center'});
 }
-function cancelNightEdit(){
-  editingNightKey = null;
+function cancelSleepEdit(){
+  selectedSleepDate = defaultNightKey();
   render();
-  toast('Edición cancelada');
+  toast('Formulario limpio');
 }
 function saveSleepEntry(){
-  const dateVal=document.getElementById('nightDateInput').value;
   const b=document.getElementById('bedtimeInput').value; const w=document.getElementById('wakeTimeInput').value; const q=document.querySelector('input[name="sleepQuality"]:checked');
-  if(!dateVal){ toast('Selecciona la fecha'); return; }
   if(!b||!w){ toast('Completa ambas horas'); return; } if(!q){ toast('Selecciona la calidad'); return; }
-  const key=dateVal;
+  const key=selectedSleepDate;
   const duration=calculateDuration(b,w); const entry={date:key,bedtime:b,wakeTime:w,duration,quality:q.value,timestamp:Date.now()};
-  const data=getSleepData(); const idx=data.nights.findIndex(n=>n.date===key); if(idx>=0) data.nights[idx]=entry; else data.nights.push(entry);
+  const data=getSleepData();
+  // Reemplazar si existe, sino agregar. Sin duplicados.
+  const idx=data.nights.findIndex(n=>n.date===key);
+  if(idx>=0) data.nights[idx]=entry; else data.nights.push(entry);
   data.nights.sort((a,c)=>a.date<c.date?-1:1);
   if(data.nights.length>30) data.nights=data.nights.slice(-30);
   saveSleepData(data);
-  editingNightKey = null;
+  selectedSleepDate = defaultNightKey();
   updateSleepStatus(); render(); toast('Noche registrada');
 }
 function updateSleepStatus(){
@@ -832,7 +860,7 @@ function renderTimer(){
       <div class="timer-preview">Total: <strong>${fmt(total)}</strong>${m==='intervals'?` · ${timerCfg.rounds} rondas`:' · 1 bloque'}</div>
       <div class="timer-controls">
         <button class="timer-btn primary" onclick="timerState.running?timerPause():timerStart()"><svg width="18" height="18"><use href="${playIcon}"/></svg> ${playLabel}</button>
-        <button class="timer-btn danger" onclick="timerRestartRound()"><svg width="16" height="16"><use href="#i-rotate"/></svg> Reiniciar</button>
+        <button class="timer-btn secondary" onclick="timerRestartRound()"><svg width="14" height="14"><use href="#i-rotate"/></svg> Reiniciar ronda actual</button>
         <button class="timer-sound-toggle ${soundOn?'':'off'}" onclick="toggleSound()"><svg width="16" height="16"><use href="${soundOn?'#i-volume':'#i-volume-off'}"/></svg> ${soundOn?'Sonido activo':'Sonido apagado'}</button>
       </div>
     </div>`;
@@ -857,7 +885,6 @@ function toggleSound(){ soundOn=!soundOn; ensureAudio(); renderTimer(); }
 /* ================= MODE ================= */
 function setMode(mode,btn,isDesktop=false){
   currentMode=mode; localStorage.setItem('mode',mode);
-  editingNightKey=null; // reset edición al cambiar de modo
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   if(btn&&!isDesktop) btn.classList.add('active');
   else if(!isDesktop){ const map={workout:'navWorkout',nutrition:'navNutrition',sleep:'navSleep',timer:'navTimer'}; if(map[mode]) document.getElementById(map[mode]).classList.add('active'); }
@@ -875,7 +902,7 @@ function setMode(mode,btn,isDesktop=false){
   document.getElementById('brandLeague').textContent=lg;
   document.getElementById('tagline').textContent=tl;
   if(mode==='nutrition'){ document.body.classList.add('mode-nutrition'); if(nutritionOption==='A') document.body.classList.add('mode-economy'); document.getElementById('nutriOptionSwitch').checked=(nutritionOption==='A'); updateNutritionToggleUI(); }
-  else if(mode==='sleep'){ document.body.classList.add('mode-sleep'); updateSleepStatus(); }
+  else if(mode==='sleep'){ document.body.classList.add('mode-sleep'); selectedSleepDate=defaultNightKey(); updateSleepStatus(); }
   else if(mode==='timer'){ document.body.classList.add('mode-timer'); }
   render();
 }
@@ -889,7 +916,6 @@ function showDay(d){ currentDay=d; document.querySelectorAll('.tab').forEach(t=>
 function onCheck(){ saveState(); broadcast(); const {total,done}=dayStats(currentDay); let mins=0; routine[currentDay].forEach(s=>{const m=s.meta.match(/(\d+)\s*min/i); if(m)mins+=parseInt(m[1]);}); updateSecondaryStat('workout',{done,total,mins}); }
 function toggleDeload(){ const on=document.getElementById('deload').checked; document.getElementById('deloadCard').classList.toggle('on',on); document.body.classList.toggle('deload-active',on); saveState(); render(); broadcast(); toast(on?'Deload activado · volumen ÷ 2':'Deload desactivado'); }
 
-// FIX: resetBtn funciona en workout (usa #content) y en sleep (cancela edición)
 document.getElementById('resetBtn').addEventListener('click',()=>{
   if(currentMode==='workout'){
     document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>cb.checked=false);
@@ -897,7 +923,9 @@ document.getElementById('resetBtn').addEventListener('click',()=>{
   } else if(currentMode==='timer'){
     timerRestartRound();
   } else if(currentMode==='sleep'){
-    editingNightKey=null; render(); toast('Formulario reiniciado');
+    selectedSleepDate = defaultNightKey();
+    render();
+    toast('Formulario limpio');
   } else if(currentMode==='nutrition'){
     toast('Plan nutricional fijo');
   }
