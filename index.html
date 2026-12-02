@@ -522,8 +522,6 @@ function ensureAudio(){
   if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
 }
 
-// Buzzer estilo SmartWOD: square + sawtooth para sonar como bocina electrónica
-// noFade=true → volumen constante hasta el final, corte abrupto
 function smartBuzzer(freq, dur, vol, when, noFade){
   if(!soundOn||!audioCtx) return;
   when = when||0;
@@ -572,12 +570,12 @@ function smartTick(freq, dur, vol, when){
   o.start(t); o.stop(t + dur + 0.02);
 }
 
-// Inicio: 3-2-1-GO (total ~1.35s)
+// Inicio: 3-2-1-GO (total ~1.5s) — final SIN fade, más contundente
 function beepStart(){
   smartTick(1800, 0.12, 0.7, 0);
   smartTick(1800, 0.12, 0.7, 0.25);
   smartTick(1800, 0.12, 0.7, 0.5);
-  smartBuzzer(600, 0.6, 0.85, 0.75, false);
+  smartBuzzer(600, 0.8, 0.95, 0.75, true);
 }
 
 // Últimos 5 segundos: tick agudo
@@ -595,9 +593,9 @@ function beepRest(){
   smartBuzzer(1400, 1.2, 0.85, 0, false);
 }
 
-// Final: MISMA duración que el inicio (~1.35s), SIN fade al final
+// Final: 1 segundo, SIN fade, corte abrupto
 function beepFinish(){
-  smartBuzzer(600, 1.35, 0.95, 0, true);
+  smartBuzzer(600, 1.0, 0.95, 0, true);
 }
 
 /* ================= TIMER ================= */
