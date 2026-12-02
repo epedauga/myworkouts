@@ -276,7 +276,6 @@
   .focus-text svg { color: var(--accent-bright); margin-top: 2px; }
   .focus-text strong { color: var(--text); font-weight: 700; }
 
-  /* NUEVO: Tarjeta explicativa de macros */
   .macros-explainer {
     background: var(--surface);
     border: 1px solid var(--accent);
@@ -361,32 +360,321 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .toast svg { color: var(--accent-bright); }
-  @media (min-width: 720px) {
-    body { background: radial-gradient(60% 50% at 15% 0%, var(--accent-soft) 0%, rgba(255,0,127,0) 60%), var(--bg); }
-    .app { max-width: 900px; padding-bottom: 48px; }
-    .header { border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding-top: 28px; }
+
+  /* ========== DASHBOARD SPLIT LAYOUT ========== */
+  @media (min-width: 1024px) {
+    body { 
+      background: radial-gradient(60% 50% at 15% 0%, var(--accent-soft) 0%, rgba(255,0,127,0) 60%), var(--bg); 
+    }
+    .app { 
+      max-width: 1400px; 
+      padding-bottom: 48px; 
+    }
+    .header { 
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg); 
+      padding-top: 28px; 
+    }
     .brand-mark { width: 50px; height: 50px; border-radius: 16px; }
     .brand-title { font-size: 1.35rem; }
     .desktop-nav { display: flex; }
-    .stats { grid-template-columns: repeat(3, 1fr); padding: 20px 24px 0; gap: 14px; }
-    .stat-card { padding: 16px 18px; border-radius: var(--radius); }
-    .toggle-container { margin: 16px 24px 0; padding: 15px 18px; }
-    .tabs-container { position: static; background: transparent; border: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 20px 24px 0; margin-top: 0; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tab { flex-direction: row; gap: 8px; padding: 11px 18px; font-size: 0.85rem; border-radius: 999px; background: var(--surface); border-color: var(--border); }
+    
+    .stats { 
+      grid-template-columns: repeat(3, 1fr); 
+      padding: 20px 24px 0; 
+      gap: 16px; 
+    }
+    .stat-card { 
+      padding: 18px 20px; 
+      border-radius: var(--radius); 
+    }
+    .stat-value { font-size: 1.3rem; }
+    .stat-label { font-size: 0.75rem; }
+    
+    .toggle-container { 
+      margin: 18px 24px 0; 
+      padding: 16px 20px; 
+    }
+    
+    .tabs-container { 
+      position: static; 
+      background: transparent; 
+      border: none; 
+      backdrop-filter: none; 
+      -webkit-backdrop-filter: none; 
+      padding: 20px 24px 0; 
+      margin-top: 0; 
+    }
+    .tabs { 
+      display: flex; 
+      gap: 10px; 
+      flex-wrap: wrap; 
+    }
+    .tab { 
+      flex-direction: row; 
+      gap: 8px; 
+      padding: 12px 20px; 
+      font-size: 0.9rem; 
+      border-radius: 999px; 
+      background: var(--surface); 
+      border-color: var(--border); 
+    }
     .tab .dot { order: 2; }
     .tab.active { border-color: var(--accent); }
-    .content { padding: 20px 24px 0; }
-    .day-title { font-size: 1.5rem; }
-    .blocks-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: start; }
-    .block { margin-bottom: 0; border-radius: var(--radius-lg); }
-    .block.focus { grid-column: 1 / -1; }
+    
+    .content { 
+      padding: 24px; 
+    }
+    .day-title { 
+      font-size: 1.6rem; 
+    }
+    
+    /* DASHBOARD SPLIT: Dos columnas */
+    .dashboard-split {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    
+    /* Panel izquierdo fijo */
+    .dashboard-sidebar {
+      position: sticky;
+      top: 24px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+    }
+    
+    .sidebar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    
+    .sidebar-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+    
+    .macro-progress {
+      margin-bottom: 20px;
+    }
+    .macro-progress:last-child { margin-bottom: 0; }
+    
+    .macro-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .macro-progress-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .macro-progress-value {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent-bright);
+    }
+    
+    .macro-progress-bar {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+    .macro-progress-fill {
+      height: 100%;
+      background: var(--accent-gradient);
+      border-radius: 4px;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .calorie-display {
+      text-align: center;
+      padding: 20px 0;
+    }
+    .calorie-number {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--accent-bright);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .calorie-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    
+    .tip-card {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .tip-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-bright);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tip-text {
+      font-size: 0.8rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    
+    /* Panel derecho: comidas */
+    .dashboard-main {
+      min-width: 0;
+    }
+    
+    .meal-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    
+    .meal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    
+    .meal-title-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    
+    .meal-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--accent-bright);
+    }
+    
+    .meal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    
+    .meal-subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    
+    .meal-calories {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--accent-bright);
+      background: var(--accent-soft);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .meal-body {
+      padding: 20px 24px;
+    }
+    
+    .meal-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .meal-item:last-child { border-bottom: none; }
+    
+    .meal-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .meal-item-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    
+    .meal-item-detail {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    
+    .meal-item-amount {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+      margin-left: 16px;
+    }
+    
+    .meal-item-weight {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-bright);
+    }
+    
+    .meal-item-kcal {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-bright);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .meal-macros {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-soft);
+    }
+    
+    .meal-macro-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-bright);
+      background: var(--bg);
+      border: 1px solid var(--accent-soft);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    
     .bottom-nav { display: none; }
   }
-  @media (min-width: 1100px) {
-    .app { max-width: 1040px; }
-    .blocks-grid { grid-template-columns: repeat(3, 1fr); }
-    .block.focus { grid-column: span 1; }
+  
+  @media (min-width: 1400px) {
+    .app { max-width: 1400px; }
   }
 </style>
 </head>
@@ -433,6 +721,9 @@
     </symbol>
     <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/>
+    </symbol>
+    <symbol id="i-lightbulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18h6M10 22h4M12 2v1M12 7a5 5 0 0 0-5 5c0 2 1 3 2 4v2h6v-2c1-1 2-2 2-4a5 5 0 0 0-5-5Z"/>
     </symbol>
   </defs>
 </svg>
@@ -654,7 +945,7 @@ const routine = {
 };
 
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
-const KEY = "nba_workout_pro_v11";
+const KEY = "nba_workout_pro_v13";
 
 let currentMode = localStorage.getItem('mode') || 'workout';
 let nutritionOption = localStorage.getItem('nutritionOption') || 'B';
@@ -677,7 +968,6 @@ function setMode(mode, btn, isDesktop = false) {
   if (mode === 'workout') document.getElementById('deskNavWorkout').classList.add('active');
   if (mode === 'nutrition') document.getElementById('deskNavNutrition').classList.add('active');
 
-  // CORRECCIÓN: Resetear labels según el modo
   if (mode === 'nutrition') {
     document.body.classList.add('mode-nutrition');
     if (nutritionOption === 'A') {
@@ -693,7 +983,6 @@ function setMode(mode, btn, isDesktop = false) {
     document.getElementById('tabsContainer').style.display = 'none';
     document.getElementById('navDeload').style.display = 'none';
     
-    // Labels correctos para nutrición
     document.getElementById('statLabel').textContent = "Objetivo";
     document.getElementById('statTimeLabel').textContent = "Macros";
     document.getElementById('statSub').textContent = "diarios";
@@ -710,7 +999,6 @@ function setMode(mode, btn, isDesktop = false) {
     document.getElementById('tabsContainer').style.display = 'block';
     document.getElementById('navDeload').style.display = 'flex';
     
-    // Labels correctos para entrenamiento
     document.getElementById('statLabel').textContent = "Hoy";
     document.getElementById('statTimeLabel').textContent = "Tiempo";
     document.getElementById('statSub').textContent = "ejercicios";
@@ -754,103 +1042,127 @@ function renderNutrition() {
   const plan = nutritionPlan[nutritionOption];
   const total = plan.total;
   
-  // Actualizar stats superiores
   document.getElementById('statDay').textContent = `${total.kcal}`;
   document.getElementById('statDone').innerHTML = `kcal<small>meta</small>`;
   document.getElementById('ringPct').textContent = "100%";
   document.getElementById('ringFg').style.strokeDashoffset = 0;
   document.getElementById('statTime').innerHTML = `P:${total.pro} <small>|</small> C:${total.car} <small>|</small> G:${total.fat}`;
 
-  // NUEVO: Tarjeta explicativa de macros
+  const tips = [
+    "Pesa los alimentos después de cocinarlos para mayor precisión.",
+    "Bebe al menos 3 litros de agua al día para optimizar el metabolismo.",
+    "Dormir 7-8 horas mejora la sensibilidad a la insulina y reduce el hambre.",
+    "Si sientes hambre entre comidas, aumenta las verduras (bajas en calorías, altas en volumen)."
+  ];
+  const randomTip = tips[Math.floor(Math.random() * tips.length)];
+
   let html = `
     <div class="day-head">
       <h2 class="day-title">Plan Alimenticio</h2>
       <span class="day-date">Pesos en COCIDO</span>
     </div>
 
-    <div class="macros-explainer">
-      <h4><svg width="16" height="16"><use href="#i-info"/></svg> ¿Qué significan tus macros?</h4>
-      
-      <div class="macro-row">
-        <div class="macro-letter">P</div>
-        <div class="macro-info">
-          <div class="macro-name">Proteínas</div>
-          <div class="macro-desc">Construyen y preservan músculo. Clave para no perder masa mientras pierdes grasa.</div>
+    <div class="dashboard-split">
+      <!-- Panel izquierdo fijo -->
+      <div class="dashboard-sidebar">
+        <div class="sidebar-card">
+          <div class="sidebar-title">Objetivo Diario</div>
+          <div class="calorie-display">
+            <div class="calorie-number">${total.kcal}</div>
+            <div class="calorie-label">kcal objetivo</div>
+          </div>
         </div>
-        <div class="macro-value">
-          ${total.pro}g
-          <small>${(total.pro * 4)} kcal</small>
+
+        <div class="sidebar-card">
+          <div class="sidebar-title">Macronutrientes</div>
+          
+          <div class="macro-progress">
+            <div class="macro-progress-header">
+              <span class="macro-progress-label">Proteínas</span>
+              <span class="macro-progress-value">${total.pro}g</span>
+            </div>
+            <div class="macro-progress-bar">
+              <div class="macro-progress-fill" style="width: ${(total.pro * 4 / total.kcal) * 100}%"></div>
+            </div>
+          </div>
+
+          <div class="macro-progress">
+            <div class="macro-progress-header">
+              <span class="macro-progress-label">Carbohidratos</span>
+              <span class="macro-progress-value">${total.car}g</span>
+            </div>
+            <div class="macro-progress-bar">
+              <div class="macro-progress-fill" style="width: ${(total.car * 4 / total.kcal) * 100}%"></div>
+            </div>
+          </div>
+
+          <div class="macro-progress">
+            <div class="macro-progress-header">
+              <span class="macro-progress-label">Grasas</span>
+              <span class="macro-progress-value">${total.fat}g</span>
+            </div>
+            <div class="macro-progress-bar">
+              <div class="macro-progress-fill" style="width: ${(total.fat * 9 / total.kcal) * 100}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <div class="tip-title">
+            <svg width="14" height="14"><use href="#i-lightbulb"/></svg>
+            Tip del día
+          </div>
+          <div class="tip-text">${randomTip}</div>
         </div>
       </div>
 
-      <div class="macro-row">
-        <div class="macro-letter">C</div>
-        <div class="macro-info">
-          <div class="macro-name">Carbohidratos</div>
-          <div class="macro-desc">Tu combustible principal. Energía para el básquet, calistenia y explosividad.</div>
-        </div>
-        <div class="macro-value">
-          ${total.car}g
-          <small>${(total.car * 4)} kcal</small>
-        </div>
-      </div>
-
-      <div class="macro-row">
-        <div class="macro-letter">G</div>
-        <div class="macro-info">
-          <div class="macro-name">Grasas</div>
-          <div class="macro-desc">Regulan hormonas (testosterona, cortisol), absorben vitaminas y cuidan articulaciones.</div>
-        </div>
-        <div class="macro-value">
-          ${total.fat}g
-          <small>${(total.fat * 9)} kcal</small>
-        </div>
-      </div>
-    </div>
-
-    <div class="blocks-grid">
+      <!-- Panel derecho: comidas -->
+      <div class="dashboard-main">
   `;
 
   plan.meals.forEach(meal => {
     html += `
-      <div class="block">
-        <div class="block-head">
-          <div class="block-title-group">
-            <div class="block-icon"><svg width="19" height="19"><use href="#i-clock"/></svg></div>
-            <div><h3>${meal.title}</h3><div class="sub">${meal.time}</div></div>
+      <div class="meal-card">
+        <div class="meal-header">
+          <div class="meal-title-group">
+            <div class="meal-icon"><svg width="20" height="20"><use href="#i-clock"/></svg></div>
+            <div>
+              <div class="meal-title">${meal.title}</div>
+              <div class="meal-subtitle">${meal.time}</div>
+            </div>
           </div>
-          <span class="meta">${meal.macros.kcal} kcal</span>
+          <div class="meal-calories">${meal.macros.kcal} kcal</div>
         </div>
-        <div class="block-body">
+        <div class="meal-body">
     `;
     
     meal.items.forEach(item => {
       html += `
-        <div class="item" style="cursor: default;">
-          <div style="flex:1">
-            <div style="font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
-              ${item.name} 
-              <span style="color: var(--accent-bright); font-weight: 700;">${item.amount}</span>
-              <span style="font-size: 0.7rem; font-weight: 700; color: var(--accent-bright); background: var(--accent-soft); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1);">${item.kcal} kcal</span>
-            </div>
-            ${item.detail ? `<div style="font-size: 0.75rem; color: var(--muted);">${item.detail}</div>` : ''}
+        <div class="meal-item">
+          <div class="meal-item-info">
+            <div class="meal-item-name">${item.name}</div>
+            ${item.detail ? `<div class="meal-item-detail">${item.detail}</div>` : ''}
+          </div>
+          <div class="meal-item-amount">
+            <div class="meal-item-weight">${item.amount}</div>
+            <div class="meal-item-kcal">${item.kcal} kcal</div>
           </div>
         </div>
       `;
     });
 
     html += `
-          <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-soft); display: flex; gap: 8px; flex-wrap: wrap;">
-            <span class="sets-badge" style="color: var(--accent-bright); border-color: var(--accent-soft); background: var(--bg);">P: ${meal.macros.pro}g</span>
-            <span class="sets-badge" style="color: var(--accent-bright); border-color: var(--accent-soft); background: var(--bg);">C: ${meal.macros.car}g</span>
-            <span class="sets-badge" style="color: var(--accent-bright); border-color: var(--accent-soft); background: var(--bg);">G: ${meal.macros.fat}g</span>
+          <div class="meal-macros">
+            <span class="meal-macro-badge">P: ${meal.macros.pro}g</span>
+            <span class="meal-macro-badge">C: ${meal.macros.car}g</span>
+            <span class="meal-macro-badge">G: ${meal.macros.fat}g</span>
           </div>
         </div>
       </div>
     `;
   });
 
-  html += `</div>`;
+  html += `</div></div>`;
   content.innerHTML = html;
 }
 
