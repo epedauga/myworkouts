@@ -515,14 +515,49 @@ function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>{ if(cb.id.startsWith(`d${d}-`)){ total++; if(cb.checked)done++; } }); return {total,done}; }
 
-/* ================= AUDIO (SmartWOD style - SIN FADE) ================= */
-let audioCtx=null, soundOn=true;
+/* ================= AUDIO (SmartWOD style + voces) ================= */
+let audioCtx=null, soundOn=true, femaleVoice=null;
+
 function ensureAudio(){
   if(!audioCtx){ try { audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
   if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
+  // Cargar voces femeninas
+  if(!femaleVoice && 'speechSynthesis' in window){
+    const voices = window.speechSynthesis.getVoices();
+    // Buscar voz femenina en inglés
+    femaleVoice = voices.find(v => 
+      (v.name.includes('Female') || v.name.includes('Samantha') || v.name.includes('Victoria') || 
+       v.name.includes('Karen') || v.name.includes('Moira') || v.name.includes('Tessa')) &&
+      v.lang.startsWith('en')
+    ) || voices.find(v => v.lang === 'en-US' && v.name.includes('Google')) || voices.find(v => v.lang === 'en-US');
+  }
 }
 
-// Buzzer SIN fade: volumen constante hasta el final, corte abrupto
+// Cargar voces cuando estén disponibles
+if('speechSynthesis' in window){
+  window.speechSynthesis.onvoiceschanged = () => {
+    const voices = window.speechSynthesis.getVoices();
+    femaleVoice = voices.find(v => 
+      (v.name.includes('Female') || v.name.includes('Samantha') || v.name.includes('Victoria') || 
+       v.name.includes('Karen') || v.name.includes('Moira') || v.name.includes('Tessa')) &&
+      v.lang.startsWith('en')
+    ) || voices.find(v => v.lang === 'en-US' && v.name.includes('Google')) || voices.find(v => v.lang === 'en-US');
+  };
+}
+
+function speak(text, delay){
+  if(!soundOn || !('speechSynthesis' in window) || !femaleVoice) return;
+  setTimeout(() => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.voice = femaleVoice;
+    utterance.lang = 'en-US';
+    utterance.rate = 1.0;
+    utterance.pitch = 1.1; // Un poco más agudo para sonar más femenina
+    utterance.volume = 1.0;
+    window.speechSynthesis.speak(utterance);
+  }, delay);
+}
+
 function smartBuzzer(freq, dur, vol, when){
   if(!soundOn||!audioCtx) return;
   when = when||0;
@@ -563,32 +598,35 @@ function smartTick(freq, dur, vol, when){
   o.start(t); o.stop(t + dur + 0.02);
 }
 
-// Inicio: 3-2-1-GO (total ~1.5s) — corte abrupto
+// Inicio: 3-2-1-GO con voz
 function beepStart(){
   smartTick(1800, 0.12, 0.7, 0);
   smartTick(1800, 0.12, 0.7, 0.25);
   smartTick(1800, 0.12, 0.7, 0.5);
   smartBuzzer(600, 0.8, 0.95, 0.75);
+  speak('GO', 1600); // Voz después del buzzer
 }
 
-// Últimos 5 segundos: tick agudo, corte abrupto
+// Últimos 5 segundos: tick agudo
 function beepFinalCountdown(){
   smartTick(2200, 0.06, 0.75);
 }
 
-// Fin trabajo (pasa a descanso): buzzer grave, corte abrupto
+// Fin trabajo (pasa a descanso): buzzer + voz REST
 function beepWork(){
   smartBuzzer(300, 1.5, 0.9, 0);
+  speak('REST', 1600); // Voz después del buzzer
 }
 
-// Fin descanso (pasa a trabajo): buzzer agudo, corte abrupto
+// Fin descanso (pasa a trabajo): buzzer agudo, SIN voz
 function beepRest(){
   smartBuzzer(1400, 1.2, 0.9, 0);
 }
 
-// Final del timer: 1 segundo, corte abrupto
+// Final del timer: buzzer + voz WELL DONE
 function beepFinish(){
   smartBuzzer(600, 1.0, 0.95, 0);
+  speak('WELL DONE', 1100); // Voz después del buzzer
 }
 
 /* ================= TIMER ================= */
