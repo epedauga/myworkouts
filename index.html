@@ -484,9 +484,9 @@ const routine = {
 
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v27";
+const KEY = "nba_workout_pro_v28";
 const SLEEP_KEY = "nba_sleep_data_v2";
-const TIMER_KEY = "nba_timer_cfg_v3";
+const TIMER_KEY = "nba_timer_cfg_v4";
 
 let currentMode = localStorage.getItem('mode') || 'workout';
 let nutritionOption = localStorage.getItem('nutritionOption') || 'B';
@@ -517,51 +517,42 @@ function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>{ if(cb.id.startsWith(`d${d}-`)){ total++; if(cb.checked)done++; } }); return {total,done}; }
 
-/* ================= AUDIO (estilo SmartWOD: realista) ================= */
-let audioCtx=null, soundOn=true, audioInitialized=false;
+/* ================= AUDIO (pro, sin voces) ================= */
+let audioCtx=null, soundOn=true;
 function ensureAudio(){
   if(!audioCtx){ try { audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
   if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
-  audioInitialized = true;
 }
-// Síntesis de campana/bocina realista: oscilador + armónicos + decay exponencial largo
-function bell(freq, dur, vol, when){
+
+// Campana/gong realista: fundamental + armónicos con decay exponencial largo
+function gong(freq, dur, vol, when){
   if(!soundOn||!audioCtx) return;
   when = when||0;
   const t = audioCtx.currentTime + when;
-  // Fundamental
-  const o1 = audioCtx.createOscillator();
-  const g1 = audioCtx.createGain();
-  o1.type='sine'; o1.frequency.value=freq;
-  g1.gain.setValueAtTime(vol*0.6, t);
-  g1.gain.exponentialRampToValueAtTime(0.0001, t+dur);
-  o1.connect(g1); g1.connect(audioCtx.destination);
-  o1.start(t); o1.stop(t+dur+0.05);
-  // Armónico (octava arriba, más corto)
-  const o2 = audioCtx.createOscillator();
-  const g2 = audioCtx.createGain();
-  o2.type='sine'; o2.frequency.value=freq*2;
-  g2.gain.setValueAtTime(vol*0.3, t);
-  g2.gain.exponentialRampToValueAtTime(0.0001, t+dur*0.6);
-  o2.connect(g2); g2.connect(audioCtx.destination);
-  o2.start(t); o2.stop(t+dur*0.6+0.05);
-  // Armónico agudo (muy corto, ataque)
-  const o3 = audioCtx.createOscillator();
-  const g3 = audioCtx.createGain();
-  o3.type='sine'; o3.frequency.value=freq*3;
-  g3.gain.setValueAtTime(vol*0.15, t);
-  g3.gain.exponentialRampToValueAtTime(0.0001, t+dur*0.2);
-  o3.connect(g3); g3.connect(audioCtx.destination);
-  o3.start(t); o3.stop(t+dur*0.2+0.05);
+  const harmonics = [1, 2, 3.01, 4.18, 5.43];
+  const amps = [0.5, 0.25, 0.12, 0.06, 0.03];
+  harmonics.forEach((h, i) => {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq * h;
+    const amp = vol * amps[i];
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(amp, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur * (1 - i*0.12));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  });
 }
-// Campana seca para ticks (corta, tipo reloj de gimnasio)
+
+// Tick seco tipo reloj de gimnasio
 function tick(freq, dur, vol, when){
   if(!soundOn||!audioCtx) return;
   when = when||0;
   const t = audioCtx.currentTime + when;
   const o = audioCtx.createOscillator();
   const g = audioCtx.createGain();
-  o.type='square';
+  o.type = 'square';
   o.frequency.setValueAtTime(freq, t);
   o.frequency.exponentialRampToValueAtTime(freq*0.5, t+dur);
   g.gain.setValueAtTime(vol, t);
@@ -569,49 +560,41 @@ function tick(freq, dur, vol, when){
   o.connect(g); g.connect(audioCtx.destination);
   o.start(t); o.stop(t+dur+0.02);
 }
-// Voz: usa SpeechSynthesis nativo del navegador
-function speak(text){
-  if(!soundOn) return;
-  if(!('speechSynthesis' in window)) return;
-  try {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
-    u.rate = 0.95;
-    u.pitch = 1;
-    u.volume = 1;
-    window.speechSynthesis.cancel(); // cancela la anterior
-    window.speechSynthesis.speak(u);
-  } catch(e){}
+
+// Inicio: 3 campanas ascendentes tipo "3, 2, 1, GO"
+function beepStart(){
+  gong(523, 0.35, 0.6, 0);
+  gong(659, 0.35, 0.6, 0.4);
+  gong(784, 0.5, 0.7, 0.8);
 }
 
-// Al iniciar: 3 beeps ascendentes tipo "1, 2, 3, GO!"
-function beepStart(){
-  bell(600, 0.25, 0.7, 0);
-  bell(800, 0.25, 0.7, 0.3);
-  bell(1000, 0.35, 0.75, 0.6);
-  setTimeout(()=>speak('Go'), 950);
+// Últimos 5 segundos: tick seco
+function beepFinalCountdown(){
+  tick(1800, 0.05, 0.55);
 }
-// Últimos 5 segundos: voz contando en inglés
-function beepFinalCountdown(sec){
-  const words = {5:'Five',4:'Four',3:'Three',2:'Two',1:'One'};
-  if(words[sec]) speak(words[sec]);
-  tick(1400, 0.08, 0.5);
+
+// Fin trabajo: campana grave larga
+function beepWork(){
+  gong(330, 0.8, 0.7);
 }
-// Cambio a descanso (trabajo terminó): campana grave
-function beepWork(){ bell(440, 0.6, 0.7); }
-// Cambio a trabajo (descanso terminó): campana aguda doble
-function beepRest(){ bell(880, 0.4, 0.7, 0); bell(880, 0.4, 0.7, 0.2); }
-// Fin total: campana larga + voz "Time"
+
+// Fin descanso: doble campana aguda
+function beepRest(){
+  gong(880, 0.5, 0.7, 0);
+  gong(880, 0.5, 0.7, 0.25);
+}
+
+// Final: gong largo tipo campana de boxeo
 function beepFinish(){
-  bell(523, 0.8, 0.75, 0);
-  bell(659, 0.8, 0.75, 0.2);
-  bell(784, 1.2, 0.8, 0.4);
-  setTimeout(()=>speak('Time'), 1000);
+  gong(440, 1.5, 0.8, 0);
+  gong(660, 1.5, 0.7, 0.3);
+  gong(880, 2.0, 0.75, 0.6);
 }
 
 /* ================= TIMER ================= */
-const REST_OPTIONS = [10, 20, 30, 60, 90];
-const WORK_OPTIONS = [15, 30, 45, 60, 120, 180, 240, 300, 360, 420, 480];
+const REST_OPTIONS = [10, 20, 30, 60, 90, 120, 150, 180];
+const WORK_OPTIONS = [15, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360, 420, 480];
+const COUNTDOWN_OPTIONS = [20, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360, 420, 480];
 
 function fmtRest(s){ if(s<60) return `${s}s`; const m=s/60; return m===Math.floor(m)?`${m}m`:`${Math.floor(m)}:${pad2(s%60)}`; }
 function fmtWork(s){
@@ -620,8 +603,7 @@ function fmtWork(s){
   return m === Math.floor(m) ? `${m}m` : `${Math.floor(m)}:${pad2(s%60)}`;
 }
 
-// Valores por defecto pedidos por el usuario
-const TIMER_DEFAULTS = { mode:'intervals', work:15, rest:10, rounds:1, countdown:180 };
+const TIMER_DEFAULTS = { mode:'intervals', work:15, rest:10, rounds:1, countdown:20 };
 
 let timerCfg = loadTimerCfg();
 let timerCfgInitial = JSON.parse(JSON.stringify(timerCfg));
@@ -687,10 +669,9 @@ function timerPause(){ timerState.running=false; clearInterval(timerState.interv
 function timerTick(){
   if(timerState.mode==='countdown'){
     timerState.countdownLeft--;
-    // Cuenta regresiva hablada en los últimos 5 segundos
     if(timerState.countdownLeft<=5 && timerState.countdownLeft>0 && timerState.countdownLeft!==timerState.lastCountdownSec){
       timerState.lastCountdownSec = timerState.countdownLeft;
-      beepFinalCountdown(timerState.countdownLeft);
+      beepFinalCountdown();
     }
     if(timerState.countdownLeft<=0){
       timerState.countdownLeft=0;
@@ -705,7 +686,7 @@ function timerTick(){
       timerState.workLeft--;
       if(timerState.workLeft<=5 && timerState.workLeft>0 && timerState.workLeft!==timerState.lastCountdownSec){
         timerState.lastCountdownSec = timerState.workLeft;
-        beepFinalCountdown(timerState.workLeft);
+        beepFinalCountdown();
       }
       if(timerState.workLeft<=0){
         if(timerState.round>=timerCfg.rounds){
@@ -724,7 +705,7 @@ function timerTick(){
       timerState.restLeft--;
       if(timerState.restLeft<=5 && timerState.restLeft>0 && timerState.restLeft!==timerState.lastCountdownSec){
         timerState.lastCountdownSec = timerState.restLeft;
-        beepFinalCountdown(timerState.restLeft);
+        beepFinalCountdown();
       }
       if(timerState.restLeft<=0){
         timerState.round++;
@@ -747,9 +728,22 @@ function stepWork(dir){
   saveTimerCfg();
   timerRestartRound();
 }
-function stepRest(dir){ const idx=REST_OPTIONS.indexOf(timerCfg.rest); const newIdx=Math.max(0,Math.min(REST_OPTIONS.length-1,idx+dir)); timerCfg.rest=REST_OPTIONS[newIdx]; saveTimerCfg(); timerRestartRound(); }
+function stepRest(dir){
+  const idx=REST_OPTIONS.indexOf(timerCfg.rest);
+  const newIdx=Math.max(0,Math.min(REST_OPTIONS.length-1,idx+dir));
+  timerCfg.rest=REST_OPTIONS[newIdx];
+  saveTimerCfg();
+  timerRestartRound();
+}
 function stepRounds(delta){ timerCfg.rounds=Math.max(1,timerCfg.rounds+delta); saveTimerCfg(); timerRestartRound(); }
-function stepCountdown(delta){ timerCfg.countdown=Math.max(30,timerCfg.countdown+delta); saveTimerCfg(); timerRestartRound(); }
+function stepCountdown(dir){
+  const idx = COUNTDOWN_OPTIONS.indexOf(timerCfg.countdown);
+  const currentIdx = idx===-1 ? 0 : idx;
+  const newIdx = Math.max(0, Math.min(COUNTDOWN_OPTIONS.length-1, currentIdx + dir));
+  timerCfg.countdown = COUNTDOWN_OPTIONS[newIdx];
+  saveTimerCfg();
+  timerRestartRound();
+}
 
 /* ================= RENDER STATS ================= */
 function updateSecondaryStat(mode,data){
@@ -957,7 +951,7 @@ function renderTimer(){
 
   let cfgRows='';
   if(m==='countdown'){
-    cfgRows=`<div class="timer-config-row"><div><div class="timer-config-label">Tiempo total</div><div class="timer-config-sub">Cuenta regresiva</div></div><div class="stepper"><button onclick="stepCountdown(-30)">−</button><span>${fmt(timerCfg.countdown)}</span><button onclick="stepCountdown(30)">+</button></div></div>`;
+    cfgRows=`<div class="timer-config-row"><div><div class="timer-config-label">Tiempo total</div><div class="timer-config-sub">Cuenta regresiva</div></div><div class="stepper"><button onclick="stepCountdown(-1)">−</button><span>${fmt(timerCfg.countdown)}</span><button onclick="stepCountdown(1)">+</button></div></div>`;
   } else {
     cfgRows=`
       <div class="timer-config-row"><div><div class="timer-config-label">Trabajo</div><div class="timer-config-sub">por ronda</div></div><div class="stepper"><button onclick="stepWork(-1)">−</button><span>${fmtWork(timerCfg.work)}</span><button onclick="stepWork(1)">+</button></div></div>
@@ -968,7 +962,6 @@ function renderTimer(){
   const playIcon=timerState.running?'#i-pause':'#i-play';
   const playLabel=timerState.running?'Pausar':'Iniciar';
   const roundInfo=m==='intervals'?`<div class="timer-round">Ronda ${Math.min(timerState.round,timerCfg.rounds)} / ${timerCfg.rounds}</div>`:'';
-  // Preview: en countdown solo el tiempo total, en intervalos también rondas
   const previewText = m==='intervals'
     ? `Total: <strong>${fmt(total)}</strong> · ${timerCfg.rounds} rondas`
     : `Total: <strong>${fmt(total)}</strong>`;
