@@ -507,9 +507,9 @@ function speak(text, delay){
   setTimeout(() => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = 0.8;    // Un poco más lento para claridad
-    utterance.pitch = 1.1;   // Más agudo = se escucha mejor sobre los buzzers
-    utterance.volume = 1.0;
+    utterance.rate = 0.75;    // Más lento = más claro
+    utterance.pitch = 1.2;    // Más agudo = se escucha mejor en móvil
+    utterance.volume = 1.0;   // Máximo del sistema
     if(englishVoices.length > 0){
       const energetic = englishVoices.find(v => /samantha|karen|moira|tessa|fiona|google us english|microsoft zira|microsoft helen/i.test(v.name));
       const male = englishVoices.find(v => /daniel|fred|alex|david|mark|google uk english male/i.test(v.name));
@@ -523,24 +523,16 @@ function smartBuzzer(freq, dur, vol, when){
   if(!soundOn||!audioCtx) return;
   when = when||0;
   const t = audioCtx.currentTime + when;
+  // Solo sine, sin sawtooth = mucho más suave
   const o1 = audioCtx.createOscillator();
   const g1 = audioCtx.createGain();
-  o1.type = 'square';
+  o1.type = 'sine';
   o1.frequency.setValueAtTime(freq, t);
-  g1.gain.setValueAtTime(vol, t);
-  g1.gain.setValueAtTime(vol, t + dur);
+  g1.gain.setValueAtTime(vol * 0.6, t);
+  g1.gain.setValueAtTime(vol * 0.6, t + dur);
   g1.gain.setValueAtTime(0.0001, t + dur + 0.01);
   o1.connect(g1); g1.connect(audioCtx.destination);
   o1.start(t); o1.stop(t + dur + 0.05);
-  const o2 = audioCtx.createOscillator();
-  const g2 = audioCtx.createGain();
-  o2.type = 'sawtooth';
-  o2.frequency.setValueAtTime(freq * 0.5, t);
-  g2.gain.setValueAtTime(vol * 0.4, t);
-  g2.gain.setValueAtTime(vol * 0.4, t + dur);
-  g2.gain.setValueAtTime(0.0001, t + dur + 0.01);
-  o2.connect(g2); g2.connect(audioCtx.destination);
-  o2.start(t); o2.stop(t + dur + 0.05);
 }
 
 function smartTick(freq, dur, vol, when){
@@ -559,17 +551,16 @@ function smartTick(freq, dur, vol, when){
 }
 
 function beepStart(){
-  smartTick(1800, 0.12, 0.4, 0);
-  smartTick(1800, 0.12, 0.4, 0.25);
-  smartTick(1800, 0.12, 0.4, 0.5);
-  smartBuzzer(600, 1.0, 0.5, 0.75);
-  speak('GO', 1950);
+  smartTick(1800, 0.12, 0.25, 0);
+  smartTick(1800, 0.12, 0.25, 0.25);
+  smartTick(1800, 0.12, 0.25, 0.5);
+  smartBuzzer(600, 1.0, 0.35, 0.75);
+  speak('GO', 0);  // VOZ PRIMERO
 }
-function beepFinalCountdown(){ smartTick(1800, 0.12, 0.4); }
-function beepWork(){ smartBuzzer(300, 1.5, 0.5, 0); speak('REST', 1700); }
-function beepRest(){ smartBuzzer(1400, 1.2, 0.5, 0); speak('GO', 1400); }
-function beepFinish(){ smartBuzzer(600, 1.0, 0.5, 0); speak('WELL DONE', 1200); }
-
+function beepFinalCountdown(){ smartTick(1800, 0.12, 0.25); }
+function beepWork(){ smartBuzzer(300, 1.5, 0.3, 0.8); speak('REST', 0); }  // VOZ PRIMERO, buzzer 0.8s después
+function beepRest(){ smartBuzzer(1400, 1.2, 0.3, 0.8); speak('GO', 0); }   // VOZ PRIMERO
+function beepFinish(){ smartBuzzer(600, 1.0, 0.35, 0.8); speak('WELL DONE', 0); }  // VOZ PRIMERO
 /* ============================================================================
    TIMER
    ============================================================================ */
