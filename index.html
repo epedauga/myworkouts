@@ -216,17 +216,18 @@
   .timer-ring-fg.phase-rest { stroke:#f59e0b; }
   .timer-ring-fg.phase-done { stroke:#2ecc71; }
 
-  /* ===== CENTRADO ÓPTICO =====
-     El número se ancla al centro geométrico EXACTO del anillo usando un grid de
-     una celda con place-items:center. El sub-bloque (fase + ronda) se posiciona
-     absoluto relativo al número, no al círculo, así el número nunca se mueve.
-     En pre-countdown el número es de 1 dígito: se agranda y se sube el sub-bloque
-     para que el conjunto siga viéndose centrado y protagonista. */
+  /* ===== CENTRADO ÓPTICO DEL NÚMERO =====
+     .timer-center es un grid de 1 celda con place-items:center → el NÚMERO
+     queda clavado en el centro geométrico exacto del anillo (inset:0 = 220x220,
+     centro en 110px). El sub-bloque (fase + ronda) es position:absolute, sale del
+     flujo y NO empuja al número. Se ancla a una distancia fija del centro.
+     El translateY(1px/2px) compensa la línea base de los glifos numéricos.
+     Ajustá SOLO los dos "top: calc(50% + Npx)" para subir/bajar el texto. */
   .timer-center { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; }
-  .timer-time { font-size:2.7rem; font-weight:800; letter-spacing:-1.5px; color:var(--text); line-height:1; font-variant-numeric:tabular-nums; transform:translateY(1px); transition:font-size .2s ease; }
-  .timer-time.pre { font-size:3.6rem; transform:translateY(8px); }
-  .timer-sub { position:absolute; left:50%; top:calc(50% + 30px); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; transition:top .2s ease; }
-  .timer-sub.pre { top: calc(50% + 34px); }
+  .timer-time { font-size:2.7rem; font-weight:800; letter-spacing:-1.5px; color:var(--text); line-height:1; font-variant-numeric:tabular-nums; transform:translateY(1px); transition:font-size .2s ease, transform .2s ease; }
+  .timer-time.pre { font-size:3.5rem; transform:translateY(2px); }
+  .timer-sub { position:absolute; left:50%; top:calc(50% + 28px); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; transition:top .2s ease; }
+  .timer-sub.pre { top:calc(50% + 36px); }
   .timer-phase { font-size:0.72rem; font-weight:800; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.14em; }
   .timer-phase.rest { color:#fbbf24; }
   .timer-phase.ready { color:#fbbf24; }
@@ -444,7 +445,7 @@ const routine = {
    ============================================================================ */
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v40";
+const KEY = "nba_workout_pro_v41";
 const SLEEP_KEY = "nba_sleep_data_v2";
 const TIMER_KEY = "nba_timer_cfg_v10";
 
@@ -554,16 +555,14 @@ function smartTick(freq, dur, vol, when){
 }
 
 // Sonido de arranque de trabajo (voz primero, buzzer agudo después).
-// Se usa TANTO al iniciar el timer como al terminar cada descanso.
 function beepGo(){
   speak('LET\'S GO', 0);
   smartBuzzer(1400, 1.2, 0.35, 0.8);
 }
 
-// Últimos 5 segundos: mismo timbre que el GO pero corto (no se solapa)
+// Últimos 5 segundos: mismo timbre que el GO pero corto.
 function beepLast5(){ smartBuzzer(600, 0.28, 0.55, 0); }
 
-// Inicio real del timer: usa el mismo sonido del GO de ronda
 function beepStart(){ beepGo(); }
 function beepFinalCountdown(){ beepLast5(); }
 function beepWork(){ smartBuzzer(300, 1.5, 0.3, 0.8); speak('REST', 0); }
@@ -589,7 +588,9 @@ const TIMER_DEFAULTS = { mode:'intervals', work:15, rest:0, rounds:1, countdown:
 
 let timerCfg = JSON.parse(JSON.stringify(TIMER_DEFAULTS));
 let timerCfgInitial = JSON.parse(JSON.stringify(timerCfg));
-let timerState = { running:false, mode:'intervals', phase:'work', workLeft:timerCfg.work, restLeft:timerCfg.rest, round:1, interval:null, countdownLeft:timerCfg.countdown, lastCountdownSec:-1, preCountdown:0 };
+// hasStarted: true una vez que el pre-countdown terminó y el timer corrió al menos 1s.
+// Sirve para distinguir "pausado a mitad" (reanudar sin pre-countdown) de "nunca iniciado" (pre-countdown).
+let timerState = { running:false, mode:'intervals', phase:'work', workLeft:timerCfg.work, restLeft:timerCfg.rest, round:1, interval:null, countdownLeft:timerCfg.countdown, lastCountdownSec:-1, preCountdown:0, hasStarted:false };
 let preCountdownTimer = null;
 
 function saveTimerCfg(){ localStorage.setItem(TIMER_KEY, JSON.stringify(timerCfg)); }
@@ -603,6 +604,7 @@ function clearPreCountdown(){
 
 function timerRestartRound(){
   timerPause();
+  timerState.hasStarted = false; // al cambiar config, al iniciar vuelve a pre-countdown
   if(timerState.mode==='countdown'){
     timerState.phase='work';
     timerState.countdownLeft = timerCfg.countdown;
@@ -628,12 +630,13 @@ function timerResetToDefaults(){
   timerState.restLeft = timerCfg.rest;
   timerState.countdownLeft = timerCfg.countdown;
   timerState.lastCountdownSec = -1;
+  timerState.hasStarted = false;
   renderTimer();
   toast('Valores restaurados');
 }
 
 // Pre-countdown de 10s: muestra 10→1. En los últimos 5 suena beepLast5.
-// Al llegar a 0 arranca el timer real con el sonido GO.
+// Al llegar a 0 arranca el timer real con el sonido GO y marca hasStarted=true.
 function startPreCountdown(){
   timerState.preCountdown = PRE_COUNTDOWN_SECONDS;
   renderTimerLive();
@@ -645,6 +648,7 @@ function startPreCountdown(){
     if(timerState.preCountdown <= 0){
       clearPreCountdown();
       timerState.running = true;
+      timerState.hasStarted = true;
       timerState.lastCountdownSec = -1;
       beepStart();
       timerState.interval = setInterval(timerTick, 1000);
@@ -659,7 +663,15 @@ function timerStart(){
   ensureAudio();
   if(timerState.running || timerState.preCountdown > 0) return;
   if(timerState.phase==='done') timerRestartRound();
-  startPreCountdown();
+  // Si ya había empezado (pausado a mitad) → reanudar donde estaba, SIN pre-countdown.
+  if(timerState.hasStarted){
+    timerState.running = true;
+    timerState.interval = setInterval(timerTick, 1000);
+    renderTimer();
+  } else {
+    // Primera vez (o tras reset/cambio de config) → pre-countdown completo.
+    startPreCountdown();
+  }
 }
 function timerPause(){
   timerState.running=false;
