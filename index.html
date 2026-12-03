@@ -848,7 +848,8 @@ function renderNutrition(){
   content.innerHTML=html;
 }
 
-let selectedSleepDate = defaultNightKey();
+// Al iniciar, seleccionar el día actual de la semana (el que tiene el punto "today")
+let selectedSleepDate = dateKeyFromDate(new Date());
 
 function renderSleep(){
   const content=document.getElementById('content');
@@ -1066,7 +1067,7 @@ function setMode(mode,btn){
   document.getElementById('brandLeague').textContent=lg;
   document.getElementById('tagline').textContent=tl;
   if(mode==='nutrition'){ document.body.classList.add('mode-nutrition'); if(nutritionOption==='A') document.body.classList.add('mode-economy'); document.getElementById('nutriOptionSwitch').checked=(nutritionOption==='A'); updateNutritionToggleUI(); }
-  else if(mode==='sleep'){ document.body.classList.add('mode-sleep'); selectedSleepDate=defaultNightKey(); updateSleepStatus(); }
+  else if(mode==='sleep'){ document.body.classList.add('mode-sleep'); selectedSleepDate=dateKeyFromDate(new Date()); updateSleepStatus(); }
   else if(mode==='timer'){ document.body.classList.add('mode-timer'); }
   render();
 }
@@ -1191,7 +1192,7 @@ function onCheck(){ saveState(); broadcast(); renderTabs(); const {total,done}=d
 function toggleDeload(){ const on=document.getElementById('deload').checked; document.getElementById('deloadCard').classList.toggle('on',on); document.body.classList.toggle('deload-active',on); saveState(); render(); broadcast(); toast(on?'Deload activado':'Deload desactivado'); }
 
 function selectSleepDate(key){ selectedSleepDate = key; render(); const card=document.querySelector('.sleep-register-card'); if(card) card.scrollIntoView({behavior:'smooth',block:'center'}); }
-function cancelSleepEdit(){ selectedSleepDate = defaultNightKey(); render(); toast('Formulario limpio'); }
+function cancelSleepEdit(){ selectedSleepDate = dateKeyFromDate(new Date()); render(); toast('Formulario limpio'); }
 function saveSleepEntry(){
   const b=document.getElementById('bedtimeInput').value; const w=document.getElementById('wakeTimeInput').value; const q=document.querySelector('input[name="sleepQuality"]:checked');
   if(!b||!w){ toast('Completa ambas horas'); return; } if(!q){ toast('Selecciona la calidad'); return; }
