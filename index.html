@@ -208,8 +208,8 @@
   /* ===== TIMER (estilo "tap to pause") =====
      - Ronda arriba del círculo, Total abajo (fuera del anillo).
      - Dentro: número grande + "tocar para pausar/iniciar".
-     - El círculo completo es clickeable (timerTap). No hay botón play/pause abajo.
-     - Ticks decorativos alrededor; el arco de progreso cambia de color por fase. */
+     - El número cambia de color según fase: cyan (trabajo), AMBAR (descanso), verde (done), blanco (pausa).
+     - El círculo completo es clickeable (timerTap). Solo queda el botón Reiniciar abajo. */
   .timer-card { background:var(--surface); border:1px solid var(--accent); border-radius:var(--radius-lg); padding:18px 16px 16px; margin-bottom:12px; }
   .timer-modes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
   .timer-mode-btn { background:var(--surface-2); border:1px solid var(--border); color:var(--muted); padding:10px; border-radius:10px; font-family:var(--font); font-size:0.76rem; font-weight:700; cursor:pointer; transition:all 0.2s ease; }
@@ -224,9 +224,12 @@
   .timer-ring-fg.phase-rest { stroke:#f59e0b; }
   .timer-ring-fg.phase-done { stroke:#2ecc71; }
   .timer-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; pointer-events:none; }
-  .timer-time { font-size:2.9rem; font-weight:800; letter-spacing:-1.5px; color:var(--accent-bright); line-height:1; font-variant-numeric:tabular-nums; }
-  .timer-time.idle { color:var(--text); }
-  .timer-tap { font-size:0.64rem; font-weight:600; color:var(--muted); letter-spacing:0.06em; }
+  .timer-time { font-size:2.9rem; font-weight:800; letter-spacing:-1.5px; color:var(--text); line-height:1; font-variant-numeric:tabular-nums; transition:color .25s ease; }
+  .timer-time.run { color:var(--accent-bright); }
+  .timer-time.rest { color:#f59e0b; }
+  .timer-time.done { color:#2ecc71; }
+  .timer-tap { font-size:0.64rem; font-weight:600; color:var(--muted); letter-spacing:0.06em; transition:color .25s ease; }
+  .timer-tap.rest { color:#f59e0b; }
   .timer-total-label { text-align:center; font-size:0.74rem; font-weight:600; color:var(--muted); margin:14px 0 18px; }
   .timer-total-label strong { color:var(--accent-bright); font-weight:800; }
   .timer-config { display:flex; flex-direction:column; gap:12px; margin-bottom:18px; }
@@ -438,7 +441,7 @@ const routine = {
    ============================================================================ */
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v42";
+const KEY = "nba_workout_pro_v43";
 const SLEEP_KEY = "nba_sleep_data_v2";
 const TIMER_KEY = "nba_timer_cfg_v10";
 
@@ -615,6 +618,7 @@ function resetTimerClock(){
   timerState.lastCountdownSec = -1;
   timerState.done = false;
   timerState.hasStarted = false;
+  timerState.preCountdown = 0; // FIX: abortar pre-countdown al reiniciar
 }
 
 function timerRestartRound(){
@@ -936,6 +940,15 @@ function getTapText(){
   return 'tocar para iniciar';
 }
 
+// Clase de color del número + hint según estado/fase
+function getTimeClass(){
+  if(timerState.done) return 'done';
+  if(timerState.preCountdown > 0) return 'run';
+  if(!timerState.running) return ''; // pausa = blanco
+  if(timerState.mode==='countdown') return 'run';
+  return timerState.phase==='rest' ? 'rest' : 'run';
+}
+
 function renderTimer(){
   const content=document.getElementById('content');
   const m=timerState.mode;
@@ -964,6 +977,8 @@ function renderTimer(){
     else { timeStr=fmt(timerState.restLeft); progress=timerCfg.rest?timerState.restLeft/timerCfg.rest:0; phaseClass='phase-rest'; }
   }
   const offset=CIRC-(CIRC*progress);
+  const tClass = getTimeClass();
+  const restHint = (tClass==='rest') ? ' rest' : '';
 
   let cfgRows='';
   if(m==='countdown'){
@@ -976,7 +991,6 @@ function renderTimer(){
   }
 
   const roundsLabel = m==='intervals' ? `Ronda <span>${Math.min(timerState.round,timerCfg.rounds)} / ${timerCfg.rounds}</span>` : 'Regresiva';
-  const idleClass = (!timerState.running && !isPre && !timerState.done) ? 'idle' : '';
 
   content.innerHTML=`
     <div class="day-head"><h2 class="day-title">Timer</h2><span class="day-date">${m==='intervals'?'Intervalos':'Regresiva'}</span></div>
@@ -995,14 +1009,14 @@ function renderTimer(){
           </g>
         </svg>
         <div class="timer-center">
-          <div class="timer-time ${idleClass}" id="timerTime">${timeStr}</div>
-          <div class="timer-tap" id="timerTapTxt">${getTapText()}</div>
+          <div class="timer-time ${tClass}" id="timerTime">${timeStr}</div>
+          <div class="timer-tap${restHint}" id="timerTapTxt">${getTapText()}</div>
         </div>
       </div>
       <div class="timer-total-label" id="timerTotal">Total: <strong>${fmt(calcRemainingTotal())}</strong></div>
       <div class="timer-config">${cfgRows}</div>
       <div class="timer-controls">
-        <button class="timer-btn secondary" onclick="timerResetToDefaults()"><svg width="14" height="14"><use href="#i-rotate"/></svg> Reiniciar</button>
+        <button class="timer-btn secondary" onclick="timerRestartRound()"><svg width="14" height="14"><use href="#i-rotate"/></svg> Reiniciar</button>
         <button class="timer-sound-toggle ${soundOn?'':'off'}" onclick="toggleSound()"><svg width="15" height="15"><use href="${soundOn?'#i-volume':'#i-volume-off'}"/></svg> ${soundOn?'Sonido activo':'Sonido apagado'}</button>
       </div>
     </div>`;
@@ -1022,10 +1036,10 @@ function renderTimerLive(){
     else if(timerState.phase==='work'){ timeStr=fmt(timerState.workLeft); progress=timerCfg.work?timerState.workLeft/timerCfg.work:0; phaseClass=''; }
     else { timeStr=fmt(timerState.restLeft); progress=timerCfg.rest?timerState.restLeft/timerCfg.rest:0; phaseClass='phase-rest'; }
   }
+  const tClass = getTimeClass();
   tEl.textContent=timeStr;
-  const idleClass = (!timerState.running && !isPre && !timerState.done) ? 'idle' : '';
-  tEl.className = 'timer-time ' + idleClass;
-  if(tapEl) tapEl.textContent = getTapText();
+  tEl.className = 'timer-time ' + tClass;
+  if(tapEl){ tapEl.textContent = getTapText(); tapEl.className = 'timer-tap' + (tClass==='rest'?' rest':''); }
   if(rEl){ rEl.setAttribute('stroke-dashoffset', CIRC-(CIRC*progress)); rEl.setAttribute('class','timer-ring-fg '+phaseClass); }
   if(rdEl) rdEl.innerHTML = m==='intervals' ? `Ronda <span>${Math.min(timerState.round,timerCfg.rounds)} / ${timerCfg.rounds}</span>` : 'Regresiva';
   if(ttEl) ttEl.innerHTML = `Total: <strong>${fmt(calcRemainingTotal())}</strong>`;
