@@ -92,7 +92,12 @@
   .sleep-status.empty { color:var(--muted); background:var(--surface-2); border-color:var(--border); }
   .sleep-status svg { width:13px; height:13px; }
 
-  /* ========== CALENDARIO: chips con día + fecha ========== */
+  /* ========== CALENDARIO: chips compartidos (rutina + sueño) ==========
+     .today  → punto accent arriba a la derecha (día/noche actual)
+     .done   → punto verde abajo (completado / con registro)
+     .past   → 45% opacidad | .future → 85% opacidad
+     .active → fondo y borde accent (seleccionado)
+     ================================================================ */
   .tabs-container { position:sticky; top:0; z-index:100; margin-top:16px; background:rgba(8,8,10,0.88); backdrop-filter:blur(16px) saturate(1.4); -webkit-backdrop-filter:blur(16px) saturate(1.4); border-bottom:1px solid var(--border-soft); padding:10px 12px; }
   .tabs { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
   .day-chip { position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:9px 2px 10px; cursor:pointer; transition:all .18s ease; -webkit-tap-highlight-color:transparent; }
@@ -160,14 +165,7 @@
 
   .sleep-register-card { background:var(--surface); border:1px solid var(--accent); border-radius:var(--radius-lg); padding:16px; margin-bottom:12px; }
   .sleep-register-title { font-size:0.7rem; font-weight:700; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px; display:flex; align-items:center; gap:7px; }
-  .sleep-day-chips { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:14px; }
-  .sleep-day-chip { background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:8px 2px; text-align:center; cursor:pointer; transition:all 0.2s ease; }
-  .sleep-day-chip:active { transform:scale(0.95); }
-  .sleep-day-chip.active { background:var(--accent-soft); border-color:var(--accent); }
-  .sleep-day-chip .chip-day { font-size:0.55rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.03em; }
-  .sleep-day-chip .chip-num { font-size:0.9rem; font-weight:800; color:var(--text); margin-top:2px; line-height:1; }
-  .sleep-day-chip.active .chip-day, .sleep-day-chip.active .chip-num { color:var(--accent-bright); }
-  .sleep-day-chip.has-record::after { content:""; display:block; width:4px; height:4px; border-radius:50%; background:var(--accent-bright); margin:4px auto 0; }
+  .sleep-day-chips { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:14px; }
   .sleep-form-status { font-size:0.7rem; font-weight:600; color:var(--muted); margin-bottom:12px; padding:8px 10px; background:var(--surface-2); border-radius:8px; border-left:3px solid var(--accent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .sleep-form-status.editing { border-left-color:#fbbf24; color:#fbbf24; }
   .sleep-time-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
@@ -440,7 +438,7 @@ const routine = {
    ============================================================================ */
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v36";
+const KEY = "nba_workout_pro_v37";
 const SLEEP_KEY = "nba_sleep_data_v2";
 const TIMER_KEY = "nba_timer_cfg_v10";
 
@@ -472,7 +470,8 @@ function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>{ if(cb.id.startsWith(`d${d}-`)){ total++; if(cb.checked)done++; } }); return {total,done}; }
 
-// Tema del día derivado dinámicamente del sub del primer bloque normal
+// Tema del día derivado dinámicamente del sub del primer bloque normal de la rutina.
+// Si un agente de IA edita routine[d], el tema se actualiza solo.
 function getDayTheme(d){
   const blocks = routine[d];
   if(!blocks || !blocks.length) return 'Descanso';
@@ -806,14 +805,20 @@ function renderSleep(){
   } else corr.push({icon:'#i-moon',text:`<strong>Sin registro.</strong> Registra tus horas para ver correlaciones.`});
   if(stats.debt>3) corr.push({icon:'#i-flame',text:`<strong>Deuda: ${stats.debt}h.</strong> Prioriza 8h esta noche.`});
 
+  // Chips con el mismo estilo visual que el calendario de rutina (.day-chip)
+  const nightKey = defaultNightKey();
   let chipsHtml = '';
   last7.forEach(n=>{
-    const isActive = n.date === selectedSleepDate;
-    const hasRecord = !!n.night;
-    chipsHtml += `<div class="sleep-day-chip ${isActive?'active':''} ${hasRecord?'has-record':''}" onclick="selectSleepDate('${n.date}')">
-      <div class="chip-day">${n.label}</div>
-      <div class="chip-num">${n.num}</div>
-    </div>`;
+    let cls = 'day-chip';
+    if(n.date === nightKey) cls += ' today';
+    else if(n.date < nightKey) cls += ' past';
+    else cls += ' future';
+    if(n.date === selectedSleepDate) cls += ' active';
+    if(n.night) cls += ' done';
+    chipsHtml += `<button class="${cls}" onclick="selectSleepDate('${n.date}')">
+      <span class="chip-name">${n.label}</span>
+      <span class="chip-date">${n.num}</span>
+    </button>`;
   });
 
   const selDay = DAYS_SHORT[(new Date(selectedSleepDate+'T12:00:00').getDay()+6)%7];
@@ -969,12 +974,7 @@ function updateNutritionToggleUI(){ const p=nutritionPlan[nutritionOption]; docu
 function render(){ if(currentMode==='nutrition') renderNutrition(); else if(currentMode==='sleep') renderSleep(); else if(currentMode==='timer') renderTimer(); else renderWorkout(); }
 
 /* ============================================================================
-   CALENDARIO: chips con día + fecha real + indicadores
-   - .today  → punto accent (día real de hoy)
-   - .done   → punto verde (rutina completa)
-   - .past   → opacidad 45%
-   - .future → opacidad 85%
-   - .active → fondo accent (día seleccionado)
+   CALENDARIO (rutina): chips con día + fecha real + indicadores
    ============================================================================ */
 function renderTabs(){
   const todayNum = new Date().getDay() || 7;
@@ -982,7 +982,6 @@ function renderTabs(){
   const saved = JSON.parse(localStorage.getItem(KEY)||'{}');
   document.getElementById('tabs').innerHTML = DAYS.map((n,i) => {
     const d = i + 1;
-    // Fecha real de ese slot de la semana (maneja cambios de mes)
     const dt = new Date(now);
     dt.setDate(now.getDate() + (d - todayNum));
     let cls = 'day-chip';
@@ -990,7 +989,6 @@ function renderTabs(){
     if(d === todayNum) cls += ' today';
     else if(d < todayNum) cls += ' past';
     else cls += ' future';
-    // Completado: todos los items normales marcados
     const total = routine[d].reduce((s,sec)=> s + (sec.type==='normal' ? sec.items.length : 0), 0);
     const done = Object.keys(saved[`day_${d}`]||{}).filter(k=>k.startsWith(`d${d}-`)).length;
     if(total > 0 && done === total) cls += ' done';
