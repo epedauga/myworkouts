@@ -411,6 +411,9 @@
 <div class="toast" id="toast"><svg width="16" height="16"><use href="#i-check"/></svg><span id="toastMsg"></span></div>
 
 <script>
+/* ============================================================================
+   DATOS DE NUTRICIÓN
+   ============================================================================ */
 const nutritionPlan = {
   B: { name:"Opción B: Mixta / Full", sub:"Incluye carne magra. Estándar recomendado.", total:{kcal:2160,pro:133,car:210,fat:68}, meals:[
     { title:"Desayuno", time:"Post-despertar", items:[
@@ -457,6 +460,9 @@ const nutritionPlan = {
   ]}
 };
 
+/* ============================================================================
+   DATOS DE ENTRENAMIENTO
+   ============================================================================ */
 const ICONS = { basquet:"#i-ball", calistenia:"#i-barbell", casa:"#i-home", enfoque:"#i-target" };
 const routine = {
   1:[{key:"basquet",block:"Básquet",sub:"Habilidad + tiro",meta:"40 min",type:"normal",items:["10' Handles estático","15' Transición + Tiro","15' Tiro puro / Mecánica"]},
@@ -482,17 +488,23 @@ const routine = {
      {key:"enfoque",block:"Enfoque",sub:"Zona lumbo-pélvica",meta:"Seguridad",type:"focus",items:["Blindaje Lumbar Baja. Fortalece la zona sacra/glútea sin comprimir la columna."]}]
 };
 
+/* ============================================================================
+   CONFIGURACIÓN GLOBAL
+   ============================================================================ */
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v32";
+const KEY = "nba_workout_pro_v33";
 const SLEEP_KEY = "nba_sleep_data_v2";
-const TIMER_KEY = "nba_timer_cfg_v8";
+const TIMER_KEY = "nba_timer_cfg_v9"; // Nueva versión para resetear defaults
 
 let currentMode = sessionStorage.getItem('lastMode') || 'workout';
 let nutritionOption = localStorage.getItem('nutritionOption') || 'B';
 let currentDay = new Date().getDay() || 7;
 let today = currentDay;
 
+/* ============================================================================
+   HELPERS DE FECHA Y SUEÑO
+   ============================================================================ */
 function pad2(n){ return String(n).padStart(2,'0'); }
 function dateKeyFromDate(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
 function defaultNightKey(){
@@ -514,13 +526,58 @@ function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>{ if(cb.id.startsWith(`d${d}-`)){ total++; if(cb.checked)done++; } }); return {total,done}; }
 
-/* ================= AUDIO (SmartWOD + voces) ================= */
+/* ============================================================================
+   AUDIO Y VOCES
+   ============================================================================
+   
+   CÓMO EDITAR LAS VOCES:
+   ----------------------
+   En la función speak() podés ajustar:
+   - utterance.pitch: 0.5 = muy grave, 1.0 = normal, 1.5 = agudo
+   - utterance.rate: 0.5 = muy lento, 1.0 = normal, 1.5 = rápido
+   - utterance.volume: 0.0 = silencio, 1.0 = máximo
+   
+   Para cambiar la voz, modificá el filtro en:
+   const enVoice = voices.find(v => v.lang === 'en-US' || v.lang === 'en-GB');
+   
+   Podés buscar por nombre específico:
+   const enVoice = voices.find(v => v.name.includes('Samantha'));
+   
+   CÓMO CALCULAR LOS DELAYS DE LAS VOCES:
+   ---------------------------------------
+   Fórmula: Delay = (Inicio del buzzer + Duración del buzzer + 0.2s de silencio) × 1000
+   
+   Ejemplo: Si el buzzer inicia en 0s y dura 1.5s:
+   Delay = (0 + 1.5 + 0.2) × 1000 = 1700ms
+   
+   TABLA ACTUAL DE TIEMPOS:
+   ------------------------
+   beepStart() (GO inicial):
+     - 3 ticks: 0s, 0.25s, 0.5s
+     - Buzzer: inicia 0.75s, dura 0.8s, termina 1.55s
+     - Voz GO: delay 1750ms (200ms después del buzzer)
+   
+   beepWork() (REST):
+     - Buzzer: inicia 0s, dura 1.5s, termina 1.5s
+     - Voz REST: delay 1700ms (200ms después del buzzer)
+   
+   beepRest() (GO de ronda):
+     - Buzzer: inicia 0s, dura 1.2s, termina 1.2s
+     - Voz GO: delay 1400ms (200ms después del buzzer)
+   
+   beepFinish() (WELL DONE):
+     - Buzzer: inicia 0s, dura 1.0s, termina 1.0s
+     - Voz WELL DONE: delay 1200ms (200ms después del buzzer)
+   ============================================================================ */
+
 let audioCtx=null, soundOn=true;
+
 function ensureAudio(){
   if(!audioCtx){ try { audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
   if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
 }
 
+// Precargar voces en inglés
 let englishVoices = [];
 function loadVoices(){
   if(!('speechSynthesis' in window)) return;
@@ -534,23 +591,41 @@ if('speechSynthesis' in window){
   setTimeout(loadVoices, 3000);
 }
 
+/**
+ * Función para reproducir voces en inglés
+ * @param {string} text - Texto a decir (ej: 'GO', 'REST', 'WELL DONE')
+ * @param {number} delay - Milisegundos de espera antes de hablar
+ */
 function speak(text, delay){
   if(!soundOn || !('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
   setTimeout(() => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = 0.85;    // Más lento para que se entienda
-    utterance.pitch = 0.75;   // GRAVE (antes 1.5 que era agudo)
-    utterance.volume = 1.0;
+    
+    // === AJUSTAR VOZ AQUÍ ===
+    utterance.rate = 0.85;    // Velocidad: 0.5=lento, 1.0=normal, 1.5=rápido
+    utterance.pitch = 0.75;   // Tono: 0.5=grave, 1.0=normal, 1.5=agudo
+    utterance.volume = 1.0;   // Volumen: 0.0=silencio, 1.0=máximo
+    // ========================
+    
     // Buscar voz en inglés
-    const voices = window.speechSynthesis.getVoices();
-    const enVoice = voices.find(v => v.lang === 'en-US' || v.lang === 'en-GB');
-    if(enVoice) utterance.voice = enVoice;
+    if(englishVoices.length > 0){
+      const energetic = englishVoices.find(v => /samantha|karen|moira|tessa|fiona|google us english|microsoft zira|microsoft helen/i.test(v.name));
+      const male = englishVoices.find(v => /daniel|fred|alex|david|mark|google uk english male/i.test(v.name));
+      utterance.voice = energetic || male || englishVoices[0];
+    }
     window.speechSynthesis.speak(utterance);
   }, delay || 0);
 }
 
+/**
+ * Buzzer tipo bocina de competencia
+ * @param {number} freq - Frecuencia en Hz (300=grave, 1400=agudo)
+ * @param {number} dur - Duración en segundos
+ * @param {number} vol - Volumen (0.0 a 1.0)
+ * @param {number} when - Delay de inicio en segundos
+ */
 function smartBuzzer(freq, dur, vol, when){
   if(!soundOn||!audioCtx) return;
   when = when||0;
@@ -576,6 +651,13 @@ function smartBuzzer(freq, dur, vol, when){
   o2.start(t); o2.stop(t + dur + 0.05);
 }
 
+/**
+ * Tick corto para cuenta regresiva
+ * @param {number} freq - Frecuencia en Hz
+ * @param {number} dur - Duración en segundos
+ * @param {number} vol - Volumen (0.0 a 1.0)
+ * @param {number} when - Delay de inicio en segundos
+ */
 function smartTick(freq, dur, vol, when){
   if(!soundOn||!audioCtx) return;
   when = when||0;
@@ -591,13 +673,15 @@ function smartTick(freq, dur, vol, when){
   o.start(t); o.stop(t + dur + 0.02);
 }
 
-// Inicio: 3-2-1-GO — buzzer primero, voz DESPUÉS con espacio
+// === SECUENCIAS DE SONIDO ===
+
+// Inicio del timer: 3 ticks + buzzer + voz GO
 function beepStart(){
-  smartTick(1800, 0.12, 0.7, 0);
-  smartTick(1800, 0.12, 0.7, 0.25);
-  smartTick(1800, 0.12, 0.7, 0.5);
-  smartBuzzer(600, 0.8, 0.95, 0.75);
-  speak('GÓ', 1650); // 100ms después que termine el buzzer de 0.8s
+  smartTick(1800, 0.12, 0.7, 0);        // Tick 1
+  smartTick(1800, 0.12, 0.7, 0.25);      // Tick 2
+  smartTick(1800, 0.12, 0.7, 0.5);       // Tick 3
+  smartBuzzer(600, 0.8, 0.95, 0.75);     // Buzzer (0.75s a 1.55s)
+  speak('GO', 1750);                     // Voz GO (200ms después del buzzer)
 }
 
 // Últimos 5 segundos: tick agudo
@@ -605,25 +689,29 @@ function beepFinalCountdown(){
   smartTick(2200, 0.06, 0.75);
 }
 
-// Fin trabajo (pasa a descanso): buzzer primero, voz REST después con espacio
+// Fin trabajo (pasa a descanso): buzzer grave + voz REST
 function beepWork(){
-  smartBuzzer(300, 1.5, 0.9, 0);
-  speak('REST', 1600); // 100ms después que termine el buzzer de 1.5s
+  smartBuzzer(300, 1.5, 0.9, 0);         // Buzzer grave (0s a 1.5s)
+  speak('REST', 1700);                   // Voz REST (200ms después)
 }
 
-// Fin descanso (pasa a trabajo/nueva ronda): buzzer primero, voz GO después
+// Fin descanso (pasa a trabajo/nueva ronda): buzzer agudo + voz GO
 function beepRest(){
-  smartBuzzer(1400, 1.2, 0.9, 0);
-  speak('GÓ', 1300); // 100ms después que termine el buzzer de 1.2s
+  smartBuzzer(1400, 1.2, 0.9, 0);        // Buzzer agudo (0s a 1.2s)
+  speak('GO', 1400);                     // Voz GO (200ms después)
 }
 
-// Final del timer: buzzer + voz WELL DONE después
+// Final del timer: buzzer + voz WELL DONE
 function beepFinish(){
-  smartBuzzer(600, 1.0, 0.95, 0);
-  speak('WELL DONE', 1100);
+  smartBuzzer(600, 1.0, 0.95, 0);        // Buzzer (0s a 1.0s)
+  speak('WELL DONE', 1200);              // Voz WELL DONE (200ms después)
 }
 
-/* ================= TIMER ================= */
+/* ============================================================================
+   TIMER - CONFIGURACIÓN
+   ============================================================================ */
+
+// Opciones de tiempo disponibles (en segundos)
 const TIME_OPTIONS = [15, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600];
 const REST_OPTIONS = [0, 15, 30, 45, 60, 90, 120, 150, 180];
 
@@ -634,24 +722,42 @@ function fmtTime(s){
   return m === Math.floor(m) ? `${m}m` : `${Math.floor(m)}:${pad2(s%60)}`;
 }
 
-const TIMER_DEFAULTS = { mode:'intervals', work:15, rest:0, rounds:1, countdown:15 };
+// === VALORES POR DEFECTO (se usan al refrescar la página) ===
+const TIMER_DEFAULTS = { 
+  mode:'intervals',  // 'intervals' o 'countdown'
+  work:15,           // Tiempo de trabajo en segundos (15s por defecto)
+  rest:0,            // Tiempo de descanso en segundos (0 = sin descanso)
+  rounds:1,          // Cantidad de rondas (1 por defecto)
+  countdown:15       // Tiempo para modo regresiva en segundos
+};
 
-let timerCfg = loadTimerCfg();
-timerCfg.mode = 'intervals';
+// Cargar configuración (siempre usa defaults al refrescar)
+let timerCfg = JSON.parse(JSON.stringify(TIMER_DEFAULTS));
 let timerCfgInitial = JSON.parse(JSON.stringify(timerCfg));
-let timerState = { running:false, mode:'intervals', phase:'work', workLeft:timerCfg.work, restLeft:timerCfg.rest, round:1, interval:null, countdownLeft:timerCfg.countdown, lastCountdownSec:-1 };
+let timerState = { 
+  running:false, 
+  mode:'intervals', 
+  phase:'work', 
+  workLeft:timerCfg.work, 
+  restLeft:timerCfg.rest, 
+  round:1, 
+  interval:null, 
+  countdownLeft:timerCfg.countdown, 
+  lastCountdownSec:-1 
+};
 
-function loadTimerCfg(){
-  try {
-    const c=JSON.parse(localStorage.getItem(TIMER_KEY));
-    if(c && c.work!=null) return c;
-  } catch(e){}
-  return JSON.parse(JSON.stringify(TIMER_DEFAULTS));
-}
+/**
+ * Guarda la configuración actual en localStorage
+ * (se usa cuando el usuario cambia valores manualmente)
+ */
 function saveTimerCfg(){ localStorage.setItem(TIMER_KEY, JSON.stringify(timerCfg)); }
+
 function fmt(s){ const m=Math.floor(s/60); const sec=s%60; return `${pad2(m)}:${pad2(sec)}`; }
 function timerTotalSeconds(){ if(timerState.mode==='countdown') return timerCfg.countdown; return (timerCfg.work+timerCfg.rest)*timerCfg.rounds; }
 
+/**
+ * Reinicia el timer a la ronda actual (conserva los valores editados)
+ */
 function timerRestartRound(){
   timerPause();
   if(timerState.mode==='countdown'){
@@ -667,21 +773,21 @@ function timerRestartRound(){
   renderTimer();
 }
 
+/**
+ * Resetea todo a los valores por defecto (1 ronda, 0 descanso, etc.)
+ */
 function timerResetToDefaults(){
   timerPause();
-  timerCfg = JSON.parse(JSON.stringify(timerCfgInitial));
+  timerCfg = JSON.parse(JSON.stringify(TIMER_DEFAULTS));
+  timerCfgInitial = JSON.parse(JSON.stringify(TIMER_DEFAULTS));
   saveTimerCfg();
-  timerState.mode = timerCfg.mode;
-  if(timerState.mode==='countdown'){
-    timerState.phase='work';
-    timerState.countdownLeft = timerCfg.countdown;
-    timerState.lastCountdownSec = -1;
-  } else {
-    timerState.round = 1;
-    timerState.phase='work';
-    timerState.workLeft = timerCfg.work;
-    timerState.restLeft = timerCfg.rest;
-  }
+  timerState.mode = 'intervals';
+  timerState.round = 1;
+  timerState.phase='work';
+  timerState.workLeft = timerCfg.work;
+  timerState.restLeft = timerCfg.rest;
+  timerState.countdownLeft = timerCfg.countdown;
+  timerState.lastCountdownSec = -1;
   renderTimer();
   toast('Valores restaurados');
 }
@@ -778,6 +884,9 @@ function stepRounds(delta){
   timerRestartRound();
 }
 
+/* ============================================================================
+   RENDERIZADO DE STATS
+   ============================================================================ */
 function updateSecondaryStat(mode,data){
   const el=document.getElementById('statSecondary');
   if(mode==='nutrition'){ const t=data; el.innerHTML=`
@@ -795,6 +904,9 @@ function updateSecondaryStat(mode,data){
     <div class="stat-row"><span class="stat-row-label">Duración</span><span class="stat-row-value">${d.mins}<small>min</small></span></div>`; }
 }
 
+/* ============================================================================
+   RENDERIZADO DE MÓDULOS
+   ============================================================================ */
 function renderWorkout(){
   const content=document.getElementById('content');
   const isDeload=document.getElementById('deload').checked;
@@ -1038,6 +1150,9 @@ function renderTimerLive(){
 }
 function toggleSound(){ soundOn=!soundOn; ensureAudio(); renderTimer(); }
 
+/* ============================================================================
+   NAVEGACIÓN ENTRE MÓDULOS
+   ============================================================================ */
 function setMode(mode,btn,isDesktop=false){
   currentMode=mode;
   sessionStorage.setItem('lastMode', mode);
@@ -1112,6 +1227,9 @@ window.addEventListener('storage',e=>{ if(e.key===KEY&&e.newValue&&!syncing){ tr
 function broadcast(){ if(!bc)return; const raw=localStorage.getItem(KEY); if(raw) bc.postMessage({type:'state',payload:JSON.parse(raw)}); }
 function applyRemoteState(state){ syncing=true; try{ const dl=!!state.deload; const dlCb=document.getElementById('deload'); if(dlCb&&dlCb.checked!==dl){dlCb.checked=dl; document.getElementById('deloadCard').classList.toggle('on',dl); document.body.classList.toggle('deload-active',dl); render();} document.querySelectorAll('#content .item input[type="checkbox"]').forEach(cb=>{const should=!!(state[`day_${currentDay}`]&&state[`day_${currentDay}`][cb.id]); if(cb.checked!==should)cb.checked=should;}); if(currentMode==='workout') render(); } finally{ syncing=false; } }
 
+/* ============================================================================
+   INICIALIZACIÓN
+   ============================================================================ */
 timerState.countdownLeft=timerCfg.countdown;
 renderTabs();
 setMode(currentMode,null,false);
