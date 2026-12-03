@@ -215,16 +215,23 @@
   .timer-ring-fg { stroke:var(--accent); stroke-linecap:round; transition:stroke-dashoffset 0.1s linear,stroke 0.3s ease; }
   .timer-ring-fg.phase-rest { stroke:#f59e0b; }
   .timer-ring-fg.phase-done { stroke:#2ecc71; }
-  /* Centrado óptico: el número queda en el centro geométrico del anillo.
-     translateY(1px) compensa la línea base de los glifos numéricos (que flotan alto).
-     El sub-bloque se ancla justo debajo, compacto, para que el grupo se lea centrado. */
-  .timer-center { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
-  .timer-time { font-size:2.8rem; font-weight:800; letter-spacing:-1.5px; color:var(--text); line-height:1; font-variant-numeric:tabular-nums; transform:translateY(1px); }
-  .timer-sub { position:absolute; left:50%; top:calc(50% + 28px); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; }
+
+  /* ===== CENTRADO ÓPTICO =====
+     El número se ancla al centro geométrico EXACTO del anillo usando un grid de
+     una celda con place-items:center. El sub-bloque (fase + ronda) se posiciona
+     absoluto relativo al número, no al círculo, así el número nunca se mueve.
+     En pre-countdown el número es de 1 dígito: se agranda y se sube el sub-bloque
+     para que el conjunto siga viéndose centrado y protagonista. */
+  .timer-center { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; }
+  .timer-time { font-size:2.7rem; font-weight:800; letter-spacing:-1.5px; color:var(--text); line-height:1; font-variant-numeric:tabular-nums; transform:translateY(1px); transition:font-size .2s ease; }
+  .timer-time.pre { font-size:3.6rem; transform:translateY(2px); }
+  .timer-sub { position:absolute; left:50%; top:calc(50% + 30px); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; transition:top .2s ease; }
+  .timer-sub.pre { top:calc(50% + 40px); }
   .timer-phase { font-size:0.72rem; font-weight:800; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.14em; }
   .timer-phase.rest { color:#fbbf24; }
   .timer-phase.ready { color:#fbbf24; }
   .timer-round { font-size:0.72rem; font-weight:600; color:var(--muted); letter-spacing:0.02em; }
+
   .timer-config { display:flex; flex-direction:column; gap:12px; margin-bottom:16px; }
   .timer-config-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
   .timer-config-label { font-size:0.78rem; font-weight:700; color:var(--text); }
@@ -437,7 +444,7 @@ const routine = {
    ============================================================================ */
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v39";
+const KEY = "nba_workout_pro_v40";
 const SLEEP_KEY = "nba_sleep_data_v2";
 const TIMER_KEY = "nba_timer_cfg_v10";
 
@@ -546,19 +553,21 @@ function smartTick(freq, dur, vol, when){
   o.start(t); o.stop(t + dur + 0.02);
 }
 
-// Sonido único para los últimos 5 segundos (pre-countdown y fin de fase).
-// Mismo timbre que el "LET'S GO" del inicio: buzzer 600Hz, pero corto (0.28s)
-// para que no se solape entre segundos consecutivos.
+// Sonido de arranque de trabajo (voz primero, buzzer agudo después).
+// Se usa TANTO al iniciar el timer como al terminar cada descanso.
+function beepGo(){
+  speak('LET\'S GO', 0);
+  smartBuzzer(1400, 1.2, 0.35, 0.8);
+}
+
+// Últimos 5 segundos: mismo timbre que el GO pero corto (no se solapa)
 function beepLast5(){ smartBuzzer(600, 0.28, 0.55, 0); }
 
-// Inicio real del timer: buzzer + voz "LET'S GO"
-function beepStart(){
-  smartBuzzer(600, 1.0, 0.4, 0);
-  speak('LET\'S GO', 0);
-}
+// Inicio real del timer: usa el mismo sonido del GO de ronda
+function beepStart(){ beepGo(); }
 function beepFinalCountdown(){ beepLast5(); }
 function beepWork(){ smartBuzzer(300, 1.5, 0.3, 0.8); speak('REST', 0); }
-function beepRest(){ smartBuzzer(1400, 1.2, 0.3, 0.8); speak('LET\'S GO', 0); }
+function beepRest(){ beepGo(); }
 function beepFinish(){ smartBuzzer(600, 1.0, 0.35, 0.8); speak('WELL DONE', 0); }
 
 /* ============================================================================
@@ -566,7 +575,6 @@ function beepFinish(){ smartBuzzer(600, 1.0, 0.35, 0.8); speak('WELL DONE', 0); 
    ============================================================================ */
 const TIME_OPTIONS = [15, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600];
 const REST_OPTIONS = [0, 15, 30, 45, 60, 90, 120, 150, 180];
-// Pre-countdown de 10 segundos. El sonido (beepLast5) se dispara en los últimos 5.
 const PRE_COUNTDOWN_SECONDS = 10;
 const PRE_COUNTDOWN_BEEP_FROM = 5;
 
@@ -624,8 +632,8 @@ function timerResetToDefaults(){
   toast('Valores restaurados');
 }
 
-// Pre-countdown: muestra 10→1. En los últimos 5 (5,4,3,2,1) suena beepLast5.
-// Al llegar a 0 arranca el timer real con "LET'S GO".
+// Pre-countdown de 10s: muestra 10→1. En los últimos 5 suena beepLast5.
+// Al llegar a 0 arranca el timer real con el sonido GO.
 function startPreCountdown(){
   timerState.preCountdown = PRE_COUNTDOWN_SECONDS;
   renderTimerLive();
@@ -895,8 +903,9 @@ function renderTimer(){
   updateSecondaryStat('timer',{modeLabel:m==='countdown'?'Regresiva':'Intervalos',total:fmt(total)});
 
   const R=90, CIRC=2*Math.PI*R;
+  const isPre = timerState.preCountdown > 0;
   let phaseText, phaseClass, timeStr, progress;
-  if(timerState.preCountdown > 0){
+  if(isPre){
     timeStr = timerState.preCountdown;
     progress = 0;
     phaseText = 'PREPARADOS';
@@ -943,8 +952,8 @@ function renderTimer(){
           <circle class="timer-ring-fg ${phaseClass==='phase-done'?'phase-done':''} ${phaseClass==='phase-rest'?'phase-rest':''}" id="timerRing" cx="100" cy="100" r="${R}" fill="none" stroke-width="10" stroke-dasharray="${CIRC}" stroke-dashoffset="${offset}"/>
         </svg>
         <div class="timer-center">
-          <div class="timer-time" id="timerTime">${timeStr}</div>
-          <div class="timer-sub">
+          <div class="timer-time ${isPre?'pre':''}" id="timerTime">${timeStr}</div>
+          <div class="timer-sub ${isPre?'pre':''}" id="timerSub">
             <div class="timer-phase ${phaseClass==='phase-rest'?'rest':''} ${phaseClass==='ready'?'ready':''}" id="timerPhase">${phaseText}</div>
             ${roundInfo}
           </div>
@@ -960,16 +969,20 @@ function renderTimer(){
     </div>`;
 }
 function renderTimerLive(){
-  const tEl=document.getElementById('timerTime'); const pEl=document.getElementById('timerPhase'); const rEl=document.getElementById('timerRing');
+  const tEl=document.getElementById('timerTime'); const pEl=document.getElementById('timerPhase'); const rEl=document.getElementById('timerRing'); const sEl=document.getElementById('timerSub');
   if(!tEl) return;
   const m=timerState.mode; const R=90, CIRC=2*Math.PI*R;
   if(timerState.preCountdown > 0){
     tEl.textContent = timerState.preCountdown;
+    tEl.classList.add('pre');
+    if(sEl) sEl.classList.add('pre');
     pEl.textContent = 'PREPARADOS';
     pEl.className = 'timer-phase ready';
     if(rEl){ rEl.setAttribute('stroke-dashoffset', CIRC); rEl.setAttribute('class','timer-ring-fg'); }
     return;
   }
+  tEl.classList.remove('pre');
+  if(sEl) sEl.classList.remove('pre');
   let timeStr, phaseText, phaseClass, progress;
   if(m==='countdown'){
     const left=timerState.countdownLeft; timeStr=fmt(left); progress=timerCfg.countdown?left/timerCfg.countdown:0; phaseText=timerState.phase==='done'?'COMPLETO':'EN CURSO'; phaseClass='';
