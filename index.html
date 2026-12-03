@@ -221,11 +221,11 @@
   .timer-ring-fg { stroke:var(--accent); stroke-linecap:round; transition:stroke-dashoffset 0.1s linear,stroke 0.3s ease; }
   .timer-ring-fg.phase-rest { stroke:#f59e0b; }
   .timer-ring-fg.phase-done { stroke:#2ecc71; }
-  .timer-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; }
+  .timer-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; transform:translateY(-2px); pointer-events:none; }
   .timer-time { font-size:2.8rem; font-weight:800; letter-spacing:-1.5px; color:var(--text); line-height:1; font-variant-numeric:tabular-nums; }
   .timer-phase { font-size:0.72rem; font-weight:800; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.14em; }
   .timer-phase.rest { color:#fbbf24; }
-  .timer-round { font-size:0.72rem; font-weight:600; color:var(--muted); }
+  .timer-round { font-size:0.72rem; font-weight:600; color:var(--muted); letter-spacing:0.02em; margin-top:2px; }
   .timer-config { display:flex; flex-direction:column; gap:12px; margin-bottom:16px; }
   .timer-config-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
   .timer-config-label { font-size:0.78rem; font-weight:700; color:var(--text); }
