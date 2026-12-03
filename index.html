@@ -304,6 +304,9 @@
     .timer-time { font-size:3.4rem; }
     .timer-card { padding:24px; }
     .bottom-nav { display:none; }
+    .day-head { margin: 8px 0 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-soft);}
+    .day-title { font-size: 1.8rem; letter-spacing: -0.5px;}
+    .day-date { font-size: 0.85rem; font-weight: 700; color: var(--accent-bright); text-transform: uppercase; letter-spacing: 0.08em;}
   }
 </style>
 </head>
@@ -916,7 +919,8 @@ function renderWorkout(){
   document.getElementById('statLabel').textContent='HOY';
   document.getElementById('statTimeLabel').textContent='TIEMPO';
   updateSecondaryStat('workout',{done,total,mins});
-  let html=`<div class="day-head"><h2 class="day-title">${DAYS[currentDay-1]}</h2><span class="day-date">${currentDay===today?'Día Actual':'Sesión programada'}</span></div><div class="blocks-grid">`;
+  // Título descriptivo en lugar de repetir el día
+  let html=`<div class="day-head"><h2 class="day-title">Plan de Entrenamiento</h2><span class="day-date">${currentDay===today?'Día Actual':'Sesión Programada'} · ${DAYS[currentDay-1]}</span></div><div class="blocks-grid">`;
   routine[currentDay].forEach((section,sIdx)=>{
     const isFocus=section.type==='focus'; const icon=ICONS[section.key]||"#i-target";
     html+=`<div class="block ${isFocus?'focus':''}"><div class="block-head"><div class="block-title-group"><div class="block-icon"><svg width="19" height="19"><use href="${icon}"/></svg></div><div><h3>${section.block}</h3><div class="sub">${section.sub}</div></div></div>${section.meta?`<span class="meta">${isFocus?'<svg width="13" height="13"><use href="#i-shield"/></svg>':''}${section.meta}</span>`:''}</div><div class="block-body">`;
@@ -942,7 +946,7 @@ function renderNutrition(){
   updateSecondaryStat('nutrition',t);
   const tips=["Pesa los alimentos después de cocinarlos para mayor precisión.","Bebe al menos 3 litros de agua al día para optimizar el metabolismo.","Dormir 7-8 horas mejora la sensibilidad a la insulina y reduce el hambre.","Si sientes hambre entre comidas, aumenta las verduras."];
   const tip=tips[Math.floor(Math.random()*tips.length)];
-  let html=`<div class="day-head"><h2 class="day-title">Plan Alimenticio</h2><span class="day-date">Pesos en COCIDO</span></div><div class="meals-grid">`;
+  let html=`<div class="day-head"><h2 class="day-title">Plan Alimenticio</h2><span class="day-date">Pesos en COCIDO · ${nutritionOption==='B'?'Opción Mixta':'Opción Económica'}</span></div><div class="meals-grid">`;
   plan.meals.forEach(meal=>{
     html+=`<div class="meal-card"><div class="meal-header"><div class="meal-title-group"><div class="meal-icon"><svg width="20" height="20"><use href="#i-clock"/></svg></div><div><div class="meal-title">${meal.title}</div><div class="meal-subtitle">${meal.time}</div></div></div><div class="meal-calories">${meal.macros.kcal} kcal</div></div><div class="meal-body">`;
     meal.items.forEach(it=>{ html+=`<div class="meal-item"><div class="meal-item-info"><div class="meal-item-name">${it.name}</div>${it.detail?`<div class="meal-item-detail">${it.detail}</div>`:''}</div><div class="meal-item-amount"><div class="meal-item-weight">${it.amount}</div><div class="meal-item-kcal">${it.kcal} kcal</div></div></div>`; });
@@ -951,8 +955,6 @@ function renderNutrition(){
   html+=`</div><div class="tip-card" style="margin-top:4px;"><div class="tip-title"><svg width="14" height="14"><use href="#i-lightbulb"/></svg> Tip del día</div><div class="tip-text">${tip}</div></div>`;
   content.innerHTML=html;
 }
-
-let selectedSleepDate = defaultNightKey();
 
 function renderSleep(){
   const content=document.getElementById('content');
@@ -991,7 +993,7 @@ function renderSleep(){
     ? `Editando ${DAYS_SHORT[(new Date(selectedSleepDate+'T12:00:00').getDay()+6)%7]} ${activeNight.bedtime} → ${activeNight.wakeTime} · ${formatDuration(activeNight.duration)}`
     : `Nuevo registro · ${DAYS_SHORT[(new Date(selectedSleepDate+'T12:00:00').getDay()+6)%7]}`;
 
-  let html=`<div class="day-head"><h2 class="day-title">Control de Sueño</h2><span class="day-date">Últimas 7 noches</span></div>
+  let html=`<div class="day-head"><h2 class="day-title">Control de Sueño</h2><span class="day-date">Últimas 7 noches · ${stats.count} registradas</span></div>
     <div class="sleep-register-card">
       <div class="sleep-register-title"><svg width="16" height="16"><use href="#i-moon"/></svg> Selecciona la noche</div>
       <div class="sleep-day-chips">${chipsHtml}</div>
@@ -1005,7 +1007,7 @@ function renderSleep(){
       <button class="sleep-save-btn" onclick="saveSleepEntry()">${isEditing?'Actualizar registro':'Guardar noche'}</button>
       ${isEditing?'<button class="sleep-cancel-btn" onclick="cancelSleepEdit()">Cancelar edición</button>':''}
     </div>
-    <div class="sleep-timeline-card"><div class="sleep-timeline-title">Últimas 7 noches</div><div class="sleep-timeline">`;
+    <div class="sleep-timeline-card"><div class="sleep-timeline-title">Historial semanal</div><div class="sleep-timeline">`;
   last7.forEach(n=>{
     if(n.night){
       const [bh,bm]=n.night.bedtime.split(':').map(Number); const [wh,wm]=n.night.wakeTime.split(':').map(Number);
@@ -1020,47 +1022,6 @@ function renderSleep(){
   corr.forEach(c=>{ html+=`<div class="correlation-item"><div class="correlation-icon"><svg width="16" height="16"><use href="${c.icon}"/></svg></div><div class="correlation-text">${c.text}</div></div>`; });
   html+=`</div><div class="tip-card"><div class="tip-title"><svg width="14" height="14"><use href="#i-lightbulb"/></svg> Tip del día</div><div class="tip-text">${tip}</div></div>`;
   content.innerHTML=html;
-}
-
-function selectSleepDate(key){
-  selectedSleepDate = key;
-  render();
-  const card=document.querySelector('.sleep-register-card');
-  if(card) card.scrollIntoView({behavior:'smooth',block:'center'});
-}
-function cancelSleepEdit(){
-  selectedSleepDate = defaultNightKey();
-  render();
-  toast('Formulario limpio');
-}
-function saveSleepEntry(){
-  const b=document.getElementById('bedtimeInput').value; const w=document.getElementById('wakeTimeInput').value; const q=document.querySelector('input[name="sleepQuality"]:checked');
-  if(!b||!w){ toast('Completa ambas horas'); return; } if(!q){ toast('Selecciona la calidad'); return; }
-  const key=selectedSleepDate;
-  const duration=calculateDuration(b,w); const entry={date:key,bedtime:b,wakeTime:w,duration,quality:q.value,timestamp:Date.now()};
-  const data=getSleepData();
-  const idx=data.nights.findIndex(n=>n.date===key);
-  if(idx>=0) data.nights[idx]=entry; else data.nights.push(entry);
-  data.nights.sort((a,c)=>a.date<c.date?-1:1);
-  if(data.nights.length>30) data.nights=data.nights.slice(-30);
-  saveSleepData(data);
-  selectedSleepDate = defaultNightKey();
-  updateSleepStatus(); render(); toast('Noche registrada');
-}
-function updateSleepStatus(){
-  const ts=getNightByKey(defaultNightKey());
-  const statusEl=document.getElementById('sleepStatus');
-  const subEl=document.getElementById('sleepQuickSub');
-  if(ts){
-    const ql={good:'Óptima',fair:'Regular',poor:'Deficiente'}[ts.quality]||'';
-    statusEl.classList.remove('empty');
-    statusEl.innerHTML=`<svg><use href="#i-check"/></svg><span>${formatDuration(ts.duration)} · ${ql}</span>`;
-    subEl.textContent=`${ts.bedtime} → ${ts.wakeTime}`;
-  } else {
-    statusEl.classList.add('empty');
-    statusEl.innerHTML=`<svg><use href="#i-moon"/></svg><span>Pendiente</span>`;
-    subEl.textContent='Sin registro';
-  }
 }
 
 function renderTimer(){
@@ -1107,7 +1068,7 @@ function renderTimer(){
     : `Total: <strong>${fmt(total)}</strong>`;
 
   content.innerHTML=`
-    <div class="day-head"><h2 class="day-title">Timer</h2><span class="day-date">Entrenamiento</span></div>
+    <div class="day-head"><h2 class="day-title">Timer de Entrenamiento</h2><span class="day-date">${m==='intervals'?'Modo Intervalos':'Modo Regresiva'} · ${timerCfg.rounds>1?timerCfg.rounds+' rondas':'1 bloque'}</span></div>
     <div class="timer-card">
       <div class="timer-modes">
         <button class="timer-mode-btn ${m==='intervals'?'active':''}" onclick="setTimerMode('intervals')">Intervalos</button>
@@ -1133,22 +1094,6 @@ function renderTimer(){
       </div>
     </div>`;
 }
-function renderTimerLive(){
-  const tEl=document.getElementById('timerTime'); const pEl=document.getElementById('timerPhase'); const rEl=document.getElementById('timerRing');
-  if(!tEl) return;
-  const m=timerState.mode; const R=90, CIRC=2*Math.PI*R;
-  let timeStr, phaseText, phaseClass, progress;
-  if(m==='countdown'){
-    const left=timerState.countdownLeft; timeStr=fmt(left); progress=timerCfg.countdown?left/timerCfg.countdown:0; phaseText=timerState.phase==='done'?'COMPLETO':'EN CURSO'; phaseClass='';
-  } else {
-    if(timerState.phase==='work'){ timeStr=fmt(timerState.workLeft); progress=timerCfg.work?timerState.workLeft/timerCfg.work:0; phaseText='TRABAJO'; phaseClass=''; }
-    else if(timerState.phase==='rest'){ timeStr=fmt(timerState.restLeft); progress=timerCfg.rest?timerState.restLeft/timerCfg.rest:0; phaseText='DESCANSO'; phaseClass='phase-rest'; }
-    else { timeStr='00:00'; progress=0; phaseText='COMPLETO'; phaseClass='phase-done'; }
-  }
-  tEl.textContent=timeStr; pEl.textContent=phaseText; pEl.className='timer-phase'+(timerState.phase==='rest'?' rest':'');
-  if(rEl){ rEl.setAttribute('stroke-dashoffset', CIRC-(CIRC*progress)); rEl.setAttribute('class','timer-ring-fg '+phaseClass); }
-}
-function toggleSound(){ soundOn=!soundOn; ensureAudio(); renderTimer(); }
 
 /* ============================================================================
    NAVEGACIÓN ENTRE MÓDULOS
