@@ -680,13 +680,13 @@ function beepStart(){
   smartTick(1800, 0.12, 0.7, 0);        // Tick 1
   smartTick(1800, 0.12, 0.7, 0.25);      // Tick 2
   smartTick(1800, 0.12, 0.7, 0.5);       // Tick 3
-  smartBuzzer(600, 0.8, 0.95, 0.75);     // Buzzer (0.75s a 1.55s)
-  speak('GO', 1750);                     // Voz GO (200ms después del buzzer)
+  smartBuzzer(600, 1.0, 0.95, 0.75);     // Buzzer más largo (0.75s a 1.75s)
+  speak('GÓ', 1950);                     // Voz GO (200ms después, igual que REST y WELL DONE)
 }
 
-// Últimos 5 segundos: tick agudo
+// Últimos 5 segundos: mismo estilo que los ticks de inicio
 function beepFinalCountdown(){
-  smartTick(2200, 0.06, 0.75);
+  smartTick(1800, 0.12, 0.7);            // Igual que los ticks de inicio
 }
 
 // Fin trabajo (pasa a descanso): buzzer grave + voz REST
@@ -698,7 +698,7 @@ function beepWork(){
 // Fin descanso (pasa a trabajo/nueva ronda): buzzer agudo + voz GO
 function beepRest(){
   smartBuzzer(1400, 1.2, 0.9, 0);        // Buzzer agudo (0s a 1.2s)
-  speak('GO', 1400);                     // Voz GO (200ms después)
+  speak('GÓ', 1400);                     // Voz GO (200ms después)
 }
 
 // Final del timer: buzzer + voz WELL DONE
