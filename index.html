@@ -514,31 +514,51 @@ function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>{ if(cb.id.startsWith(`d${d}-`)){ total++; if(cb.checked)done++; } }); return {total,done}; }
 
-/* ================= AUDIO (SmartWOD + voces GRAVES) ================= */
+/* ================= AUDIO (SmartWOD + voces INGLÉS nativo) ================= */
 let audioCtx=null, soundOn=true;
 function ensureAudio(){
   if(!audioCtx){ try { audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
   if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
 }
 
+// Precargar voces
+let englishVoices = [];
+function loadVoices(){
+  if(!('speechSynthesis' in window)) return;
+  englishVoices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+  // Si no hay, forzar reload
+  if(englishVoices.length === 0){
+    window.speechSynthesis.getVoices();
+  }
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+  // Reintentar después de 500ms
+  setTimeout(loadVoices, 500);
+  setTimeout(loadVoices, 1500);
+}
+
 function speak(text, delay){
-  if(!soundOn || !('speechSynthesis' in window)) return;
+  if(!soundOn || !('speechSynthesis' in window')) return;
   window.speechSynthesis.cancel();
   setTimeout(() => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = 0.8;
-    utterance.pitch = 0.6; // MUY GRAVE
+    utterance.rate = 0.85;
+    utterance.pitch = 0.75; // Grave pero con energía
     utterance.volume = 1.0;
-    const voices = window.speechSynthesis.getVoices();
-    // Debug: mostrar voces disponibles
-    console.log('Voces disponibles:', voices.map(v => v.name + ' (' + v.lang + ')'));
-    // Buscar voz masculina/grave
-    const maleVoice = voices.find(v => /male|daniel|fred|alex|david|mark|google uk english male|jorge|pablo|diego/i.test(v.name));
-    const enVoice = voices.find(v => v.lang === 'en-US' || v.lang === 'en-GB');
-    if(maleVoice) utterance.voice = maleVoice;
-    else if(enVoice) utterance.voice = enVoice;
-    console.log('Usando voz:', utterance.voice ? utterance.voice.name : 'default');
+    // Usar SOLO voces en inglés
+    if(englishVoices.length > 0){
+      // Priorizar voces femeninas jóvenes/energéticas en inglés
+      const energetic = englishVoices.find(v => 
+        /samantha|karen|moira|tessa|fiona|google us english|microsoft zira|microsoft helen/i.test(v.name)
+      );
+      const male = englishVoices.find(v => 
+        /daniel|fred|alex|david|mark|google uk english male/i.test(v.name)
+      );
+      utterance.voice = energetic || male || englishVoices[0];
+    }
     window.speechSynthesis.speak(utterance);
   }, delay || 0);
 }
@@ -583,30 +603,36 @@ function smartTick(freq, dur, vol, when){
   o.start(t); o.stop(t + dur + 0.02);
 }
 
+// Inicio: 3-2-1-GO — buzzer primero, voz DESPUÉS
 function beepStart(){
   smartTick(1800, 0.12, 0.7, 0);
   smartTick(1800, 0.12, 0.7, 0.25);
   smartTick(1800, 0.12, 0.7, 0.5);
   smartBuzzer(600, 0.8, 0.95, 0.75);
-  speak('GO', 750);
+  speak('GO', 1650); // 100ms después que termine el buzzer
 }
 
+// Últimos 5 segundos: tick agudo
 function beepFinalCountdown(){
   smartTick(2200, 0.06, 0.75);
 }
 
+// Fin trabajo (pasa a descanso): buzzer + voz REST después
 function beepWork(){
   smartBuzzer(300, 1.5, 0.9, 0);
-  speak('REST', 0);
+  speak('REST', 1600); // 100ms después que termine el buzzer
 }
 
+// Fin descanso (pasa a trabajo): buzzer + voz GO
 function beepRest(){
   smartBuzzer(1400, 1.2, 0.9, 0);
+  speak('GO', 1300); // 100ms después que termine el buzzer
 }
 
+// Final del timer: buzzer + voz WELL DONE después
 function beepFinish(){
   smartBuzzer(600, 1.0, 0.95, 0);
-  speak('WELL DONE', 0);
+  speak('WELL DONE', 1100); // 100ms después que termine el buzzer
 }
 
 /* ================= TIMER ================= */
