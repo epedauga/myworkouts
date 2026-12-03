@@ -1097,6 +1097,95 @@ function renderTabs(){
   }).join('');
 }
 
+function renderSleep(){
+  const content=document.getElementById('content');
+  const stats=getSleepStats();
+  const activeNight = getNightByKey(selectedSleepDate);
+  const isEditing = !!activeNight;
+
+  document.getElementById('statDay').textContent=stats.avg>0?formatDuration(stats.avg):'—';
+  document.getElementById('statLabel').textContent='PROM';
+  document.getElementById('statTimeLabel').textContent='SEMANAL';
+  updateSecondaryStat('sleep',stats);
+
+  const tips=["Dormir menos de 7h reduce la testosterona un 15%.","Evita pantallas 45 min antes de dormir.","Última comida 2-3h antes de acostarte.","Horarios regulares mejoran la eficiencia.","Cafeína: evita después de las 14h.","Dormir bien facilita la pérdida de grasa."];
+  const tip=tips[Math.floor(Math.random()*tips.length)];
+
+  const todaySleep = getNightByKey(defaultNightKey());
+  const corr=[];
+  if(todaySleep){
+    if(todaySleep.duration<420) corr.push({icon:'#i-zap',text:`<strong>Recuperación reducida.</strong> ${formatDuration(todaySleep.duration)} de sueño. Prioriza técnica hoy.`});
+    else if(todaySleep.duration>=450) corr.push({icon:'#i-trend',text:`<strong>Recuperación óptima.</strong> ${formatDuration(todaySleep.duration)}. Listo para alta intensidad.`});
+    if(todaySleep.quality==='poor') corr.push({icon:'#i-moon',text:`<strong>Calidad deficiente.</strong> Reduce cafeína y pantallas antes de dormir.`});
+  } else corr.push({icon:'#i-moon',text:`<strong>Sin registro.</strong> Registra tus horas para ver correlaciones.`});
+  if(stats.debt>3) corr.push({icon:'#i-flame',text:`<strong>Deuda: ${stats.debt}h.</strong> Prioriza 8h esta noche.`});
+
+  // Chips alineados con el calendario de rutina (LUN→DOM de la semana actual)
+  const todayNum = new Date().getDay() || 7;
+  const now = new Date();
+  let chipsHtml = '';
+  DAYS.forEach((n, i) => {
+    const d = i + 1;
+    const dt = new Date(now);
+    dt.setDate(now.getDate() + (d - todayNum));
+    const key = dateKeyFromDate(dt);
+    const night = getNightByKey(key);
+    const isActive = key === selectedSleepDate;
+    const isToday = d === todayNum;
+    const hasRecord = !!night;
+    let cls = 'day-chip';
+    if(isActive) cls += ' active';
+    if(isToday) cls += ' today';
+    else if(d < todayNum) cls += ' past';
+    else cls += ' future';
+    if(hasRecord) cls += ' done';
+    chipsHtml += `<button class="${cls}" onclick="selectSleepDate('${key}')">
+      <span class="chip-name">${n}</span>
+      <span class="chip-date">${dt.getDate()}</span>
+    </button>`;
+  });
+
+  const selDay = DAYS_SHORT[(new Date(selectedSleepDate+'T12:00:00').getDay()+6)%7];
+  const selNum = new Date(selectedSleepDate+'T12:00:00').getDate();
+  const statusText = isEditing
+    ? `Editando ${selDay} ${selNum} · ${activeNight.bedtime}→${activeNight.wakeTime}`
+    : `Nuevo registro · ${selDay} ${selNum}`;
+
+  let html=`<div class="day-head"><h2 class="day-title">Control de Sueño</h2><span class="day-date">${stats.count} de 7 noches</span></div>
+    <div class="sleep-register-card">
+      <div class="sleep-register-title"><svg width="15" height="15"><use href="#i-moon"/></svg> Selecciona la noche</div>
+      <div class="sleep-day-chips">${chipsHtml}</div>
+      <div class="sleep-form-status ${isEditing?'editing':''}">${isEditing?'✎ ':'+ '}${statusText}</div>
+      <div class="sleep-time-row"><div class="sleep-time-field"><label>Me acosté</label><input type="time" id="bedtimeInput" value="${activeNight?activeNight.bedtime:'23:30'}"></div><div class="sleep-time-field"><label>Me levanté</label><input type="time" id="wakeTimeInput" value="${activeNight?activeNight.wakeTime:'07:00'}"></div></div>
+      <div class="sleep-quality-row"><label>Calidad del sueño</label><div class="sleep-quality-options">
+        <div class="quality-option"><input type="radio" name="sleepQuality" id="q-good" value="good" ${activeNight&&activeNight.quality==='good'?'checked':''}><label for="q-good">${renderQualityBars(3,'active-good')}<span>Óptima</span></label></div>
+        <div class="quality-option"><input type="radio" name="sleepQuality" id="q-fair" value="fair" ${activeNight&&activeNight.quality==='fair'?'checked':''}><label for="q-fair">${renderQualityBars(2,'active-fair')}<span>Regular</span></label></div>
+        <div class="quality-option"><input type="radio" name="sleepQuality" id="q-poor" value="poor" ${activeNight&&activeNight.quality==='poor'?'checked':''}><label for="q-poor">${renderQualityBars(1,'active-poor')}<span>Deficiente</span></label></div>
+      </div></div>
+      <button class="sleep-save-btn" onclick="saveSleepEntry()">${isEditing?'Actualizar registro':'Guardar noche'}</button>
+      ${isEditing?'<button class="sleep-cancel-btn" onclick="cancelSleepEdit()">Cancelar edición</button>':''}
+    </div>
+    <div class="sleep-timeline-card"><div class="sleep-timeline-title">Historial semanal</div><div class="sleep-timeline">`;
+  
+  // Timeline: últimos 7 días desde hoy hacia atrás
+  const last7 = getLast7Nights();
+  last7.forEach(n=>{
+    if(n.night){
+      const [bh,bm]=n.night.bedtime.split(':').map(Number); const [wh,wm]=n.night.wakeTime.split(':').map(Number);
+      let bd=bh*60+bm, wk=wh*60+wm; if(wk<=bd) wk+=1440;
+      const ws=1200, we=2160, wr=we-ws;
+      let left=Math.max(0,Math.min(100,(bd-ws)/wr*100)); let w=Math.max(5,Math.min(100-left,(wk-bd)/wr*100));
+      html+=`<div class="sleep-night-row" onclick="selectSleepDate('${n.date}')"><div class="sleep-night-label">${n.label}</div><div class="sleep-night-bar-wrap"><div class="sleep-night-bar quality-${n.night.quality}" style="left:${left}%;width:${w}%"></div></div><div class="sleep-night-hours">${formatDuration(n.night.duration)}<small>${n.night.bedtime}→${n.night.wakeTime}</small></div></div>`;
+    } else html+=`<div class="sleep-night-row" onclick="selectSleepDate('${n.date}')"><div class="sleep-night-label">${n.label}</div><div class="sleep-night-bar-wrap"></div><div class="sleep-night-hours" style="color:var(--muted-2);font-weight:500">+<small>agregar</small></div></div>`;
+  });
+  
+  html+=`</div></div>
+    <div class="sleep-correlation-card"><div class="sleep-correlation-title"><svg width="13" height="13"><use href="#i-trend"/></svg> Correlación · rendimiento</div>`;
+  corr.forEach(c=>{ html+=`<div class="correlation-item"><div class="correlation-icon"><svg width="15" height="15"><use href="${c.icon}"/></svg></div><div class="correlation-text">${c.text}</div></div>`; });
+  html+=`</div><div class="tip-card"><div class="tip-title"><svg width="13" height="13"><use href="#i-lightbulb"/></svg> Tip del día</div><div class="tip-text">${tip}</div></div>`;
+  content.innerHTML=html;
+}
+
 function showDay(d){ currentDay=d; document.querySelectorAll('.day-chip').forEach(t=>t.classList.toggle('active',+t.dataset.day===d)); window.scrollTo({top:0,behavior:'smooth'}); render(); }
 function onCheck(){ saveState(); broadcast(); renderTabs(); const {total,done}=dayStats(currentDay); let mins=0; routine[currentDay].forEach(s=>{const m=s.meta.match(/(\d+)\s*min/i); if(m)mins+=parseInt(m[1]);}); updateSecondaryStat('workout',{done,total,mins}); }
 function toggleDeload(){ const on=document.getElementById('deload').checked; document.getElementById('deloadCard').classList.toggle('on',on); document.body.classList.toggle('deload-active',on); saveState(); render(); broadcast(); toast(on?'Deload activado':'Deload desactivado'); }
