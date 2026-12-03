@@ -92,25 +92,19 @@
   .sleep-status.empty { color:var(--muted); background:var(--surface-2); border-color:var(--border); }
   .sleep-status svg { width:13px; height:13px; }
 
+  /* ========== CALENDARIO: chips con día + fecha ========== */
   .tabs-container { position:sticky; top:0; z-index:100; margin-top:16px; background:rgba(8,8,10,0.88); backdrop-filter:blur(16px) saturate(1.4); -webkit-backdrop-filter:blur(16px) saturate(1.4); border-bottom:1px solid var(--border-soft); padding:10px 12px; }
-  .tabs { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
-  .tab { position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; background:transparent; border:1px solid transparent; color:var(--muted); padding:9px 2px 8px; border-radius:12px; cursor:pointer; font-family:var(--font); font-size:0.7rem; font-weight:700; letter-spacing:0.04em; transition:all .18s ease; }
-  .tab .dot { width:5px; height:5px; border-radius:50%; background:var(--surface-3); transition:all .2s ease; }
-  /* Indicadores visuales por estado temporal */
-  .tab.past { opacity:0.5; }
-  .tab.today { opacity:1; color:var(--text); }
-  .tab.today::before { content:""; position:absolute; top:4px; right:5px; width:4px; height:4px; border-radius:50%; background:var(--accent); }
-  .tab.future { opacity:0.8; }
-  /* El punto solo aparece en el día actual, no en pasados ni futuros */
-  .tab.past::before, .tab.future::before { display:none; }
-  .tab.active { color:var(--accent-bright); background:var(--accent-soft); border-color:rgba(255,0,127,0.35); opacity:1; }
-  body.mode-nutrition .tab.active { border-color:rgba(16,185,129,0.35); }
-  body.mode-nutrition.mode-economy .tab.active { border-color:rgba(245,158,11,0.35); }
-  body.mode-sleep .tab.active { border-color:rgba(139,92,246,0.35); }
-  body.mode-timer .tab.active { border-color:rgba(6,182,212,0.35); }
-  .tab.active .dot { background:var(--accent); box-shadow:0 0 8px var(--accent-glow); }
-  .tab.done .dot { background:#2ecc71; }
-  .tab:active { transform:scale(0.94); }
+  .tabs { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .day-chip { position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:9px 2px 10px; cursor:pointer; transition:all .18s ease; -webkit-tap-highlight-color:transparent; }
+  .day-chip:active { transform:scale(0.94); }
+  .day-chip .chip-name { font-size:0.58rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
+  .day-chip .chip-date { font-size:1rem; font-weight:800; color:var(--text); line-height:1; }
+  .day-chip.past { opacity:0.45; }
+  .day-chip.future { opacity:0.85; }
+  .day-chip.today::after { content:""; position:absolute; top:5px; right:6px; width:4px; height:4px; border-radius:50%; background:var(--accent); }
+  .day-chip.done::before { content:""; position:absolute; bottom:3px; left:50%; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:#2ecc71; }
+  .day-chip.active { background:var(--accent-soft); border-color:var(--accent); opacity:1; }
+  .day-chip.active .chip-name, .day-chip.active .chip-date { color:var(--accent-bright); }
 
   .content { padding:14px 12px; }
   .day-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:2px 2px 14px; flex-wrap:wrap; }
@@ -446,7 +440,7 @@ const routine = {
    ============================================================================ */
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v35";
+const KEY = "nba_workout_pro_v36";
 const SLEEP_KEY = "nba_sleep_data_v2";
 const TIMER_KEY = "nba_timer_cfg_v10";
 
@@ -477,6 +471,14 @@ function renderQualityBars(level,cls){ const bars=[{h:7,a:level>=1},{h:13,a:leve
 function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)/g,(m,p)=>{parens.push(p.trim());return '';}).trim(); let sets=null,detail=null; for(const p of parens){ const s=p.match(/^(\d+)\s*[xX]\s*(.+)$/); if(s&&!sets){ const t=s[2].split(/,\s*|\s+\/\s+/); sets=`${s[1]}×${t[0].trim()}`; const rest=t.slice(1).join(', ').trim(); if(rest&&!detail) detail=rest; } else if(!detail){ detail=p; } } return {name,sets,detail}; }
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>{ if(cb.id.startsWith(`d${d}-`)){ total++; if(cb.checked)done++; } }); return {total,done}; }
+
+// Tema del día derivado dinámicamente del sub del primer bloque normal
+function getDayTheme(d){
+  const blocks = routine[d];
+  if(!blocks || !blocks.length) return 'Descanso';
+  const first = blocks.find(b => b.type === 'normal');
+  return first ? first.sub : blocks[0].sub;
+}
 
 /* ============================================================================
    AUDIO Y VOCES
@@ -744,7 +746,7 @@ function renderWorkout(){
   document.getElementById('statLabel').textContent='HOY';
   document.getElementById('statTimeLabel').textContent='TIEMPO';
   updateSecondaryStat('workout',{done,total,mins});
-  let html=`<div class="day-head"><h2 class="day-title">Rutina del Día</h2><span class="day-date">${DAYS[currentDay-1]} · ${currentDay===today?'Hoy':'Pasado'}</span></div>`;
+  let html=`<div class="day-head"><h2 class="day-title">Rutina del Día</h2><span class="day-date">${getDayTheme(currentDay)}</span></div>`;
   routine[currentDay].forEach((section,sIdx)=>{
     const isFocus=section.type==='focus'; const icon=ICONS[section.key]||"#i-target";
     html+=`<div class="block ${isFocus?'focus':''}"><div class="block-head"><div class="block-title-group"><div class="block-icon"><svg width="19" height="19"><use href="${icon}"/></svg></div><div style="min-width:0;flex:1"><h3>${section.block}</h3><div class="sub">${section.sub}</div></div></div>${section.meta?`<span class="meta">${isFocus?'<svg width="13" height="13"><use href="#i-shield"/></svg>':''}${section.meta}</span>`:''}</div><div class="block-body">`;
@@ -967,26 +969,40 @@ function updateNutritionToggleUI(){ const p=nutritionPlan[nutritionOption]; docu
 function render(){ if(currentMode==='nutrition') renderNutrition(); else if(currentMode==='sleep') renderSleep(); else if(currentMode==='timer') renderTimer(); else renderWorkout(); }
 
 /* ============================================================================
-   TABS CON INDICADORES VISUALES (pasado/futuro/hoy)
+   CALENDARIO: chips con día + fecha real + indicadores
+   - .today  → punto accent (día real de hoy)
+   - .done   → punto verde (rutina completa)
+   - .past   → opacidad 45%
+   - .future → opacidad 85%
+   - .active → fondo accent (día seleccionado)
    ============================================================================ */
 function renderTabs(){
-  // todayNum = día real de la semana (1=LUN ... 7=DOM)
   const todayNum = new Date().getDay() || 7;
+  const now = new Date();
+  const saved = JSON.parse(localStorage.getItem(KEY)||'{}');
   document.getElementById('tabs').innerHTML = DAYS.map((n,i) => {
     const d = i + 1;
-    let cls = 'tab';
-    // Día seleccionado actualmente
+    // Fecha real de ese slot de la semana (maneja cambios de mes)
+    const dt = new Date(now);
+    dt.setDate(now.getDate() + (d - todayNum));
+    let cls = 'day-chip';
     if(d === currentDay) cls += ' active';
-    // Clasificación temporal relativa al día real
     if(d === todayNum) cls += ' today';
     else if(d < todayNum) cls += ' past';
     else cls += ' future';
-    return `<button class="${cls}" data-day="${d}" onclick="showDay(${d})">${n}<span class="dot"></span></button>`;
+    // Completado: todos los items normales marcados
+    const total = routine[d].reduce((s,sec)=> s + (sec.type==='normal' ? sec.items.length : 0), 0);
+    const done = Object.keys(saved[`day_${d}`]||{}).filter(k=>k.startsWith(`d${d}-`)).length;
+    if(total > 0 && done === total) cls += ' done';
+    return `<button class="${cls}" data-day="${d}" onclick="showDay(${d})">
+      <span class="chip-name">${n}</span>
+      <span class="chip-date">${dt.getDate()}</span>
+    </button>`;
   }).join('');
 }
 
-function showDay(d){ currentDay=d; document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',+t.dataset.day===d)); window.scrollTo({top:0,behavior:'smooth'}); render(); }
-function onCheck(){ saveState(); broadcast(); const {total,done}=dayStats(currentDay); let mins=0; routine[currentDay].forEach(s=>{const m=s.meta.match(/(\d+)\s*min/i); if(m)mins+=parseInt(m[1]);}); updateSecondaryStat('workout',{done,total,mins}); }
+function showDay(d){ currentDay=d; document.querySelectorAll('.day-chip').forEach(t=>t.classList.toggle('active',+t.dataset.day===d)); window.scrollTo({top:0,behavior:'smooth'}); render(); }
+function onCheck(){ saveState(); broadcast(); renderTabs(); const {total,done}=dayStats(currentDay); let mins=0; routine[currentDay].forEach(s=>{const m=s.meta.match(/(\d+)\s*min/i); if(m)mins+=parseInt(m[1]);}); updateSecondaryStat('workout',{done,total,mins}); }
 function toggleDeload(){ const on=document.getElementById('deload').checked; document.getElementById('deloadCard').classList.toggle('on',on); document.body.classList.toggle('deload-active',on); saveState(); render(); broadcast(); toast(on?'Deload activado':'Deload desactivado'); }
 
 function selectSleepDate(key){ selectedSleepDate = key; render(); const card=document.querySelector('.sleep-register-card'); if(card) card.scrollIntoView({behavior:'smooth',block:'center'}); }
@@ -1024,7 +1040,7 @@ function updateSleepStatus(){
 document.getElementById('resetBtn').addEventListener('click',()=>{
   if(currentMode==='workout'){
     document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>cb.checked=false);
-    saveState(); render(); broadcast(); toast('Checks reiniciados');
+    saveState(); render(); renderTabs(); broadcast(); toast('Checks reiniciados');
   } else if(currentMode==='timer'){
     timerResetToDefaults();
   } else if(currentMode==='sleep'){
