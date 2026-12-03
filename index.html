@@ -605,10 +605,10 @@ function beepFinalCountdown(){
   smartTick(2200, 0.06, 0.75);
 }
 
-// Fin trabajo (pasa a descanso): buzzer + voz REST ANTES
+// Fin trabajo (pasa a descanso): buzzer primero, voz REST después con espacio
 function beepWork(){
-  speak('REST', 0); // Voz PRIMERO
-  smartBuzzer(300, 1.5, 0.9, 0.3); // Buzzer 300ms después
+  smartBuzzer(300, 1.5, 0.9, 0);
+  speak('REST', 1600); // 100ms después que termine el buzzer de 1.5s
 }
 
 // Fin descanso (pasa a trabajo): solo buzzer agudo
