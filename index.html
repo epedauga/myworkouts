@@ -507,8 +507,8 @@ function speak(text, delay){
   setTimeout(() => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = 0.85;
-    utterance.pitch = 0.75;
+    utterance.rate = 0.8;    // Un poco más lento para claridad
+    utterance.pitch = 1.1;   // Más agudo = se escucha mejor sobre los buzzers
     utterance.volume = 1.0;
     if(englishVoices.length > 0){
       const energetic = englishVoices.find(v => /samantha|karen|moira|tessa|fiona|google us english|microsoft zira|microsoft helen/i.test(v.name));
@@ -559,16 +559,16 @@ function smartTick(freq, dur, vol, when){
 }
 
 function beepStart(){
-  smartTick(1800, 0.12, 0.7, 0);
-  smartTick(1800, 0.12, 0.7, 0.25);
-  smartTick(1800, 0.12, 0.7, 0.5);
-  smartBuzzer(600, 1.0, 0.95, 0.75);
+  smartTick(1800, 0.12, 0.4, 0);
+  smartTick(1800, 0.12, 0.4, 0.25);
+  smartTick(1800, 0.12, 0.4, 0.5);
+  smartBuzzer(600, 1.0, 0.5, 0.75);
   speak('GO', 1950);
 }
-function beepFinalCountdown(){ smartTick(1800, 0.12, 0.7); }
-function beepWork(){ smartBuzzer(300, 1.5, 0.9, 0); speak('REST', 1700); }
-function beepRest(){ smartBuzzer(1400, 1.2, 0.9, 0); speak('GO', 1400); }
-function beepFinish(){ smartBuzzer(600, 1.0, 0.95, 0); speak('WELL DONE', 1200); }
+function beepFinalCountdown(){ smartTick(1800, 0.12, 0.4); }
+function beepWork(){ smartBuzzer(300, 1.5, 0.5, 0); speak('REST', 1700); }
+function beepRest(){ smartBuzzer(1400, 1.2, 0.5, 0); speak('GO', 1400); }
+function beepFinish(){ smartBuzzer(600, 1.0, 0.5, 0); speak('WELL DONE', 1200); }
 
 /* ============================================================================
    TIMER
@@ -923,7 +923,7 @@ function renderTimer(){
       <div class="timer-preview">${previewText}</div>
       <div class="timer-controls">
         <button class="timer-btn primary" onclick="timerState.running?timerPause():timerStart()"><svg width="18" height="18"><use href="${playIcon}"/></svg> ${playLabel}</button>
-        <button class="timer-btn secondary" onclick="timerRestartRound()"><svg width="14" height="14"><use href="#i-rotate"/></svg> Reiniciar</button>
+        <button class="timer-btn secondary" onclick="timerResetToDefaults()"><svg width="14" height="14"><use href="#i-rotate"/></svg> Reiniciar</button>
         <button class="timer-sound-toggle ${soundOn?'':'off'}" onclick="toggleSound()"><svg width="15" height="15"><use href="${soundOn?'#i-volume':'#i-volume-off'}"/></svg> ${soundOn?'Sonido activo':'Sonido apagado'}</button>
       </div>
     </div>`;
