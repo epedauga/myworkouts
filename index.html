@@ -592,12 +592,13 @@ function smartTick(freq, dur, vol, when){
   o.start(t); o.stop(t + dur + 0.02);
 }
 
-// Inicio: 3-2-1-BUZZER (sin voz GO)
+// Inicio: 3-2-1-GO — buzzer primero, voz DESPUÉS con espacio
 function beepStart(){
   smartTick(1800, 0.12, 0.7, 0);
   smartTick(1800, 0.12, 0.7, 0.25);
   smartTick(1800, 0.12, 0.7, 0.5);
   smartBuzzer(600, 0.8, 0.95, 0.75);
+  speak('GÓ', 1650); // 100ms después que termine el buzzer de 0.8s
 }
 
 // Últimos 5 segundos: tick agudo
