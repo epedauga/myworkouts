@@ -28,81 +28,76 @@
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html { scroll-behavior:smooth; }
   body { font-family:var(--font); background:var(--bg); color:var(--text); margin:0; padding:0; min-height:100dvh; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
-  .app { width:100%; max-width:560px; margin:0 auto; padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
+  .app { width:100%; max-width:480px; margin:0 auto; padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
   svg { display:block; flex-shrink:0; }
-  .header { position:relative; padding:calc(20px + env(safe-area-inset-top)) 20px 20px; background:radial-gradient(120% 90% at 85% -20%,var(--accent-soft),rgba(255,0,127,0) 55%),linear-gradient(180deg,#0d0d11,var(--bg)); border-bottom:1px solid var(--border-soft); }
-  .header-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-  .brand { display:flex; align-items:center; gap:12px; min-width:0; flex:1; }
-  .brand-mark { width:44px; height:44px; border-radius:14px; background:var(--accent-gradient); display:grid; place-items:center; box-shadow:0 6px 18px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,0.25); color:#fff; flex-shrink:0; }
+  .header { position:relative; padding:calc(20px + env(safe-area-inset-top)) 16px 16px; background:radial-gradient(120% 90% at 85% -20%,var(--accent-soft),rgba(255,0,127,0) 55%),linear-gradient(180deg,#0d0d11,var(--bg)); border-bottom:1px solid var(--border-soft); }
+  .header-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .brand { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+  .brand-mark { width:42px; height:42px; border-radius:13px; background:var(--accent-gradient); display:grid; place-items:center; box-shadow:0 6px 18px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,0.25); color:#fff; flex-shrink:0; }
   .brand-text { min-width:0; flex:1; }
-  .brand-title { display:flex; align-items:baseline; gap:6px; font-size:1.05rem; font-weight:800; letter-spacing:-0.2px; line-height:1.2; white-space:nowrap; }
+  .brand-title { display:flex; align-items:baseline; gap:5px; font-size:1rem; font-weight:800; letter-spacing:-0.2px; line-height:1.2; white-space:nowrap; }
   .brand-title .league { color:var(--accent-bright); }
-  .tagline { color:var(--muted); font-size:0.68rem; font-weight:600; margin-top:3px; letter-spacing:0.14em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .icon-btn { width:42px; height:42px; border-radius:13px; background:var(--surface); border:1px solid var(--border); color:var(--muted); display:grid; place-items:center; cursor:pointer; transition:all .18s ease; flex-shrink:0; }
-  .icon-btn:hover { color:var(--text); border-color:var(--muted-2); }
+  .tagline { color:var(--muted); font-size:0.62rem; font-weight:600; margin-top:3px; letter-spacing:0.12em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .icon-btn { width:40px; height:40px; border-radius:12px; background:var(--surface); border:1px solid var(--border); color:var(--muted); display:grid; place-items:center; cursor:pointer; transition:all .18s ease; flex-shrink:0; }
   .icon-btn:active { transform:scale(0.94); }
-  .desktop-nav { display:none; gap:8px; margin-top:16px; padding:4px; background:var(--surface); border-radius:99px; border:1px solid var(--border); width:fit-content; }
-  .desktop-nav-btn { background:transparent; border:none; color:var(--muted); padding:8px 16px; border-radius:99px; cursor:pointer; font-family:var(--font); font-weight:700; font-size:0.85rem; display:flex; align-items:center; gap:6px; transition:all 0.3s ease; }
-  .desktop-nav-btn.active { background:var(--accent-soft); color:var(--accent-bright); box-shadow:0 2px 8px var(--accent-glow); }
-  .desktop-nav-btn svg { width:16px; height:16px; }
 
-  .stats { display:grid; grid-template-columns:1fr 1.5fr; gap:8px; padding:12px 12px 0; }
+  .stats { display:grid; grid-template-columns:1fr 1.4fr; gap:8px; padding:12px 12px 0; }
   .stat-card { background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-sm); padding:12px; display:flex; flex-direction:column; gap:8px; min-width:0; }
   .stat-card.primary { background:linear-gradient(180deg,var(--accent-soft),var(--surface)); border-color:rgba(255,0,127,0.28); }
   body.mode-nutrition .stat-card.primary { border-color:rgba(16,185,129,0.28); }
   body.mode-nutrition.mode-economy .stat-card.primary { border-color:rgba(245,158,11,0.28); }
   body.mode-sleep .stat-card.primary { border-color:rgba(139,92,246,0.28); }
   body.mode-timer .stat-card.primary { border-color:rgba(6,182,212,0.28); }
-  .stat-label { display:flex; align-items:center; gap:5px; color:var(--muted); font-size:0.6rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; white-space:nowrap; }
+  .stat-label { display:flex; align-items:center; gap:5px; color:var(--muted); font-size:0.58rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; white-space:nowrap; }
   .stat-label svg { color:var(--muted-2); }
   .stat-card.primary .stat-label { color:var(--accent-bright); }
   .stat-card.primary .stat-label svg { color:var(--accent-bright); }
-  .stat-card.primary .stat-value { font-size:1.8rem; font-weight:800; letter-spacing:-0.5px; line-height:1.1; color:var(--accent-bright); text-align:center; display:flex; align-items:center; justify-content:center; flex:1; white-space:nowrap; }
-  .stat-card.primary .stat-value.small-text { font-size:1.05rem; letter-spacing:-0.3px; }
-  .stat-card.primary .stat-value small { color:var(--accent-bright); opacity:0.7; font-size:0.62rem; font-weight:600; margin-left:2px; }
-  .stat-value { font-size:1.3rem; font-weight:800; letter-spacing:-0.5px; line-height:1; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .stat-value small { font-size:0.62rem; color:var(--muted); font-weight:600; margin-left:2px; }
+  .stat-card.primary .stat-value { font-size:1.6rem; font-weight:800; letter-spacing:-0.5px; line-height:1.1; color:var(--accent-bright); text-align:center; display:flex; align-items:center; justify-content:center; flex:1; white-space:nowrap; }
+  .stat-card.primary .stat-value.small-text { font-size:1rem; letter-spacing:-0.3px; }
+  .stat-card.primary .stat-value.tiny-text { font-size:0.85rem; }
+  .stat-value { font-size:1.2rem; font-weight:800; letter-spacing:-0.5px; line-height:1; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stat-value small { font-size:0.6rem; color:var(--muted); font-weight:600; margin-left:2px; }
   .stat-rows { display:flex; flex-direction:column; gap:6px; }
   .stat-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-  .stat-row-label { font-size:0.6rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; white-space:nowrap; }
-  .stat-row-value { font-size:0.82rem; font-weight:800; color:var(--text); white-space:nowrap; }
-  .stat-row-value small { font-size:0.6rem; color:var(--muted); font-weight:600; }
+  .stat-row-label { font-size:0.58rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; white-space:nowrap; }
+  .stat-row-value { font-size:0.8rem; font-weight:800; color:var(--text); white-space:nowrap; }
+  .stat-row-value small { font-size:0.58rem; color:var(--muted); font-weight:600; }
   .mini-macro { display:flex; align-items:center; gap:6px; }
-  .mini-macro .mm-label { font-size:0.6rem; font-weight:800; color:var(--muted); width:9px; flex-shrink:0; }
+  .mini-macro .mm-label { font-size:0.58rem; font-weight:800; color:var(--muted); width:9px; flex-shrink:0; }
   .mini-macro .mm-bar { flex:1; height:4px; background:var(--surface-2); border-radius:2px; overflow:hidden; min-width:20px; }
   .mini-macro .mm-fill { height:100%; border-radius:2px; background:var(--accent); }
-  .mini-macro .mm-val { font-size:0.7rem; font-weight:800; color:var(--text); min-width:38px; text-align:right; white-space:nowrap; }
+  .mini-macro .mm-val { font-size:0.68rem; font-weight:800; color:var(--text); min-width:36px; text-align:right; white-space:nowrap; }
 
-  .toggle-container { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--surface); border:1px solid var(--border); margin:12px 12px 0; padding:12px 12px 12px 14px; border-radius:var(--radius); transition:border-color .3s ease,background .3s ease; }
+  .toggle-container { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface); border:1px solid var(--border); margin:12px 12px 0; padding:12px; border-radius:var(--radius); transition:border-color .3s ease,background .3s ease; }
   .toggle-container.on { border-color:rgba(255,59,48,0.4); background:linear-gradient(180deg,var(--red-soft),var(--surface)); }
   .toggle-container.nutrition-toggle,.toggle-container.sleep-toggle { border-color:var(--accent); background:linear-gradient(180deg,var(--accent-soft),var(--surface)); }
   .toggle-info { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
-  .toggle-icon { width:36px; height:36px; border-radius:11px; flex-shrink:0; background:var(--surface-2); border:1px solid var(--border); display:grid; place-items:center; color:var(--muted); transition:all .3s ease; }
+  .toggle-icon { width:34px; height:34px; border-radius:10px; flex-shrink:0; background:var(--surface-2); border:1px solid var(--border); display:grid; place-items:center; color:var(--muted); transition:all .3s ease; }
   .toggle-container.on .toggle-icon { background:var(--red-soft); border-color:rgba(255,59,48,0.4); color:var(--red); }
   .toggle-container.nutrition-toggle .toggle-icon,.toggle-container.sleep-toggle .toggle-icon { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-bright); }
   .toggle-text { min-width:0; flex:1; }
-  .toggle-label { font-size:0.82rem; color:var(--text); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .toggle-sub { font-size:0.66rem; color:var(--muted); font-weight:500; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .toggle-label { font-size:0.8rem; color:var(--text); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .toggle-sub { font-size:0.64rem; color:var(--muted); font-weight:500; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .toggle-container.on .toggle-label { color:var(--red); }
   .toggle-container.nutrition-toggle .toggle-label,.toggle-container.sleep-toggle .toggle-label { color:var(--accent-bright); }
-  .switch { position:relative; display:inline-block; width:48px; height:28px; flex-shrink:0; }
+  .switch { position:relative; display:inline-block; width:46px; height:28px; flex-shrink:0; }
   .switch input { opacity:0; width:0; height:0; }
   .slider { position:absolute; cursor:pointer; inset:0; background-color:var(--surface-2); border:1px solid var(--border); transition:.3s cubic-bezier(.4,0,.2,1); border-radius:34px; }
   .slider:before { position:absolute; content:""; height:20px; width:20px; left:3px; bottom:3px; background-color:#fff; transition:.3s cubic-bezier(.4,0,.2,1); border-radius:50%; box-shadow:0 2px 5px rgba(0,0,0,0.5); }
   input:checked + .slider { background-color:var(--accent); border-color:var(--accent); }
   .toggle-container.on input:checked + .slider { background-color:var(--red); border-color:var(--red); }
-  input:checked + .slider:before { transform:translateX(20px); }
+  input:checked + .slider:before { transform:translateX(18px); }
 
-  .sleep-status { display:flex; align-items:center; gap:8px; font-size:0.75rem; font-weight:700; color:var(--accent-bright); padding:6px 12px; background:var(--accent-soft); border:1px solid var(--accent); border-radius:999px; flex-shrink:0; }
+  .sleep-status { display:flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:700; color:var(--accent-bright); padding:6px 10px; background:var(--accent-soft); border:1px solid var(--accent); border-radius:999px; flex-shrink:0; white-space:nowrap; }
   .sleep-status.empty { color:var(--muted); background:var(--surface-2); border-color:var(--border); }
-  .sleep-status svg { width:14px; height:14px; }
+  .sleep-status svg { width:13px; height:13px; }
 
   .tabs-container { position:sticky; top:0; z-index:100; margin-top:16px; background:rgba(8,8,10,0.88); backdrop-filter:blur(16px) saturate(1.4); -webkit-backdrop-filter:blur(16px) saturate(1.4); border-bottom:1px solid var(--border-soft); padding:10px 12px; }
-  .tabs { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
-  .tab { position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; background:transparent; border:1px solid transparent; color:var(--muted); padding:9px 2px 8px; border-radius:13px; cursor:pointer; font-family:var(--font); font-size:0.74rem; font-weight:700; letter-spacing:0.04em; transition:all .18s ease; }
+  .tabs { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+  .tab { position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; background:transparent; border:1px solid transparent; color:var(--muted); padding:9px 2px 8px; border-radius:12px; cursor:pointer; font-family:var(--font); font-size:0.7rem; font-weight:700; letter-spacing:0.04em; transition:all .18s ease; }
   .tab .dot { width:5px; height:5px; border-radius:50%; background:var(--surface-3); transition:all .2s ease; }
   .tab.today { color:var(--text); }
-  .tab.today::before { content:""; position:absolute; top:4px; right:6px; width:4px; height:4px; border-radius:50%; background:var(--accent); }
+  .tab.today::before { content:""; position:absolute; top:4px; right:5px; width:4px; height:4px; border-radius:50%; background:var(--accent); }
   .tab.active { color:var(--accent-bright); background:var(--accent-soft); border-color:rgba(255,0,127,0.35); }
   body.mode-nutrition .tab.active { border-color:rgba(16,185,129,0.35); }
   body.mode-nutrition.mode-economy .tab.active { border-color:rgba(245,158,11,0.35); }
@@ -113,20 +108,17 @@
   .tab:active { transform:scale(0.94); }
 
   .content { padding:14px 12px; }
-  .day-content { display:none; animation:fadeIn .28s ease; }
-  .day-content.active { display:block; }
-  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
-  .day-head { display:flex; align-items:baseline; justify-content:space-between; margin:2px 2px 12px; }
-  .day-title { font-size:1.25rem; font-weight:800; letter-spacing:-0.4px; margin:0; }
-  .day-date { font-size:0.72rem; font-weight:600; color:var(--muted); text-transform:capitalize; }
+  .day-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:2px 2px 14px; flex-wrap:wrap; }
+  .day-title { font-size:1.3rem; font-weight:800; letter-spacing:-0.4px; margin:0; }
+  .day-date { font-size:0.72rem; font-weight:700; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.06em; white-space:nowrap; }
 
   .block { background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); margin-bottom:12px; overflow:hidden; }
-  .block-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 14px 12px; border-bottom:1px solid var(--border-soft); }
-  .block-title-group { display:flex; align-items:center; gap:10px; min-width:0; }
+  .block-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px; border-bottom:1px solid var(--border-soft); }
+  .block-title-group { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
   .block-icon { width:34px; height:34px; border-radius:10px; flex-shrink:0; background:var(--surface-2); border:1px solid var(--border); display:grid; place-items:center; color:var(--accent-bright); }
-  .block h3 { margin:0; font-size:0.95rem; font-weight:700; color:var(--text); letter-spacing:-0.2px; line-height:1.25; }
-  .block .sub { font-size:0.68rem; color:var(--muted); font-weight:500; margin-top:1px; }
-  .block .meta { display:inline-flex; align-items:center; gap:5px; flex-shrink:0; color:var(--accent-bright); font-size:0.7rem; font-weight:700; background:var(--accent-soft); border:1px solid rgba(255,255,255,0.1); padding:4px 8px; border-radius:999px; }
+  .block h3 { margin:0; font-size:0.92rem; font-weight:700; color:var(--text); letter-spacing:-0.2px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .block .sub { font-size:0.66rem; color:var(--muted); font-weight:500; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .block .meta { display:inline-flex; align-items:center; gap:5px; flex-shrink:0; color:var(--accent-bright); font-size:0.68rem; font-weight:700; background:var(--accent-soft); border:1px solid rgba(255,255,255,0.1); padding:4px 8px; border-radius:999px; }
   .block-body { padding:12px 14px 14px; }
   .block.focus { border-color:rgba(255,0,127,0.35); background:linear-gradient(180deg,var(--accent-soft),var(--surface)); }
   body.mode-nutrition .block.focus { border-color:rgba(16,185,129,0.35); }
@@ -136,61 +128,59 @@
   .block.focus h3 { color:var(--accent-bright); }
   .item { display:flex; align-items:flex-start; gap:10px; padding:10px; margin:0 -4px; border-radius:var(--radius-sm); cursor:pointer; transition:background .15s ease; }
   .item + .item { border-top:1px solid var(--border-soft); border-radius:0; margin-top:0; }
-  .item:hover { background:var(--surface-2); }
-  .item + .item:hover { border-top-color:transparent; }
   .item input[type="checkbox"] { appearance:none; -webkit-appearance:none; width:22px; height:22px; border:2px solid var(--muted-2); border-radius:7px; margin:1px 0 0; flex-shrink:0; cursor:pointer; position:relative; background:transparent; transition:all .18s ease; }
   .item input[type="checkbox"]:checked { background:var(--accent-gradient); border-color:var(--accent); box-shadow:0 0 12px var(--accent-glow); }
   .item input[type="checkbox"]:checked::after { content:""; position:absolute; left:6px; top:2px; width:5px; height:10px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
-  .item label { font-size:0.88rem; line-height:1.4; color:var(--text); cursor:pointer; flex:1; font-weight:500; }
+  .item label { font-size:0.86rem; line-height:1.4; color:var(--text); cursor:pointer; flex:1; font-weight:500; min-width:0; }
   .item input[type="checkbox"]:checked ~ label { color:var(--muted-2); }
   .item input[type="checkbox"]:checked ~ label .name { text-decoration:line-through; text-decoration-color:rgba(255,255,255,0.25); }
-  .sets-badge { display:inline-flex; align-items:center; flex-shrink:0; font-size:0.68rem; font-weight:800; color:var(--muted); background:var(--surface-2); border:1px solid var(--border); padding:3px 7px; border-radius:7px; margin-top:1px; }
+  .sets-badge { display:inline-flex; align-items:center; flex-shrink:0; font-size:0.66rem; font-weight:800; color:var(--muted); background:var(--surface-2); border:1px solid var(--border); padding:3px 7px; border-radius:7px; margin-top:1px; }
   .deload-active .sets-badge { color:var(--red); border-color:rgba(255,59,48,0.35); background:var(--red-soft); }
-  .deload-badge { display:inline-flex; align-items:center; gap:4px; background:var(--red-soft); color:var(--red); font-size:0.6rem; font-weight:800; padding:2px 6px; border-radius:6px; margin-left:6px; vertical-align:middle; border:1px solid rgba(255,59,48,0.3); }
-  .focus-text { display:flex; gap:8px; align-items:flex-start; font-size:0.85rem; color:var(--muted); line-height:1.5; font-weight:500; }
+  .deload-badge { display:inline-flex; align-items:center; gap:4px; background:var(--red-soft); color:var(--red); font-size:0.58rem; font-weight:800; padding:2px 6px; border-radius:6px; margin-left:6px; vertical-align:middle; border:1px solid rgba(255,59,48,0.3); }
+  .focus-text { display:flex; gap:8px; align-items:flex-start; font-size:0.83rem; color:var(--muted); line-height:1.5; font-weight:500; }
   .focus-text svg { color:var(--accent-bright); margin-top:1px; flex-shrink:0; }
 
   .meal-card { background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); overflow:hidden; margin-bottom:12px; }
-  .meal-header { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid var(--border-soft); }
-  .meal-title-group { display:flex; align-items:center; gap:10px; min-width:0; }
-  .meal-icon { width:36px; height:36px; border-radius:9px; flex-shrink:0; background:var(--surface-2); border:1px solid var(--border); display:grid; place-items:center; color:var(--accent-bright); }
-  .meal-title { font-size:0.95rem; font-weight:700; color:var(--text); margin-bottom:1px; }
-  .meal-subtitle { font-size:0.7rem; color:var(--muted); font-weight:500; }
-  .meal-calories { font-size:0.85rem; font-weight:800; color:var(--accent-bright); background:var(--accent-soft); padding:5px 10px; border-radius:999px; border:1px solid rgba(255,255,255,0.1); flex-shrink:0; }
+  .meal-header { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid var(--border-soft); gap:10px; }
+  .meal-title-group { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+  .meal-icon { width:34px; height:34px; border-radius:9px; flex-shrink:0; background:var(--surface-2); border:1px solid var(--border); display:grid; place-items:center; color:var(--accent-bright); }
+  .meal-title { font-size:0.92rem; font-weight:700; color:var(--text); margin-bottom:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .meal-subtitle { font-size:0.66rem; color:var(--muted); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .meal-calories { font-size:0.8rem; font-weight:800; color:var(--accent-bright); background:var(--accent-soft); padding:5px 10px; border-radius:999px; border:1px solid rgba(255,255,255,0.1); flex-shrink:0; white-space:nowrap; }
   .meal-body { padding:12px 14px 14px; }
   .meal-item { display:flex; align-items:flex-start; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border-soft); gap:10px; }
   .meal-item:last-child { border-bottom:none; }
   .meal-item-info { flex:1; min-width:0; }
-  .meal-item-name { font-size:0.85rem; font-weight:600; color:var(--text); margin-bottom:1px; }
-  .meal-item-detail { font-size:0.7rem; color:var(--muted); line-height:1.3; }
+  .meal-item-name { font-size:0.84rem; font-weight:600; color:var(--text); margin-bottom:1px; }
+  .meal-item-detail { font-size:0.68rem; color:var(--muted); line-height:1.3; }
   .meal-item-amount { display:flex; flex-direction:column; align-items:flex-end; gap:3px; flex-shrink:0; }
-  .meal-item-weight { font-size:0.85rem; font-weight:700; color:var(--accent-bright); }
-  .meal-item-kcal { font-size:0.65rem; font-weight:700; color:var(--accent-bright); background:var(--accent-soft); padding:2px 6px; border-radius:5px; border:1px solid rgba(255,255,255,0.1); }
+  .meal-item-weight { font-size:0.84rem; font-weight:700; color:var(--accent-bright); white-space:nowrap; }
+  .meal-item-kcal { font-size:0.62rem; font-weight:700; color:var(--accent-bright); background:var(--accent-soft); padding:2px 6px; border-radius:5px; border:1px solid rgba(255,255,255,0.1); white-space:nowrap; }
   .meal-macros { display:flex; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-soft); flex-wrap:wrap; }
-  .meal-macro-badge { font-size:0.7rem; font-weight:800; color:var(--accent-bright); background:var(--bg); border:1px solid var(--accent-soft); padding:4px 8px; border-radius:7px; }
+  .meal-macro-badge { font-size:0.68rem; font-weight:800; color:var(--accent-bright); background:var(--bg); border:1px solid var(--accent-soft); padding:4px 8px; border-radius:7px; }
 
   .sleep-register-card { background:var(--surface); border:1px solid var(--accent); border-radius:var(--radius-lg); padding:16px; margin-bottom:12px; }
-  .sleep-register-title { font-size:0.72rem; font-weight:700; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px; display:flex; align-items:center; gap:7px; }
-  .sleep-day-chips { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:14px; }
-  .sleep-day-chip { background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:8px 4px; text-align:center; cursor:pointer; transition:all 0.2s ease; }
+  .sleep-register-title { font-size:0.7rem; font-weight:700; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px; display:flex; align-items:center; gap:7px; }
+  .sleep-day-chips { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:14px; }
+  .sleep-day-chip { background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:8px 2px; text-align:center; cursor:pointer; transition:all 0.2s ease; }
   .sleep-day-chip:active { transform:scale(0.95); }
   .sleep-day-chip.active { background:var(--accent-soft); border-color:var(--accent); }
-  .sleep-day-chip .chip-day { font-size:0.6rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
-  .sleep-day-chip .chip-num { font-size:0.95rem; font-weight:800; color:var(--text); margin-top:2px; line-height:1; }
+  .sleep-day-chip .chip-day { font-size:0.55rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.03em; }
+  .sleep-day-chip .chip-num { font-size:0.9rem; font-weight:800; color:var(--text); margin-top:2px; line-height:1; }
   .sleep-day-chip.active .chip-day, .sleep-day-chip.active .chip-num { color:var(--accent-bright); }
   .sleep-day-chip.has-record::after { content:""; display:block; width:4px; height:4px; border-radius:50%; background:var(--accent-bright); margin:4px auto 0; }
-  .sleep-form-status { font-size:0.72rem; font-weight:600; color:var(--muted); margin-bottom:12px; padding:8px 10px; background:var(--surface-2); border-radius:8px; border-left:3px solid var(--accent); }
+  .sleep-form-status { font-size:0.7rem; font-weight:600; color:var(--muted); margin-bottom:12px; padding:8px 10px; background:var(--surface-2); border-radius:8px; border-left:3px solid var(--accent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .sleep-form-status.editing { border-left-color:#fbbf24; color:#fbbf24; }
   .sleep-time-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
-  .sleep-time-field label { display:block; font-size:0.66rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px; }
-  .sleep-time-field input[type="time"] { width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:12px; border-radius:10px; font-family:var(--font); font-size:1.1rem; font-weight:700; color-scheme:dark; }
+  .sleep-time-field label { display:block; font-size:0.64rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px; }
+  .sleep-time-field input[type="time"] { width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:12px; border-radius:10px; font-family:var(--font); font-size:1.05rem; font-weight:700; color-scheme:dark; }
   .sleep-time-field input[type="time"]:focus { outline:none; border-color:var(--accent); }
   .sleep-quality-row { margin-bottom:14px; }
-  .sleep-quality-row label { display:block; font-size:0.66rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px; }
+  .sleep-quality-row label { display:block; font-size:0.64rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px; }
   .sleep-quality-options { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
   .quality-option { position:relative; }
   .quality-option input { position:absolute; opacity:0; width:0; height:0; }
-  .quality-option label { display:flex; flex-direction:column; align-items:center; gap:7px; padding:12px 6px; background:var(--surface-2); border:1px solid var(--border); border-radius:11px; cursor:pointer; transition:all 0.2s ease; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:0; }
+  .quality-option label { display:flex; flex-direction:column; align-items:center; gap:7px; padding:12px 4px; background:var(--surface-2); border:1px solid var(--border); border-radius:11px; cursor:pointer; transition:all 0.2s ease; font-size:0.7rem; font-weight:700; color:var(--muted); margin-bottom:0; }
   .quality-option input:checked + label { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-bright); }
   .quality-bars { display:flex; align-items:flex-end; gap:3px; height:20px; }
   .quality-bar { width:4px; background:var(--muted-2); border-radius:2px; transition:background 0.2s ease; }
@@ -198,116 +188,77 @@
   .quality-option input:checked + label .quality-bar.active-good { background:#8b5cf6; }
   .quality-option input:checked + label .quality-bar.active-fair { background:#f59e0b; }
   .quality-option input:checked + label .quality-bar.active-poor { background:#ef4444; }
-  .sleep-save-btn { width:100%; background:var(--accent-gradient); color:#fff; border:none; padding:13px; border-radius:11px; font-family:var(--font); font-size:0.88rem; font-weight:700; cursor:pointer; box-shadow:0 4px 12px var(--accent-glow); margin-bottom:8px; }
+  .sleep-save-btn { width:100%; background:var(--accent-gradient); color:#fff; border:none; padding:13px; border-radius:11px; font-family:var(--font); font-size:0.86rem; font-weight:700; cursor:pointer; box-shadow:0 4px 12px var(--accent-glow); margin-bottom:8px; }
   .sleep-save-btn:active { transform:scale(0.97); }
-  .sleep-cancel-btn { width:100%; background:transparent; border:1px solid var(--border); color:var(--muted); padding:11px; border-radius:11px; font-family:var(--font); font-size:0.82rem; font-weight:600; cursor:pointer; }
-  .sleep-cancel-btn:active { background:var(--surface-2); }
+  .sleep-cancel-btn { width:100%; background:transparent; border:1px solid var(--border); color:var(--muted); padding:11px; border-radius:11px; font-family:var(--font); font-size:0.8rem; font-weight:600; cursor:pointer; }
   .sleep-timeline-card { background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:14px; margin-bottom:12px; }
-  .sleep-timeline-title { font-size:0.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px; }
+  .sleep-timeline-title { font-size:0.7rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px; }
   .sleep-timeline { display:flex; flex-direction:column; gap:8px; }
-  .sleep-night-row { display:grid; grid-template-columns:42px 1fr 64px; gap:8px; align-items:center; cursor:pointer; padding:6px 8px; margin:-6px -8px; border-radius:8px; transition:background .15s ease; }
-  .sleep-night-row:hover { background:var(--surface-2); }
-  .sleep-night-label { font-size:0.7rem; font-weight:600; color:var(--muted); text-transform:uppercase; }
+  .sleep-night-row { display:grid; grid-template-columns:38px 1fr 60px; gap:8px; align-items:center; cursor:pointer; padding:6px 8px; margin:-6px -8px; border-radius:8px; transition:background .15s ease; }
+  .sleep-night-label { font-size:0.68rem; font-weight:600; color:var(--muted); text-transform:uppercase; }
   .sleep-night-bar-wrap { position:relative; height:26px; background:var(--surface-2); border-radius:5px; overflow:hidden; }
   .sleep-night-bar { position:absolute; top:4px; bottom:4px; border-radius:4px; background:var(--accent-gradient); }
   .sleep-night-bar.quality-good { background:linear-gradient(90deg,#8b5cf6,#a78bfa); }
   .sleep-night-bar.quality-fair { background:linear-gradient(90deg,#f59e0b,#fbbf24); }
   .sleep-night-bar.quality-poor { background:linear-gradient(90deg,#ef4444,#f87171); }
-  .sleep-night-hours { font-size:0.74rem; font-weight:700; color:var(--text); text-align:right; }
-  .sleep-night-hours small { display:block; font-size:0.6rem; color:var(--muted); font-weight:500; }
+  .sleep-night-hours { font-size:0.72rem; font-weight:700; color:var(--text); text-align:right; white-space:nowrap; }
+  .sleep-night-hours small { display:block; font-size:0.58rem; color:var(--muted); font-weight:500; }
   .sleep-correlation-card { background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:14px; margin-bottom:12px; }
-  .sleep-correlation-title { font-size:0.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px; display:flex; align-items:center; gap:5px; }
+  .sleep-correlation-title { font-size:0.7rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px; display:flex; align-items:center; gap:5px; }
   .correlation-item { display:flex; align-items:flex-start; gap:8px; padding:9px 0; border-bottom:1px solid var(--border-soft); }
   .correlation-item:last-child { border-bottom:none; }
-  .correlation-icon { width:30px; height:30px; border-radius:7px; background:var(--accent-soft); display:grid; place-items:center; color:var(--accent-bright); flex-shrink:0; }
-  .correlation-text { font-size:0.8rem; color:var(--text); line-height:1.35; flex:1; }
+  .correlation-icon { width:28px; height:28px; border-radius:7px; background:var(--accent-soft); display:grid; place-items:center; color:var(--accent-bright); flex-shrink:0; }
+  .correlation-text { font-size:0.78rem; color:var(--text); line-height:1.35; flex:1; min-width:0; }
   .correlation-text strong { color:var(--accent-bright); }
   .tip-card { background:var(--accent-soft); border:1px solid var(--accent); border-radius:var(--radius); padding:12px; }
-  .tip-title { font-size:0.72rem; font-weight:700; color:var(--accent-bright); margin-bottom:5px; display:flex; align-items:center; gap:5px; }
-  .tip-text { font-size:0.75rem; color:var(--text); line-height:1.4; }
+  .tip-title { font-size:0.7rem; font-weight:700; color:var(--accent-bright); margin-bottom:5px; display:flex; align-items:center; gap:5px; }
+  .tip-text { font-size:0.73rem; color:var(--text); line-height:1.4; }
 
   .timer-card { background:var(--surface); border:1px solid var(--accent); border-radius:var(--radius-lg); padding:16px; margin-bottom:12px; }
   .timer-modes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
-  .timer-mode-btn { background:var(--surface-2); border:1px solid var(--border); color:var(--muted); padding:10px; border-radius:10px; font-family:var(--font); font-size:0.78rem; font-weight:700; cursor:pointer; transition:all 0.2s ease; }
+  .timer-mode-btn { background:var(--surface-2); border:1px solid var(--border); color:var(--muted); padding:10px; border-radius:10px; font-family:var(--font); font-size:0.76rem; font-weight:700; cursor:pointer; transition:all 0.2s ease; }
   .timer-mode-btn.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-bright); }
-  .timer-display { position:relative; width:200px; height:200px; margin:0 auto 16px; }
+  .timer-display { position:relative; width:220px; height:220px; margin:0 auto 18px; }
   .timer-display svg { width:100%; height:100%; transform:rotate(-90deg); }
   .timer-ring-bg { stroke:var(--surface-2); }
   .timer-ring-fg { stroke:var(--accent); stroke-linecap:round; transition:stroke-dashoffset 0.1s linear,stroke 0.3s ease; }
   .timer-ring-fg.phase-rest { stroke:#f59e0b; }
   .timer-ring-fg.phase-done { stroke:#2ecc71; }
-  .timer-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
-  .timer-time { font-size:2.4rem; font-weight:800; letter-spacing:-1px; color:var(--text); line-height:1; font-variant-numeric:tabular-nums; }
-  .timer-phase { font-size:0.7rem; font-weight:800; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.12em; }
+  .timer-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; }
+  .timer-time { font-size:2.8rem; font-weight:800; letter-spacing:-1.5px; color:var(--text); line-height:1; font-variant-numeric:tabular-nums; }
+  .timer-phase { font-size:0.72rem; font-weight:800; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.14em; }
   .timer-phase.rest { color:#fbbf24; }
-  .timer-round { font-size:0.7rem; font-weight:600; color:var(--muted); }
+  .timer-round { font-size:0.72rem; font-weight:600; color:var(--muted); }
   .timer-config { display:flex; flex-direction:column; gap:12px; margin-bottom:16px; }
-  .timer-config-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-  .timer-config-label { font-size:0.75rem; font-weight:700; color:var(--text); }
-  .timer-config-sub { font-size:0.64rem; color:var(--muted); font-weight:500; }
-  .stepper { display:flex; align-items:center; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
-  .stepper button { width:34px; height:34px; background:transparent; border:none; color:var(--accent-bright); font-size:1.1rem; font-weight:800; cursor:pointer; font-family:var(--font); }
+  .timer-config-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .timer-config-label { font-size:0.78rem; font-weight:700; color:var(--text); }
+  .timer-config-sub { font-size:0.62rem; color:var(--muted); font-weight:500; margin-top:1px; }
+  .stepper { display:flex; align-items:center; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; overflow:hidden; flex-shrink:0; }
+  .stepper button { width:36px; height:36px; background:transparent; border:none; color:var(--accent-bright); font-size:1.15rem; font-weight:800; cursor:pointer; font-family:var(--font); }
   .stepper button:active { background:var(--accent-soft); }
-  .stepper span { min-width:54px; text-align:center; font-size:0.85rem; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums; }
-  .timer-preview { text-align:center; font-size:0.72rem; color:var(--muted); font-weight:600; margin-bottom:14px; }
+  .stepper span { min-width:56px; text-align:center; font-size:0.9rem; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums; }
+  .timer-preview { text-align:center; font-size:0.74rem; color:var(--muted); font-weight:600; margin-bottom:14px; }
   .timer-preview strong { color:var(--accent-bright); }
   .timer-controls { display:flex; flex-direction:column; gap:10px; }
-  .timer-btn { background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:13px; border-radius:11px; font-family:var(--font); font-size:0.85rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; transition:all 0.15s ease; }
+  .timer-btn { background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:14px; border-radius:11px; font-family:var(--font); font-size:0.9rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; transition:all 0.15s ease; }
   .timer-btn:active { transform:scale(0.97); }
   .timer-btn.primary { background:var(--accent-gradient); border-color:var(--accent); color:#fff; box-shadow:0 4px 12px var(--accent-glow); }
-  .timer-btn.secondary { background:transparent; border:1px solid var(--border); color:var(--muted); padding:11px 14px; font-size:0.8rem; }
+  .timer-btn.secondary { background:transparent; border:1px solid var(--border); color:var(--muted); padding:11px 14px; font-size:0.82rem; }
   .timer-btn.secondary:active { background:var(--surface-2); color:var(--text); }
   .timer-btn.secondary svg { color:var(--muted); }
   .timer-sound-toggle { display:flex; align-items:center; justify-content:center; gap:6px; background:transparent; border:none; color:var(--muted); font-family:var(--font); font-size:0.7rem; font-weight:600; cursor:pointer; padding:8px; margin:0 auto; }
   .timer-sound-toggle svg { color:var(--accent-bright); }
   .timer-sound-toggle.off svg { color:var(--muted-2); }
 
-  .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:200; background:rgba(10,10,13,0.92); backdrop-filter:blur(18px) saturate(1.5); -webkit-backdrop-filter:blur(18px) saturate(1.5); border-top:1px solid var(--border); padding:8px 6px calc(8px + env(safe-area-inset-bottom)); display:flex; justify-content:space-around; }
-  .nav-item { display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:none; cursor:pointer; font-family:var(--font); color:var(--muted-2); font-size:0.56rem; font-weight:700; padding:5px 6px; border-radius:10px; transition:color .18s ease; }
+  .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:200; background:rgba(10,10,13,0.92); backdrop-filter:blur(18px) saturate(1.5); -webkit-backdrop-filter:blur(18px) saturate(1.5); border-top:1px solid var(--border); padding:8px 6px calc(8px + env(safe-area-inset-bottom)); display:flex; justify-content:space-around; max-width:480px; margin:0 auto; }
+  .nav-item { display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:none; cursor:pointer; font-family:var(--font); color:var(--muted-2); font-size:0.56rem; font-weight:700; padding:5px 8px; border-radius:10px; transition:color .18s ease; }
   .nav-item svg { transition:transform .18s ease; }
   .nav-item.active { color:var(--accent-bright); }
   .nav-item.active svg { transform:translateY(-1px); filter:drop-shadow(0 2px 8px var(--accent-glow)); }
   .nav-item:active svg { transform:scale(0.9); }
-  .toast { position:fixed; left:50%; bottom:calc(90px + env(safe-area-inset-bottom)); transform:translate(-50%,20px); background:var(--surface-3); color:var(--text); border:1px solid var(--border); border-radius:11px; padding:9px 14px; font-size:0.78rem; font-weight:600; display:flex; align-items:center; gap:7px; opacity:0; pointer-events:none; transition:all .25s ease; z-index:300; box-shadow:0 10px 30px rgba(0,0,0,0.5); }
+  .toast { position:fixed; left:50%; bottom:calc(90px + env(safe-area-inset-bottom)); transform:translate(-50%,20px); background:var(--surface-3); color:var(--text); border:1px solid var(--border); border-radius:11px; padding:9px 14px; font-size:0.76rem; font-weight:600; display:flex; align-items:center; gap:7px; opacity:0; pointer-events:none; transition:all .25s ease; z-index:300; box-shadow:0 10px 30px rgba(0,0,0,0.5); max-width:90%; }
   .toast.show { opacity:1; transform:translate(-50%,0); }
   .toast svg { color:var(--accent-bright); }
-
-  @media (min-width:1024px) {
-    body { background:radial-gradient(60% 50% at 15% 0%,var(--accent-soft),rgba(255,0,127,0) 60%),var(--bg); }
-    .app { max-width:1100px; padding-bottom:48px; }
-    .header { border-radius:0 0 var(--radius-lg) var(--radius-lg); padding-top:28px; }
-    .brand-mark { width:50px; height:50px; border-radius:16px; }
-    .brand-title { font-size:1.3rem; }
-    .desktop-nav { display:flex; }
-    .stats { grid-template-columns:1fr 1.5fr; padding:20px 24px 0; gap:16px; }
-    .stat-card { padding:16px 18px; border-radius:var(--radius); }
-    .stat-value { font-size:1.5rem; }
-    .stat-card.primary .stat-value { font-size:2.2rem; }
-    .stat-card.primary .stat-value.small-text { font-size:1.4rem; }
-    .stat-label { font-size:0.7rem; }
-    .stat-row-value { font-size:0.95rem; }
-    .mini-macro .mm-val { font-size:0.82rem; }
-    .toggle-container { margin:16px 24px 0; padding:15px 18px; }
-    .tabs-container { position:static; background:transparent; border:none; backdrop-filter:none; -webkit-backdrop-filter:none; padding:20px 24px 0; margin-top:0; }
-    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
-    .tab { flex-direction:row; gap:8px; padding:11px 18px; font-size:0.85rem; border-radius:999px; background:var(--surface); border-color:var(--border); }
-    .tab .dot { order:2; }
-    .tab.active { border-color:var(--accent); }
-    .content { padding:20px 24px 0; }
-    .day-title { font-size:1.5rem; }
-    .blocks-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; align-items:start; }
-    .block { margin-bottom:0; border-radius:var(--radius-lg); }
-    .block.focus { grid-column:1 / -1; }
-    .meals-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; align-items:start; }
-    .meal-card { border-radius:var(--radius-lg); margin-bottom:0; }
-    .timer-display { width:280px; height:280px; }
-    .timer-time { font-size:3.4rem; }
-    .timer-card { padding:24px; }
-    .bottom-nav { display:none; }
-    .day-head { margin: 8px 0 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-soft);}
-    .day-title { font-size: 1.8rem; letter-spacing: -0.5px;}
-    .day-date { font-size: 0.85rem; font-weight: 700; color: var(--accent-bright); text-transform: uppercase; letter-spacing: 0.08em;}
-  }
 </style>
 </head>
 <body>
@@ -343,36 +294,30 @@
   <header class="header">
     <div class="header-row">
       <div class="brand">
-        <div class="brand-mark"><svg width="24" height="24"><use href="#i-barbell" id="header-icon"/></svg></div>
+        <div class="brand-mark"><svg width="22" height="22"><use href="#i-barbell" id="header-icon"/></svg></div>
         <div class="brand-text">
           <div class="brand-title"><span class="league" id="brandLeague">NBA</span><span>WORKOUT PRO</span></div>
           <div class="tagline" id="tagline">Fuerza · Explosividad</div>
         </div>
       </div>
-      <button class="icon-btn" id="resetBtn" title="Reiniciar"><svg width="20" height="20"><use href="#i-reset"/></svg></button>
-    </div>
-    <div class="desktop-nav">
-      <button class="desktop-nav-btn active" id="deskNavWorkout" onclick="setMode('workout',null,true)"><svg><use href="#i-barbell"/></svg> Entrenamiento</button>
-      <button class="desktop-nav-btn" id="deskNavNutrition" onclick="setMode('nutrition',null,true)"><svg><use href="#i-apple"/></svg> Nutrición</button>
-      <button class="desktop-nav-btn" id="deskNavSleep" onclick="setMode('sleep',null,true)"><svg><use href="#i-moon"/></svg> Sueño</button>
-      <button class="desktop-nav-btn" id="deskNavTimer" onclick="setMode('timer',null,true)"><svg><use href="#i-timer"/></svg> Timer</button>
+      <button class="icon-btn" id="resetBtn" title="Reiniciar"><svg width="18" height="18"><use href="#i-reset"/></svg></button>
     </div>
   </header>
 
   <section class="stats" aria-label="Resumen">
     <div class="stat-card primary">
-      <div class="stat-label"><svg width="14" height="14"><use href="#i-calendar"/></svg> <span id="statLabel">HOY</span></div>
+      <div class="stat-label"><svg width="13" height="13"><use href="#i-calendar"/></svg> <span id="statLabel">HOY</span></div>
       <div class="stat-value" id="statDay">—</div>
     </div>
     <div class="stat-card secondary">
-      <div class="stat-label"><svg width="14" height="14"><use href="#i-clock"/></svg> <span id="statTimeLabel">TIEMPO</span></div>
+      <div class="stat-label"><svg width="13" height="13"><use href="#i-clock"/></svg> <span id="statTimeLabel">TIEMPO</span></div>
       <div class="stat-rows" id="statSecondary"></div>
     </div>
   </section>
 
   <div class="toggle-container" id="deloadCard">
     <div class="toggle-info">
-      <div class="toggle-icon"><svg width="20" height="20"><use href="#i-down"/></svg></div>
+      <div class="toggle-icon"><svg width="18" height="18"><use href="#i-down"/></svg></div>
       <div class="toggle-text"><div class="toggle-label">Semana 5 · Deload</div><div class="toggle-sub">Reduce volumen series × reps a la mitad</div></div>
     </div>
     <label class="switch"><input type="checkbox" id="deload" onchange="toggleDeload()"><span class="slider"></span></label>
@@ -380,7 +325,7 @@
 
   <div class="toggle-container nutrition-toggle" id="nutritionCard" style="display:none;">
     <div class="toggle-info">
-      <div class="toggle-icon"><svg width="20" height="20"><use href="#i-apple"/></svg></div>
+      <div class="toggle-icon"><svg width="18" height="18"><use href="#i-apple"/></svg></div>
       <div class="toggle-text"><div class="toggle-label" id="nutriToggleLabel">Opción B: Mixta / Full</div><div class="toggle-sub" id="nutriToggleSub">Incluye carne magra. Estándar recomendado.</div></div>
     </div>
     <label class="switch"><input type="checkbox" id="nutriOptionSwitch" onchange="toggleNutritionOption()"><span class="slider"></span></label>
@@ -388,7 +333,7 @@
 
   <div class="toggle-container sleep-toggle" id="sleepQuickCard" style="display:none;">
     <div class="toggle-info">
-      <div class="toggle-icon"><svg width="20" height="20"><use href="#i-moon"/></svg></div>
+      <div class="toggle-icon"><svg width="18" height="18"><use href="#i-moon"/></svg></div>
       <div class="toggle-text">
         <div class="toggle-label">Noche actual</div>
         <div class="toggle-sub" id="sleepQuickSub">Sin registro</div>
@@ -396,7 +341,7 @@
     </div>
     <div class="sleep-status empty" id="sleepStatus">
       <svg><use href="#i-moon"/></svg>
-      <span id="sleepStatusText">Pendiente</span>
+      <span>Pendiente</span>
     </div>
   </div>
 
@@ -411,7 +356,7 @@
   <button class="nav-item" id="navTimer" onclick="setMode('timer',this)"><svg width="22" height="22"><use href="#i-timer"/></svg>Timer</button>
 </nav>
 
-<div class="toast" id="toast"><svg width="16" height="16"><use href="#i-check"/></svg><span id="toastMsg"></span></div>
+<div class="toast" id="toast"><svg width="15" height="15"><use href="#i-check"/></svg><span id="toastMsg"></span></div>
 
 <script>
 /* ============================================================================
@@ -423,43 +368,43 @@ const nutritionPlan = {
       {name:"Huevos enteros",amount:"3 unidades",kcal:210,detail:"Revueltos o cocidos"},
       {name:"Pan salvado",amount:"60g",kcal:150,detail:"2 rebanadas, tostado"},
       {name:"Banana",amount:"50g",kcal:45,detail:"½ unidad"}], macros:{kcal:405,pro:30,car:38,fat:21}},
-    { title:"Almuerzo", time:"Carga principal para entrenar", items:[
+    { title:"Almuerzo", time:"Carga principal", items:[
       {name:"Carne magra",amount:"150g",kcal:240,detail:"Pechuga, lomo o cerdo magro. Peso YA COCIDO"},
       {name:"Arroz",amount:"200g",kcal:260,detail:"Peso YA COCIDO (blanco o integral)"},
-      {name:"Verduras mixtas",amount:"150g",kcal:50,detail:"Peso YA COCIDO (zanahoria, calabacín, cebolla)"},
-      {name:"Aceite",amount:"5g",kcal:45,detail:"1 cucharadita para cocinar/saltear"}], macros:{kcal:595,pro:45,car:60,fat:11}},
-    { title:"Snack / Merienda", time:"Pre-entreno o media tarde", items:[
-      {name:"Yogur natural",amount:"300g",kcal:180,detail:"Sin azúcar (solo leche y fermentos)"},
+      {name:"Verduras mixtas",amount:"150g",kcal:50,detail:"Peso YA COCIDO"},
+      {name:"Aceite",amount:"5g",kcal:45,detail:"1 cucharadita"}], macros:{kcal:595,pro:45,car:60,fat:11}},
+    { title:"Snack", time:"Pre-entreno", items:[
+      {name:"Yogur natural",amount:"300g",kcal:180,detail:"Sin azúcar"},
       {name:"Hojuelas de maíz",amount:"40g",kcal:150,detail:"Sin azúcar añadida"},
       {name:"Manzana",amount:"150g",kcal:80,detail:"1 unidad mediana"}], macros:{kcal:410,pro:13,car:55,fat:6}},
-    { title:"Cena", time:"Recuperación y sueño", items:[
+    { title:"Cena", time:"Recuperación", items:[
       {name:"Huevos enteros",amount:"3 unidades",kcal:210,detail:""},
-      {name:"Pasta integral",amount:"200g",kcal:280,detail:"Peso YA COCIDA (o 200g de papa cocida)"},
-      {name:"Lentejas",amount:"100g",kcal:120,detail:"Peso YA COCIDO (acompañante ligero)"},
+      {name:"Pasta integral",amount:"200g",kcal:280,detail:"Peso YA COCIDA"},
+      {name:"Lentejas",amount:"100g",kcal:120,detail:"Peso YA COCIDO"},
       {name:"Verduras",amount:"150g",kcal:50,detail:"Peso YA COCIDO"},
-      {name:"Aceite",amount:"10g",kcal:90,detail:"2 cucharaditas para cocinar/saltear"}], macros:{kcal:750,pro:45,car:57,fat:30}}
+      {name:"Aceite",amount:"10g",kcal:90,detail:"2 cucharaditas"}], macros:{kcal:750,pro:45,car:57,fat:30}}
   ]},
   A: { name:"Opción A: Económica", sub:"Base huevo + lentejas. Máximo ahorro.", total:{kcal:2150,pro:119,car:218,fat:74}, meals:[
     { title:"Desayuno", time:"Post-despertar", items:[
       {name:"Huevos enteros",amount:"3 unidades",kcal:210,detail:"Revueltos o cocidos"},
       {name:"Pan salvado",amount:"60g",kcal:150,detail:"2 rebanadas, tostado"},
       {name:"Banana",amount:"50g",kcal:45,detail:"½ unidad"}], macros:{kcal:405,pro:30,car:38,fat:21}},
-    { title:"Almuerzo", time:"Carga principal para entrenar", items:[
-      {name:"Huevos enteros",amount:"3 unidades",kcal:210,detail:""},
-      {name:"Lentejas",amount:"150g",kcal:180,detail:"Peso YA COCIDO, sin embutidos"},
-      {name:"Arroz",amount:"150g",kcal:195,detail:"Peso YA COCIDO (blanco o integral)"},
-      {name:"Verduras mixtas",amount:"150g",kcal:50,detail:"Peso YA COCIDO (zanahoria, calabacín, cebolla)"},
-      {name:"Aceite",amount:"5g",kcal:45,detail:"1 cucharadita para cocinar/saltear"}], macros:{kcal:680,pro:38,car:65,fat:26}},
-    { title:"Snack / Merienda", time:"Pre-entreno o media tarde", items:[
-      {name:"Yogur natural",amount:"300g",kcal:180,detail:"Sin azúcar (solo leche y fermentos)"},
-      {name:"Hojuelas de maíz",amount:"40g",kcal:150,detail:"Sin azúcar añadida"},
-      {name:"Manzana",amount:"150g",kcal:80,detail:"1 unidad mediana"}], macros:{kcal:410,pro:13,car:55,fat:6}},
-    { title:"Cena", time:"Recuperación y sueño", items:[
+    { title:"Almuerzo", time:"Carga principal", items:[
       {name:"Huevos enteros",amount:"3 unidades",kcal:210,detail:""},
       {name:"Lentejas",amount:"150g",kcal:180,detail:"Peso YA COCIDO"},
-      {name:"Papa",amount:"200g",kcal:170,detail:"Peso YA COCIDA (hervida o al horno)"},
-      {name:"Verduras",amount:"150g",kcal:50,detail:"Peso YA COCIDO (calabacín, cebolla)"},
-      {name:"Aceite",amount:"5g",kcal:45,detail:"1 cucharadita para cocinar/saltear"}], macros:{kcal:655,pro:38,car:60,fat:21}}
+      {name:"Arroz",amount:"150g",kcal:195,detail:"Peso YA COCIDO"},
+      {name:"Verduras mixtas",amount:"150g",kcal:50,detail:"Peso YA COCIDO"},
+      {name:"Aceite",amount:"5g",kcal:45,detail:"1 cucharadita"}], macros:{kcal:680,pro:38,car:65,fat:26}},
+    { title:"Snack", time:"Pre-entreno", items:[
+      {name:"Yogur natural",amount:"300g",kcal:180,detail:"Sin azúcar"},
+      {name:"Hojuelas de maíz",amount:"40g",kcal:150,detail:"Sin azúcar añadida"},
+      {name:"Manzana",amount:"150g",kcal:80,detail:"1 unidad mediana"}], macros:{kcal:410,pro:13,car:55,fat:6}},
+    { title:"Cena", time:"Recuperación", items:[
+      {name:"Huevos enteros",amount:"3 unidades",kcal:210,detail:""},
+      {name:"Lentejas",amount:"150g",kcal:180,detail:"Peso YA COCIDO"},
+      {name:"Papa",amount:"200g",kcal:170,detail:"Peso YA COCIDA"},
+      {name:"Verduras",amount:"150g",kcal:50,detail:"Peso YA COCIDO"},
+      {name:"Aceite",amount:"5g",kcal:45,detail:"1 cucharadita"}], macros:{kcal:655,pro:38,car:60,fat:21}}
   ]}
 };
 
@@ -479,14 +424,14 @@ const routine = {
      {key:"enfoque",block:"Enfoque",sub:"Compresión de core",meta:"Seguridad",type:"focus",items:["Empuje y Core. Fortalece espalda media y compresión abdominal para el MU."]}],
   4:[{key:"basquet",block:"Básquet",sub:"Handles + shooting",meta:"40 min",type:"normal",items:["20' Handles bajo presión (espacio reducido)","20' Tiro a diferentes distancias (sin fatigar el salto)"]},
      {key:"calistenia",block:"Calistenia",sub:"Técnica muscle-up",meta:"20 min",type:"normal",items:["Transición MU asistida (banda/salto) (4x 3)","Chin-ups negativas o asistidas (3x 4)","Sentadilla estática con puntillas levantadas (3x 45 seg)"]},
-     {key:"enfoque",block:"Enfoque",sub:"Mu & rodilla sanas",meta:"Seguridad",type:"focus",items:["Técnica MU y Salud de Rodilla. La estática con puntillas aísla el cuádriceps sin cargar la articulación."]}],
+     {key:"enfoque",block:"Enfoque",sub:"MU & rodilla sanas",meta:"Seguridad",type:"focus",items:["Técnica MU y Salud de Rodilla. La estática con puntillas aísla el cuádriceps sin cargar la articulación."]}],
   5:[{key:"basquet",block:"Básquet",sub:"Progresión + cierre",meta:"40 min",type:"normal",items:["15' Movilidad dinámica en cancha","15' Sprints progresivos (50%, 70%, 90%)","10' Tiro cansado (aterrizaje suave con 2 pies)"]},
-     {key:"calistenia",block:"Calistenia",sub:"Skills de barra",meta:"20 min",type:"normal",items:["Dominadas agarre neutro (paralelas/barra) (3x máx reps técnicas)","High Bar Dips (3x 5)","Hollow Body Hold en suelo (3x 30 seg)"]},
+     {key:"calistenia",block:"Calistenia",sub:"Skills de barra",meta:"20 min",type:"normal",items:["Dominadas agarre neutro (3x máx reps técnicas)","High Bar Dips (3x 5)","Hollow Body Hold en suelo (3x 30 seg)"]},
      {key:"enfoque",block:"Enfoque",sub:"Forma > número",meta:"Seguridad",type:"focus",items:["Habilidades de Barra. Cierre de semana. Prioriza la forma perfecta sobre el número."]}],
-  6:[{key:"casa",block:"Casa",sub:"Recuperación activa",meta:"Descanso activo",type:"normal",items:["Caminar, movilidad suave"]},
+  6:[{key:"casa",block:"Casa",sub:"Recuperación activa",meta:"Descanso",type:"normal",items:["Caminar, movilidad suave"]},
      {key:"calistenia",block:"Rutina Casa",sub:"Core & movilidad",meta:"15 min",type:"normal",items:["Gato-Vaca (1 min)","Bird-Dog (3x 8 c/lado, 3s pausa)","Puente de Glúteos (3x 15, 2s pausa)","Superman Hollow (3x 10)","Flexiones (3x 6-10)"]},
      {key:"enfoque",block:"Enfoque",sub:"Zona lumbo-pélvica",meta:"Seguridad",type:"focus",items:["Blindaje Lumbar Baja. Fortalece la zona sacra/glútea sin comprimir la columna."]}],
-  7:[{key:"casa",block:"Casa",sub:"Recuperación activa",meta:"Descanso activo",type:"normal",items:["Caminar, movilidad suave"]},
+  7:[{key:"casa",block:"Casa",sub:"Recuperación activa",meta:"Descanso",type:"normal",items:["Caminar, movilidad suave"]},
      {key:"calistenia",block:"Rutina Casa",sub:"Core & movilidad",meta:"15 min",type:"normal",items:["Gato-Vaca (1 min)","Bird-Dog (3x 8 c/lado, 3s pausa)","Puente de Glúteos (3x 15, 2s pausa)","Superman Hollow (3x 10)","Flexiones (3x 6-10)"]},
      {key:"enfoque",block:"Enfoque",sub:"Zona lumbo-pélvica",meta:"Seguridad",type:"focus",items:["Blindaje Lumbar Baja. Fortalece la zona sacra/glútea sin comprimir la columna."]}]
 };
@@ -496,9 +441,9 @@ const routine = {
    ============================================================================ */
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v33";
+const KEY = "nba_workout_pro_v34";
 const SLEEP_KEY = "nba_sleep_data_v2";
-const TIMER_KEY = "nba_timer_cfg_v9"; // Nueva versión para resetear defaults
+const TIMER_KEY = "nba_timer_cfg_v10";
 
 let currentMode = sessionStorage.getItem('lastMode') || 'workout';
 let nutritionOption = localStorage.getItem('nutritionOption') || 'B';
@@ -506,7 +451,7 @@ let currentDay = new Date().getDay() || 7;
 let today = currentDay;
 
 /* ============================================================================
-   HELPERS DE FECHA Y SUEÑO
+   HELPERS
    ============================================================================ */
 function pad2(n){ return String(n).padStart(2,'0'); }
 function dateKeyFromDate(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
@@ -524,63 +469,19 @@ function calculateDuration(b,w){ const [bh,bm]=b.split(':').map(Number); const [
 function getSleepStats(){ const d=getSleepData(); const last=d.nights.slice(-7); if(!last.length) return {avg:0,count:0,best:0,debt:0}; const tot=last.reduce((s,n)=>s+n.duration,0); const avg=Math.round(tot/last.length); const best=Math.max(...last.map(n=>n.duration)); const debt=Math.max(0,Math.round((450*last.length-tot)/60*10)/10); return {avg,count:last.length,best,debt}; }
 function getLast7Nights(){ const d=getSleepData(); const out=[]; for(let i=6;i>=0;i--){ const dt=new Date(); dt.setDate(dt.getDate()-i); const key=dateKeyFromDate(dt); const night=d.nights.find(n=>n.date===key); out.push({date:key,label:DAYS_SHORT[(dt.getDay()+6)%7],num:dt.getDate(),night:night||null}); } return out; }
 function renderQualityBars(level,cls){ const bars=[{h:7,a:level>=1},{h:13,a:level>=2},{h:19,a:level>=3}]; return `<div class="quality-bars">${bars.map((b,i)=>`<div class="quality-bar b${i+1} ${b.a?cls:''}"></div>`).join('')}</div>`; }
-
 function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)/g,(m,p)=>{parens.push(p.trim());return '';}).trim(); let sets=null,detail=null; for(const p of parens){ const s=p.match(/^(\d+)\s*[xX]\s*(.+)$/); if(s&&!sets){ const t=s[2].split(/,\s*|\s+\/\s+/); sets=`${s[1]}×${t[0].trim()}`; const rest=t.slice(1).join(', ').trim(); if(rest&&!detail) detail=rest; } else if(!detail){ detail=p; } } return {name,sets,detail}; }
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>{ if(cb.id.startsWith(`d${d}-`)){ total++; if(cb.checked)done++; } }); return {total,done}; }
 
 /* ============================================================================
    AUDIO Y VOCES
-   ============================================================================
-   
-   CÓMO EDITAR LAS VOCES:
-   ----------------------
-   En la función speak() podés ajustar:
-   - utterance.pitch: 0.5 = muy grave, 1.0 = normal, 1.5 = agudo
-   - utterance.rate: 0.5 = muy lento, 1.0 = normal, 1.5 = rápido
-   - utterance.volume: 0.0 = silencio, 1.0 = máximo
-   
-   Para cambiar la voz, modificá el filtro en:
-   const enVoice = voices.find(v => v.lang === 'en-US' || v.lang === 'en-GB');
-   
-   Podés buscar por nombre específico:
-   const enVoice = voices.find(v => v.name.includes('Samantha'));
-   
-   CÓMO CALCULAR LOS DELAYS DE LAS VOCES:
-   ---------------------------------------
-   Fórmula: Delay = (Inicio del buzzer + Duración del buzzer + 0.2s de silencio) × 1000
-   
-   Ejemplo: Si el buzzer inicia en 0s y dura 1.5s:
-   Delay = (0 + 1.5 + 0.2) × 1000 = 1700ms
-   
-   TABLA ACTUAL DE TIEMPOS:
-   ------------------------
-   beepStart() (GO inicial):
-     - 3 ticks: 0s, 0.25s, 0.5s
-     - Buzzer: inicia 0.75s, dura 0.8s, termina 1.55s
-     - Voz GO: delay 1750ms (200ms después del buzzer)
-   
-   beepWork() (REST):
-     - Buzzer: inicia 0s, dura 1.5s, termina 1.5s
-     - Voz REST: delay 1700ms (200ms después del buzzer)
-   
-   beepRest() (GO de ronda):
-     - Buzzer: inicia 0s, dura 1.2s, termina 1.2s
-     - Voz GO: delay 1400ms (200ms después del buzzer)
-   
-   beepFinish() (WELL DONE):
-     - Buzzer: inicia 0s, dura 1.0s, termina 1.0s
-     - Voz WELL DONE: delay 1200ms (200ms después del buzzer)
    ============================================================================ */
-
 let audioCtx=null, soundOn=true;
-
 function ensureAudio(){
   if(!audioCtx){ try { audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
   if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
 }
 
-// Precargar voces en inglés
 let englishVoices = [];
 function loadVoices(){
   if(!('speechSynthesis' in window)) return;
@@ -594,25 +495,15 @@ if('speechSynthesis' in window){
   setTimeout(loadVoices, 3000);
 }
 
-/**
- * Función para reproducir voces en inglés
- * @param {string} text - Texto a decir (ej: 'GO', 'REST', 'WELL DONE')
- * @param {number} delay - Milisegundos de espera antes de hablar
- */
 function speak(text, delay){
   if(!soundOn || !('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
   setTimeout(() => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    
-    // === AJUSTAR VOZ AQUÍ ===
-    utterance.rate = 0.85;    // Velocidad: 0.5=lento, 1.0=normal, 1.5=rápido
-    utterance.pitch = 0.75;   // Tono: 0.5=grave, 1.0=normal, 1.5=agudo
-    utterance.volume = 1.0;   // Volumen: 0.0=silencio, 1.0=máximo
-    // ========================
-    
-    // Buscar voz en inglés
+    utterance.rate = 0.85;
+    utterance.pitch = 0.75;
+    utterance.volume = 1.0;
     if(englishVoices.length > 0){
       const energetic = englishVoices.find(v => /samantha|karen|moira|tessa|fiona|google us english|microsoft zira|microsoft helen/i.test(v.name));
       const male = englishVoices.find(v => /daniel|fred|alex|david|mark|google uk english male/i.test(v.name));
@@ -622,13 +513,6 @@ function speak(text, delay){
   }, delay || 0);
 }
 
-/**
- * Buzzer tipo bocina de competencia
- * @param {number} freq - Frecuencia en Hz (300=grave, 1400=agudo)
- * @param {number} dur - Duración en segundos
- * @param {number} vol - Volumen (0.0 a 1.0)
- * @param {number} when - Delay de inicio en segundos
- */
 function smartBuzzer(freq, dur, vol, when){
   if(!soundOn||!audioCtx) return;
   when = when||0;
@@ -642,7 +526,6 @@ function smartBuzzer(freq, dur, vol, when){
   g1.gain.setValueAtTime(0.0001, t + dur + 0.01);
   o1.connect(g1); g1.connect(audioCtx.destination);
   o1.start(t); o1.stop(t + dur + 0.05);
-
   const o2 = audioCtx.createOscillator();
   const g2 = audioCtx.createGain();
   o2.type = 'sawtooth';
@@ -654,13 +537,6 @@ function smartBuzzer(freq, dur, vol, when){
   o2.start(t); o2.stop(t + dur + 0.05);
 }
 
-/**
- * Tick corto para cuenta regresiva
- * @param {number} freq - Frecuencia en Hz
- * @param {number} dur - Duración en segundos
- * @param {number} vol - Volumen (0.0 a 1.0)
- * @param {number} when - Delay de inicio en segundos
- */
 function smartTick(freq, dur, vol, when){
   if(!soundOn||!audioCtx) return;
   when = when||0;
@@ -676,45 +552,21 @@ function smartTick(freq, dur, vol, when){
   o.start(t); o.stop(t + dur + 0.02);
 }
 
-// === SECUENCIAS DE SONIDO ===
-
-// Inicio del timer: 3 ticks + buzzer + voz GO
 function beepStart(){
-  smartTick(1800, 0.12, 0.7, 0);        // Tick 1
-  smartTick(1800, 0.12, 0.7, 0.25);      // Tick 2
-  smartTick(1800, 0.12, 0.7, 0.5);       // Tick 3
-  smartBuzzer(600, 1.0, 0.95, 0.75);     // Buzzer más largo (0.75s a 1.75s)
-  speak('GÓ', 1950);                     // Voz GO (200ms después, igual que REST y WELL DONE)
+  smartTick(1800, 0.12, 0.7, 0);
+  smartTick(1800, 0.12, 0.7, 0.25);
+  smartTick(1800, 0.12, 0.7, 0.5);
+  smartBuzzer(600, 1.0, 0.95, 0.75);
+  speak('GO', 1950);
 }
-
-// Últimos 5 segundos: mismo estilo que los ticks de inicio
-function beepFinalCountdown(){
-  smartTick(1800, 0.12, 0.7);            // Igual que los ticks de inicio
-}
-
-// Fin trabajo (pasa a descanso): buzzer grave + voz REST
-function beepWork(){
-  smartBuzzer(300, 1.5, 0.9, 0);         // Buzzer grave (0s a 1.5s)
-  speak('REST', 1700);                   // Voz REST (200ms después)
-}
-
-// Fin descanso (pasa a trabajo/nueva ronda): buzzer agudo + voz GO
-function beepRest(){
-  smartBuzzer(1400, 1.2, 0.9, 0);        // Buzzer agudo (0s a 1.2s)
-  speak('GÓ', 1400);                     // Voz GO (200ms después)
-}
-
-// Final del timer: buzzer + voz WELL DONE
-function beepFinish(){
-  smartBuzzer(600, 1.0, 0.95, 0);        // Buzzer (0s a 1.0s)
-  speak('WELL DONE', 1200);              // Voz WELL DONE (200ms después)
-}
+function beepFinalCountdown(){ smartTick(1800, 0.12, 0.7); }
+function beepWork(){ smartBuzzer(300, 1.5, 0.9, 0); speak('REST', 1700); }
+function beepRest(){ smartBuzzer(1400, 1.2, 0.9, 0); speak('GO', 1400); }
+function beepFinish(){ smartBuzzer(600, 1.0, 0.95, 0); speak('WELL DONE', 1200); }
 
 /* ============================================================================
-   TIMER - CONFIGURACIÓN
+   TIMER
    ============================================================================ */
-
-// Opciones de tiempo disponibles (en segundos)
 const TIME_OPTIONS = [15, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600];
 const REST_OPTIONS = [0, 15, 30, 45, 60, 90, 120, 150, 180];
 
@@ -725,42 +577,16 @@ function fmtTime(s){
   return m === Math.floor(m) ? `${m}m` : `${Math.floor(m)}:${pad2(s%60)}`;
 }
 
-// === VALORES POR DEFECTO (se usan al refrescar la página) ===
-const TIMER_DEFAULTS = { 
-  mode:'intervals',  // 'intervals' o 'countdown'
-  work:15,           // Tiempo de trabajo en segundos (15s por defecto)
-  rest:0,            // Tiempo de descanso en segundos (0 = sin descanso)
-  rounds:1,          // Cantidad de rondas (1 por defecto)
-  countdown:15       // Tiempo para modo regresiva en segundos
-};
+const TIMER_DEFAULTS = { mode:'intervals', work:15, rest:0, rounds:1, countdown:15 };
 
-// Cargar configuración (siempre usa defaults al refrescar)
 let timerCfg = JSON.parse(JSON.stringify(TIMER_DEFAULTS));
 let timerCfgInitial = JSON.parse(JSON.stringify(timerCfg));
-let timerState = { 
-  running:false, 
-  mode:'intervals', 
-  phase:'work', 
-  workLeft:timerCfg.work, 
-  restLeft:timerCfg.rest, 
-  round:1, 
-  interval:null, 
-  countdownLeft:timerCfg.countdown, 
-  lastCountdownSec:-1 
-};
+let timerState = { running:false, mode:'intervals', phase:'work', workLeft:timerCfg.work, restLeft:timerCfg.rest, round:1, interval:null, countdownLeft:timerCfg.countdown, lastCountdownSec:-1 };
 
-/**
- * Guarda la configuración actual en localStorage
- * (se usa cuando el usuario cambia valores manualmente)
- */
 function saveTimerCfg(){ localStorage.setItem(TIMER_KEY, JSON.stringify(timerCfg)); }
-
 function fmt(s){ const m=Math.floor(s/60); const sec=s%60; return `${pad2(m)}:${pad2(sec)}`; }
 function timerTotalSeconds(){ if(timerState.mode==='countdown') return timerCfg.countdown; return (timerCfg.work+timerCfg.rest)*timerCfg.rounds; }
 
-/**
- * Reinicia el timer a la ronda actual (conserva los valores editados)
- */
 function timerRestartRound(){
   timerPause();
   if(timerState.mode==='countdown'){
@@ -776,9 +602,6 @@ function timerRestartRound(){
   renderTimer();
 }
 
-/**
- * Resetea todo a los valores por defecto (1 ronda, 0 descanso, etc.)
- */
 function timerResetToDefaults(){
   timerPause();
   timerCfg = JSON.parse(JSON.stringify(TIMER_DEFAULTS));
@@ -837,7 +660,6 @@ function timerTick(){
           renderTimer();
           return;
         }
-        // Si el descanso es 0, saltar directamente a la siguiente ronda
         if(timerCfg.rest === 0){
           timerState.round++;
           timerState.phase='work';
@@ -870,7 +692,6 @@ function timerTick(){
 }
 
 function setTimerMode(m){ timerCfg.mode=m; timerState.mode=m; saveTimerCfg(); timerRestartRound(); }
-
 function stepTime(field, dir){
   const arr = field === 'rest' ? REST_OPTIONS : TIME_OPTIONS;
   const idx = arr.indexOf(timerCfg[field]);
@@ -880,7 +701,6 @@ function stepTime(field, dir){
   saveTimerCfg();
   timerRestartRound();
 }
-
 function stepRounds(delta){
   timerCfg.rounds = Math.max(1, Math.min(10, timerCfg.rounds + delta));
   saveTimerCfg();
@@ -888,7 +708,7 @@ function stepRounds(delta){
 }
 
 /* ============================================================================
-   RENDERIZADO DE STATS
+   RENDER STATS
    ============================================================================ */
 function updateSecondaryStat(mode,data){
   const el=document.getElementById('statSecondary');
@@ -908,7 +728,7 @@ function updateSecondaryStat(mode,data){
 }
 
 /* ============================================================================
-   RENDERIZADO DE MÓDULOS
+   RENDER MÓDULOS (textos cortos y coherentes)
    ============================================================================ */
 function renderWorkout(){
   const content=document.getElementById('content');
@@ -919,11 +739,10 @@ function renderWorkout(){
   document.getElementById('statLabel').textContent='HOY';
   document.getElementById('statTimeLabel').textContent='TIEMPO';
   updateSecondaryStat('workout',{done,total,mins});
-  // Título descriptivo en lugar de repetir el día
-  let html=`<div class="day-head"><h2 class="day-title">Plan de Entrenamiento</h2><span class="day-date">${currentDay===today?'Día Actual':'Sesión Programada'} · ${DAYS[currentDay-1]}</span></div><div class="blocks-grid">`;
+  let html=`<div class="day-head"><h2 class="day-title">Rutina del Día</h2><span class="day-date">${DAYS[currentDay-1]} · ${currentDay===today?'Hoy':'Pasado'}</span></div>`;
   routine[currentDay].forEach((section,sIdx)=>{
     const isFocus=section.type==='focus'; const icon=ICONS[section.key]||"#i-target";
-    html+=`<div class="block ${isFocus?'focus':''}"><div class="block-head"><div class="block-title-group"><div class="block-icon"><svg width="19" height="19"><use href="${icon}"/></svg></div><div><h3>${section.block}</h3><div class="sub">${section.sub}</div></div></div>${section.meta?`<span class="meta">${isFocus?'<svg width="13" height="13"><use href="#i-shield"/></svg>':''}${section.meta}</span>`:''}</div><div class="block-body">`;
+    html+=`<div class="block ${isFocus?'focus':''}"><div class="block-head"><div class="block-title-group"><div class="block-icon"><svg width="19" height="19"><use href="${icon}"/></svg></div><div style="min-width:0;flex:1"><h3>${section.block}</h3><div class="sub">${section.sub}</div></div></div>${section.meta?`<span class="meta">${isFocus?'<svg width="13" height="13"><use href="#i-shield"/></svg>':''}${section.meta}</span>`:''}</div><div class="block-body">`;
     section.items.forEach((raw,iIdx)=>{
       const id=`d${currentDay}-s${sIdx}-i${iIdx}`; let item=raw, badge='';
       if(isDeload&&/\d+\s*x\s*\d+/i.test(item)){ const ch=applyDeload(item); if(ch!==item){item=ch; badge=`<span class="deload-badge">DELOAD</span>`;} }
@@ -932,7 +751,6 @@ function renderWorkout(){
     });
     html+=`</div></div>`;
   });
-  html+=`</div>`;
   content.innerHTML=html;
   loadStateForDay(currentDay);
 }
@@ -944,17 +762,19 @@ function renderNutrition(){
   document.getElementById('statLabel').textContent='KCAL';
   document.getElementById('statTimeLabel').textContent='MACROS';
   updateSecondaryStat('nutrition',t);
-  const tips=["Pesa los alimentos después de cocinarlos para mayor precisión.","Bebe al menos 3 litros de agua al día para optimizar el metabolismo.","Dormir 7-8 horas mejora la sensibilidad a la insulina y reduce el hambre.","Si sientes hambre entre comidas, aumenta las verduras."];
+  const tips=["Pesa los alimentos después de cocinarlos.","Bebe al menos 3 litros de agua al día.","Dormir 7-8h mejora la sensibilidad a la insulina.","Si tienes hambre, aumenta las verduras."];
   const tip=tips[Math.floor(Math.random()*tips.length)];
-  let html=`<div class="day-head"><h2 class="day-title">Plan Alimenticio</h2><span class="day-date">Pesos en COCIDO · ${nutritionOption==='B'?'Opción Mixta':'Opción Económica'}</span></div><div class="meals-grid">`;
+  let html=`<div class="day-head"><h2 class="day-title">Plan Alimenticio</h2><span class="day-date">${nutritionOption==='B'?'Mixta':'Económica'}</span></div>`;
   plan.meals.forEach(meal=>{
-    html+=`<div class="meal-card"><div class="meal-header"><div class="meal-title-group"><div class="meal-icon"><svg width="20" height="20"><use href="#i-clock"/></svg></div><div><div class="meal-title">${meal.title}</div><div class="meal-subtitle">${meal.time}</div></div></div><div class="meal-calories">${meal.macros.kcal} kcal</div></div><div class="meal-body">`;
+    html+=`<div class="meal-card"><div class="meal-header"><div class="meal-title-group"><div class="meal-icon"><svg width="18" height="18"><use href="#i-clock"/></svg></div><div style="min-width:0;flex:1"><div class="meal-title">${meal.title}</div><div class="meal-subtitle">${meal.time}</div></div></div><div class="meal-calories">${meal.macros.kcal} kcal</div></div><div class="meal-body">`;
     meal.items.forEach(it=>{ html+=`<div class="meal-item"><div class="meal-item-info"><div class="meal-item-name">${it.name}</div>${it.detail?`<div class="meal-item-detail">${it.detail}</div>`:''}</div><div class="meal-item-amount"><div class="meal-item-weight">${it.amount}</div><div class="meal-item-kcal">${it.kcal} kcal</div></div></div>`; });
     html+=`<div class="meal-macros"><span class="meal-macro-badge">P: ${meal.macros.pro}g</span><span class="meal-macro-badge">C: ${meal.macros.car}g</span><span class="meal-macro-badge">G: ${meal.macros.fat}g</span></div></div></div>`;
   });
-  html+=`</div><div class="tip-card" style="margin-top:4px;"><div class="tip-title"><svg width="14" height="14"><use href="#i-lightbulb"/></svg> Tip del día</div><div class="tip-text">${tip}</div></div>`;
+  html+=`<div class="tip-card"><div class="tip-title"><svg width="13" height="13"><use href="#i-lightbulb"/></svg> Tip del día</div><div class="tip-text">${tip}</div></div>`;
   content.innerHTML=html;
 }
+
+let selectedSleepDate = defaultNightKey();
 
 function renderSleep(){
   const content=document.getElementById('content');
@@ -967,17 +787,17 @@ function renderSleep(){
   document.getElementById('statTimeLabel').textContent='SEMANAL';
   updateSecondaryStat('sleep',stats);
 
-  const tips=["Dormir menos de 7h reduce la testosterona hasta un 15% en hombres adultos.","Evita pantallas 45 min antes de dormir: la luz azul suprime la melatonina.","Tu última comida debe ser 2-3h antes de acostarte.","Mantener horarios regulares (+/- 30 min) mejora la eficiencia del sueño.","La cafeína tiene vida media de 5-6h. Evítala después de las 14h.","Dormir bien aumenta la sensibilidad a la insulina y facilita la pérdida de grasa."];
+  const tips=["Dormir menos de 7h reduce la testosterona un 15%.","Evita pantallas 45 min antes de dormir.","Última comida 2-3h antes de acostarte.","Horarios regulares mejoran la eficiencia.","Cafeína: evita después de las 14h.","Dormir bien facilita la pérdida de grasa."];
   const tip=tips[Math.floor(Math.random()*tips.length)];
 
   const todaySleep = getNightByKey(defaultNightKey());
   const corr=[];
   if(todaySleep){
-    if(todaySleep.duration<420) corr.push({icon:'#i-zap',text:`<strong>Recuperación reducida.</strong> Dormiste ${formatDuration(todaySleep.duration)}. Hoy prioriza técnica sobre intensidad.`});
-    else if(todaySleep.duration>=450) corr.push({icon:'#i-trend',text:`<strong>Recuperación óptima.</strong> ${formatDuration(todaySleep.duration)} de sueño. Listo para alta intensidad.`});
-    if(todaySleep.quality==='poor') corr.push({icon:'#i-moon',text:`<strong>Calidad deficiente.</strong> Reduce cafeína, evita pantallas antes de dormir y oscurece la habitación.`});
-  } else corr.push({icon:'#i-moon',text:`<strong>Sin registro de la noche actual.</strong> Registra tus horas para ver correlaciones con tu rendimiento.`});
-  if(stats.debt>3) corr.push({icon:'#i-flame',text:`<strong>Deuda de sueño: ${stats.debt}h.</strong> Tu cuerpo necesita recuperación. Prioriza 8h esta noche.`});
+    if(todaySleep.duration<420) corr.push({icon:'#i-zap',text:`<strong>Recuperación reducida.</strong> ${formatDuration(todaySleep.duration)} de sueño. Prioriza técnica hoy.`});
+    else if(todaySleep.duration>=450) corr.push({icon:'#i-trend',text:`<strong>Recuperación óptima.</strong> ${formatDuration(todaySleep.duration)}. Listo para alta intensidad.`});
+    if(todaySleep.quality==='poor') corr.push({icon:'#i-moon',text:`<strong>Calidad deficiente.</strong> Reduce cafeína y pantallas antes de dormir.`});
+  } else corr.push({icon:'#i-moon',text:`<strong>Sin registro.</strong> Registra tus horas para ver correlaciones.`});
+  if(stats.debt>3) corr.push({icon:'#i-flame',text:`<strong>Deuda: ${stats.debt}h.</strong> Prioriza 8h esta noche.`});
 
   let chipsHtml = '';
   last7.forEach(n=>{
@@ -989,13 +809,14 @@ function renderSleep(){
     </div>`;
   });
 
+  const selDay = DAYS_SHORT[(new Date(selectedSleepDate+'T12:00:00').getDay()+6)%7];
   const statusText = isEditing
-    ? `Editando ${DAYS_SHORT[(new Date(selectedSleepDate+'T12:00:00').getDay()+6)%7]} ${activeNight.bedtime} → ${activeNight.wakeTime} · ${formatDuration(activeNight.duration)}`
-    : `Nuevo registro · ${DAYS_SHORT[(new Date(selectedSleepDate+'T12:00:00').getDay()+6)%7]}`;
+    ? `Editando ${selDay} · ${activeNight.bedtime}→${activeNight.wakeTime}`
+    : `Nuevo registro · ${selDay}`;
 
-  let html=`<div class="day-head"><h2 class="day-title">Control de Sueño</h2><span class="day-date">Últimas 7 noches · ${stats.count} registradas</span></div>
+  let html=`<div class="day-head"><h2 class="day-title">Control de Sueño</h2><span class="day-date">${stats.count} de 7 noches</span></div>
     <div class="sleep-register-card">
-      <div class="sleep-register-title"><svg width="16" height="16"><use href="#i-moon"/></svg> Selecciona la noche</div>
+      <div class="sleep-register-title"><svg width="15" height="15"><use href="#i-moon"/></svg> Selecciona la noche</div>
       <div class="sleep-day-chips">${chipsHtml}</div>
       <div class="sleep-form-status ${isEditing?'editing':''}">${isEditing?'✎ ':'+ '}${statusText}</div>
       <div class="sleep-time-row"><div class="sleep-time-field"><label>Me acosté</label><input type="time" id="bedtimeInput" value="${activeNight?activeNight.bedtime:'23:30'}"></div><div class="sleep-time-field"><label>Me levanté</label><input type="time" id="wakeTimeInput" value="${activeNight?activeNight.wakeTime:'07:00'}"></div></div>
@@ -1018,9 +839,9 @@ function renderSleep(){
     } else html+=`<div class="sleep-night-row" onclick="selectSleepDate('${n.date}')"><div class="sleep-night-label">${n.label}</div><div class="sleep-night-bar-wrap"></div><div class="sleep-night-hours" style="color:var(--muted-2);font-weight:500">+<small>agregar</small></div></div>`;
   });
   html+=`</div></div>
-    <div class="sleep-correlation-card"><div class="sleep-correlation-title"><svg width="14" height="14"><use href="#i-trend"/></svg> Correlación sueño · rendimiento</div>`;
-  corr.forEach(c=>{ html+=`<div class="correlation-item"><div class="correlation-icon"><svg width="16" height="16"><use href="${c.icon}"/></svg></div><div class="correlation-text">${c.text}</div></div>`; });
-  html+=`</div><div class="tip-card"><div class="tip-title"><svg width="14" height="14"><use href="#i-lightbulb"/></svg> Tip del día</div><div class="tip-text">${tip}</div></div>`;
+    <div class="sleep-correlation-card"><div class="sleep-correlation-title"><svg width="13" height="13"><use href="#i-trend"/></svg> Correlación · rendimiento</div>`;
+  corr.forEach(c=>{ html+=`<div class="correlation-item"><div class="correlation-icon"><svg width="15" height="15"><use href="${c.icon}"/></svg></div><div class="correlation-text">${c.text}</div></div>`; });
+  html+=`</div><div class="tip-card"><div class="tip-title"><svg width="13" height="13"><use href="#i-lightbulb"/></svg> Tip del día</div><div class="tip-text">${tip}</div></div>`;
   content.innerHTML=html;
 }
 
@@ -1031,8 +852,9 @@ function renderTimer(){
   const timerLabel=m==='countdown'?fmtTime(timerCfg.countdown):`${fmtTime(timerCfg.work)}×${timerCfg.rounds}`;
   const statDayEl=document.getElementById('statDay');
   statDayEl.textContent=timerLabel;
-  if(timerLabel.length>6) statDayEl.classList.add('small-text');
-  else statDayEl.classList.remove('small-text');
+  statDayEl.classList.remove('small-text','tiny-text');
+  if(timerLabel.length>8) statDayEl.classList.add('tiny-text');
+  else if(timerLabel.length>6) statDayEl.classList.add('small-text');
   document.getElementById('statLabel').textContent='TIMER';
   document.getElementById('statTimeLabel').textContent='CONFIG';
   updateSecondaryStat('timer',{modeLabel:m==='countdown'?'Regresiva':'Intervalos',total:fmt(total)});
@@ -1057,7 +879,7 @@ function renderTimer(){
     cfgRows=`
       <div class="timer-config-row"><div><div class="timer-config-label">Trabajo</div><div class="timer-config-sub">por ronda</div></div><div class="stepper"><button onclick="stepTime('work',-1)">−</button><span>${fmtTime(timerCfg.work)}</span><button onclick="stepTime('work',1)">+</button></div></div>
       <div class="timer-config-row"><div><div class="timer-config-label">Descanso</div><div class="timer-config-sub">entre rondas</div></div><div class="stepper"><button onclick="stepTime('rest',-1)">−</button><span>${fmtTime(timerCfg.rest)}</span><button onclick="stepTime('rest',1)">+</button></div></div>
-      <div class="timer-config-row"><div><div class="timer-config-label">Rondas</div><div class="timer-config-sub">repeticiones</div></div><div class="stepper"><button onclick="stepRounds(-1)">−</button><span>${timerCfg.rounds}</span><button onclick="stepRounds(1)">+</button></div></div>`;
+      <div class="timer-config-row"><div><div class="timer-config-label">Rondas</div><div class="timer-config-sub">máx. 10</div></div><div class="stepper"><button onclick="stepRounds(-1)">−</button><span>${timerCfg.rounds}</span><button onclick="stepRounds(1)">+</button></div></div>`;
   }
 
   const playIcon=timerState.running?'#i-pause':'#i-play';
@@ -1068,7 +890,7 @@ function renderTimer(){
     : `Total: <strong>${fmt(total)}</strong>`;
 
   content.innerHTML=`
-    <div class="day-head"><h2 class="day-title">Timer de Entrenamiento</h2><span class="day-date">${m==='intervals'?'Modo Intervalos':'Modo Regresiva'} · ${timerCfg.rounds>1?timerCfg.rounds+' rondas':'1 bloque'}</span></div>
+    <div class="day-head"><h2 class="day-title">Timer</h2><span class="day-date">${m==='intervals'?'Intervalos':'Regresiva'}</span></div>
     <div class="timer-card">
       <div class="timer-modes">
         <button class="timer-mode-btn ${m==='intervals'?'active':''}" onclick="setTimerMode('intervals')">Intervalos</button>
@@ -1090,29 +912,42 @@ function renderTimer(){
       <div class="timer-controls">
         <button class="timer-btn primary" onclick="timerState.running?timerPause():timerStart()"><svg width="18" height="18"><use href="${playIcon}"/></svg> ${playLabel}</button>
         <button class="timer-btn secondary" onclick="timerRestartRound()"><svg width="14" height="14"><use href="#i-rotate"/></svg> Reiniciar</button>
-        <button class="timer-sound-toggle ${soundOn?'':'off'}" onclick="toggleSound()"><svg width="16" height="16"><use href="${soundOn?'#i-volume':'#i-volume-off'}"/></svg> ${soundOn?'Sonido activo':'Sonido apagado'}</button>
+        <button class="timer-sound-toggle ${soundOn?'':'off'}" onclick="toggleSound()"><svg width="15" height="15"><use href="${soundOn?'#i-volume':'#i-volume-off'}"/></svg> ${soundOn?'Sonido activo':'Sonido apagado'}</button>
       </div>
     </div>`;
 }
+function renderTimerLive(){
+  const tEl=document.getElementById('timerTime'); const pEl=document.getElementById('timerPhase'); const rEl=document.getElementById('timerRing');
+  if(!tEl) return;
+  const m=timerState.mode; const R=90, CIRC=2*Math.PI*R;
+  let timeStr, phaseText, phaseClass, progress;
+  if(m==='countdown'){
+    const left=timerState.countdownLeft; timeStr=fmt(left); progress=timerCfg.countdown?left/timerCfg.countdown:0; phaseText=timerState.phase==='done'?'COMPLETO':'EN CURSO'; phaseClass='';
+  } else {
+    if(timerState.phase==='work'){ timeStr=fmt(timerState.workLeft); progress=timerCfg.work?timerState.workLeft/timerCfg.work:0; phaseText='TRABAJO'; phaseClass=''; }
+    else if(timerState.phase==='rest'){ timeStr=fmt(timerState.restLeft); progress=timerCfg.rest?timerState.restLeft/timerCfg.rest:0; phaseText='DESCANSO'; phaseClass='phase-rest'; }
+    else { timeStr='00:00'; progress=0; phaseText='COMPLETO'; phaseClass='phase-done'; }
+  }
+  tEl.textContent=timeStr; pEl.textContent=phaseText; pEl.className='timer-phase'+(timerState.phase==='rest'?' rest':'');
+  if(rEl){ rEl.setAttribute('stroke-dashoffset', CIRC-(CIRC*progress)); rEl.setAttribute('class','timer-ring-fg '+phaseClass); }
+}
+function toggleSound(){ soundOn=!soundOn; ensureAudio(); renderTimer(); }
 
 /* ============================================================================
-   NAVEGACIÓN ENTRE MÓDULOS
+   NAVEGACIÓN
    ============================================================================ */
-function setMode(mode,btn,isDesktop=false){
+function setMode(mode,btn){
   currentMode=mode;
   sessionStorage.setItem('lastMode', mode);
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  if(btn&&!isDesktop) btn.classList.add('active');
-  else if(!isDesktop){ const map={workout:'navWorkout',nutrition:'navNutrition',sleep:'navSleep',timer:'navTimer'}; if(map[mode]) document.getElementById(map[mode]).classList.add('active'); }
-  document.querySelectorAll('.desktop-nav-btn').forEach(b=>b.classList.remove('active'));
-  const dmap={workout:'deskNavWorkout',nutrition:'deskNavNutrition',sleep:'deskNavSleep',timer:'deskNavTimer'}; if(dmap[mode]) document.getElementById(dmap[mode]).classList.add('active');
+  if(btn) btn.classList.add('active');
+  else { const map={workout:'navWorkout',nutrition:'navNutrition',sleep:'navSleep',timer:'navTimer'}; if(map[mode]) document.getElementById(map[mode]).classList.add('active'); }
   document.body.classList.remove('mode-nutrition','mode-economy','mode-sleep','mode-timer');
-  const showTabs=(mode==='workout');
   document.getElementById('deloadCard').style.display=mode==='workout'?'flex':'none';
   document.getElementById('nutritionCard').style.display=mode==='nutrition'?'flex':'none';
   document.getElementById('sleepQuickCard').style.display=mode==='sleep'?'flex':'none';
-  document.getElementById('tabsContainer').style.display=showTabs?'block':'none';
-  const iconMap={workout:['#i-barbell','NBA','Fuerza · Explosividad'],nutrition:['#i-apple','NUTRI','Déficit controlado · Pesos en cocido'],sleep:['#i-moon','SLEEP','Recuperación · Calidad nocturna'],timer:['#i-timer','TIMER','Intervalos · Regresiva']};
+  document.getElementById('tabsContainer').style.display=mode==='workout'?'block':'none';
+  const iconMap={workout:['#i-barbell','NBA','Fuerza · Explosividad'],nutrition:['#i-apple','NUTRI','Déficit controlado'],sleep:['#i-moon','SLEEP','Recuperación nocturna'],timer:['#i-timer','TIMER','Intervalos · Regresiva']};
   const [ic,lg,tl]=iconMap[mode];
   document.getElementById('header-icon').setAttribute('href',ic);
   document.getElementById('brandLeague').textContent=lg;
@@ -1122,19 +957,51 @@ function setMode(mode,btn,isDesktop=false){
   else if(mode==='timer'){ document.body.classList.add('mode-timer'); }
   render();
 }
-function toggleNutritionOption(){ nutritionOption=document.getElementById('nutriOptionSwitch').checked?'A':'B'; localStorage.setItem('nutritionOption',nutritionOption); if(nutritionOption==='A'){document.body.classList.add('mode-economy');toast('Modo Ahorro activado');} else {document.body.classList.remove('mode-economy');toast('Modo Full activado');} updateNutritionToggleUI(); render(); }
+function toggleNutritionOption(){ nutritionOption=document.getElementById('nutriOptionSwitch').checked?'A':'B'; localStorage.setItem('nutritionOption',nutritionOption); if(nutritionOption==='A'){document.body.classList.add('mode-economy');toast('Modo Ahorro');} else {document.body.classList.remove('mode-economy');toast('Modo Full');} updateNutritionToggleUI(); render(); }
 function updateNutritionToggleUI(){ const p=nutritionPlan[nutritionOption]; document.getElementById('nutriToggleLabel').textContent=p.name; document.getElementById('nutriToggleSub').textContent=p.sub; }
 function render(){ if(currentMode==='nutrition') renderNutrition(); else if(currentMode==='sleep') renderSleep(); else if(currentMode==='timer') renderTimer(); else renderWorkout(); }
 
 function renderTabs(){ document.getElementById('tabs').innerHTML=DAYS.map((n,i)=>{const d=i+1; return `<button class="tab ${d===currentDay?'active':''} ${d===today?'today':''}" data-day="${d}" onclick="showDay(${d})">${n}<span class="dot"></span></button>`;}).join(''); }
 function showDay(d){ currentDay=d; document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',+t.dataset.day===d)); window.scrollTo({top:0,behavior:'smooth'}); render(); }
 function onCheck(){ saveState(); broadcast(); const {total,done}=dayStats(currentDay); let mins=0; routine[currentDay].forEach(s=>{const m=s.meta.match(/(\d+)\s*min/i); if(m)mins+=parseInt(m[1]);}); updateSecondaryStat('workout',{done,total,mins}); }
-function toggleDeload(){ const on=document.getElementById('deload').checked; document.getElementById('deloadCard').classList.toggle('on',on); document.body.classList.toggle('deload-active',on); saveState(); render(); broadcast(); toast(on?'Deload activado · volumen ÷ 2':'Deload desactivado'); }
+function toggleDeload(){ const on=document.getElementById('deload').checked; document.getElementById('deloadCard').classList.toggle('on',on); document.body.classList.toggle('deload-active',on); saveState(); render(); broadcast(); toast(on?'Deload activado':'Deload desactivado'); }
+
+function selectSleepDate(key){ selectedSleepDate = key; render(); const card=document.querySelector('.sleep-register-card'); if(card) card.scrollIntoView({behavior:'smooth',block:'center'}); }
+function cancelSleepEdit(){ selectedSleepDate = defaultNightKey(); render(); toast('Formulario limpio'); }
+function saveSleepEntry(){
+  const b=document.getElementById('bedtimeInput').value; const w=document.getElementById('wakeTimeInput').value; const q=document.querySelector('input[name="sleepQuality"]:checked');
+  if(!b||!w){ toast('Completa ambas horas'); return; } if(!q){ toast('Selecciona la calidad'); return; }
+  const key=selectedSleepDate;
+  const duration=calculateDuration(b,w); const entry={date:key,bedtime:b,wakeTime:w,duration,quality:q.value,timestamp:Date.now()};
+  const data=getSleepData();
+  const idx=data.nights.findIndex(n=>n.date===key);
+  if(idx>=0) data.nights[idx]=entry; else data.nights.push(entry);
+  data.nights.sort((a,c)=>a.date<c.date?-1:1);
+  if(data.nights.length>30) data.nights=data.nights.slice(-30);
+  saveSleepData(data);
+  selectedSleepDate = defaultNightKey();
+  updateSleepStatus(); render(); toast('Noche registrada');
+}
+function updateSleepStatus(){
+  const ts=getNightByKey(defaultNightKey());
+  const statusEl=document.getElementById('sleepStatus');
+  const subEl=document.getElementById('sleepQuickSub');
+  if(ts){
+    const ql={good:'Óptima',fair:'Regular',poor:'Deficiente'}[ts.quality]||'';
+    statusEl.classList.remove('empty');
+    statusEl.innerHTML=`<svg><use href="#i-check"/></svg><span>${formatDuration(ts.duration)}</span>`;
+    subEl.textContent=`${ts.bedtime} → ${ts.wakeTime} · ${ql}`;
+  } else {
+    statusEl.classList.add('empty');
+    statusEl.innerHTML=`<svg><use href="#i-moon"/></svg><span>Pendiente</span>`;
+    subEl.textContent='Sin registro';
+  }
+}
 
 document.getElementById('resetBtn').addEventListener('click',()=>{
   if(currentMode==='workout'){
     document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>cb.checked=false);
-    saveState(); render(); broadcast(); toast('Checks del día reiniciados');
+    saveState(); render(); broadcast(); toast('Checks reiniciados');
   } else if(currentMode==='timer'){
     timerResetToDefaults();
   } else if(currentMode==='sleep'){
@@ -1142,7 +1009,7 @@ document.getElementById('resetBtn').addEventListener('click',()=>{
     render();
     toast('Formulario limpio');
   } else if(currentMode==='nutrition'){
-    toast('Plan nutricional fijo');
+    toast('Plan fijo');
   }
 });
 
@@ -1177,7 +1044,7 @@ function applyRemoteState(state){ syncing=true; try{ const dl=!!state.deload; co
    ============================================================================ */
 timerState.countdownLeft=timerCfg.countdown;
 renderTabs();
-setMode(currentMode,null,false);
+setMode(currentMode,null);
 </script>
 </body>
 </html>
