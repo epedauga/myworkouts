@@ -215,11 +215,12 @@
   .timer-ring-fg { stroke:var(--accent); stroke-linecap:round; transition:stroke-dashoffset 0.1s linear,stroke 0.3s ease; }
   .timer-ring-fg.phase-rest { stroke:#f59e0b; }
   .timer-ring-fg.phase-done { stroke:#2ecc71; }
-  /* Centrado óptico: el número queda en el centro geométrico exacto del anillo.
-     El bloque de textos secundarios se posiciona ABSOLUTO debajo, sin empujar el número. */
+  /* Centrado óptico: el número queda en el centro geométrico del anillo.
+     translateY(1px) compensa la línea base de los glifos numéricos (que flotan alto).
+     El sub-bloque se ancla justo debajo, compacto, para que el grupo se lea centrado. */
   .timer-center { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
-  .timer-time { font-size:2.8rem; font-weight:800; letter-spacing:-1.5px; color:var(--text); line-height:1; font-variant-numeric:tabular-nums; transform:translateY(-1px); }
-  .timer-sub { position:absolute; left:50%; top:calc(50% + 30px); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; }
+  .timer-time { font-size:2.8rem; font-weight:800; letter-spacing:-1.5px; color:var(--text); line-height:1; font-variant-numeric:tabular-nums; transform:translateY(1px); }
+  .timer-sub { position:absolute; left:50%; top:calc(50% + 28px); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; }
   .timer-phase { font-size:0.72rem; font-weight:800; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.14em; }
   .timer-phase.rest { color:#fbbf24; }
   .timer-phase.ready { color:#fbbf24; }
@@ -436,7 +437,7 @@ const routine = {
    ============================================================================ */
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v38";
+const KEY = "nba_workout_pro_v39";
 const SLEEP_KEY = "nba_sleep_data_v2";
 const TIMER_KEY = "nba_timer_cfg_v10";
 
@@ -545,17 +546,17 @@ function smartTick(freq, dur, vol, when){
   o.start(t); o.stop(t + dur + 0.02);
 }
 
-// Buzzer GRAVE para el pre-countdown (3-2-1)
-function beepPreCount(){
-  smartBuzzer(180, 0.45, 0.6, 0);
-}
+// Sonido único para los últimos 5 segundos (pre-countdown y fin de fase).
+// Mismo timbre que el "LET'S GO" del inicio: buzzer 600Hz, pero corto (0.28s)
+// para que no se solape entre segundos consecutivos.
+function beepLast5(){ smartBuzzer(600, 0.28, 0.55, 0); }
 
-// Inicio real del timer: solo buzzer + voz (sin ticks, el pre-countdown ya avisó)
+// Inicio real del timer: buzzer + voz "LET'S GO"
 function beepStart(){
   smartBuzzer(600, 1.0, 0.4, 0);
   speak('LET\'S GO', 0);
 }
-function beepFinalCountdown(){ smartTick(1800, 0.12, 0.25); }
+function beepFinalCountdown(){ beepLast5(); }
 function beepWork(){ smartBuzzer(300, 1.5, 0.3, 0.8); speak('REST', 0); }
 function beepRest(){ smartBuzzer(1400, 1.2, 0.3, 0.8); speak('LET\'S GO', 0); }
 function beepFinish(){ smartBuzzer(600, 1.0, 0.35, 0.8); speak('WELL DONE', 0); }
@@ -565,7 +566,9 @@ function beepFinish(){ smartBuzzer(600, 1.0, 0.35, 0.8); speak('WELL DONE', 0); 
    ============================================================================ */
 const TIME_OPTIONS = [15, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600];
 const REST_OPTIONS = [0, 15, 30, 45, 60, 90, 120, 150, 180];
-const PRE_COUNTDOWN_SECONDS = 5;
+// Pre-countdown de 10 segundos. El sonido (beepLast5) se dispara en los últimos 5.
+const PRE_COUNTDOWN_SECONDS = 10;
+const PRE_COUNTDOWN_BEEP_FROM = 5;
 
 function fmtTime(s){
   if(s === 0) return '0s';
@@ -621,14 +624,15 @@ function timerResetToDefaults(){
   toast('Valores restaurados');
 }
 
-// Pre-countdown de 5 segundos: buzzers graves en 3-2-1, luego arranca el timer
+// Pre-countdown: muestra 10→1. En los últimos 5 (5,4,3,2,1) suena beepLast5.
+// Al llegar a 0 arranca el timer real con "LET'S GO".
 function startPreCountdown(){
   timerState.preCountdown = PRE_COUNTDOWN_SECONDS;
   renderTimerLive();
   preCountdownTimer = setInterval(() => {
     timerState.preCountdown--;
-    if(timerState.preCountdown <= 3 && timerState.preCountdown >= 1){
-      beepPreCount();
+    if(timerState.preCountdown <= PRE_COUNTDOWN_BEEP_FROM && timerState.preCountdown >= 1){
+      beepLast5();
     }
     if(timerState.preCountdown <= 0){
       clearPreCountdown();
@@ -959,7 +963,6 @@ function renderTimerLive(){
   const tEl=document.getElementById('timerTime'); const pEl=document.getElementById('timerPhase'); const rEl=document.getElementById('timerRing');
   if(!tEl) return;
   const m=timerState.mode; const R=90, CIRC=2*Math.PI*R;
-  // Pre-countdown activo: número grande = dígito, fase = PREPARADOS, anillo vacío
   if(timerState.preCountdown > 0){
     tEl.textContent = timerState.preCountdown;
     pEl.textContent = 'PREPARADOS';
