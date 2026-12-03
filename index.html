@@ -521,26 +521,22 @@ function ensureAudio(){
   if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
 }
 
-// Precargar voces
+// Precargar voces en inglés
 let englishVoices = [];
 function loadVoices(){
   if(!('speechSynthesis' in window)) return;
   englishVoices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
-  // Si no hay, forzar reload
-  if(englishVoices.length === 0){
-    window.speechSynthesis.getVoices();
-  }
 }
 if('speechSynthesis' in window){
   loadVoices();
   window.speechSynthesis.onvoiceschanged = loadVoices;
-  // Reintentar después de 500ms
   setTimeout(loadVoices, 500);
   setTimeout(loadVoices, 1500);
+  setTimeout(loadVoices, 3000);
 }
 
 function speak(text, delay){
-  if(!soundOn || !('speechSynthesis' in window')) return;
+  if(!soundOn || !('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
   setTimeout(() => {
     const utterance = new SpeechSynthesisUtterance(text);
@@ -550,7 +546,7 @@ function speak(text, delay){
     utterance.volume = 1.0;
     // Usar SOLO voces en inglés
     if(englishVoices.length > 0){
-      // Priorizar voces femeninas jóvenes/energéticas en inglés
+      // Priorizar voces femeninas energéticas en inglés
       const energetic = englishVoices.find(v => 
         /samantha|karen|moira|tessa|fiona|google us english|microsoft zira|microsoft helen/i.test(v.name)
       );
@@ -603,7 +599,7 @@ function smartTick(freq, dur, vol, when){
   o.start(t); o.stop(t + dur + 0.02);
 }
 
-// Inicio: 3-2-1-GO — buzzer primero, voz DESPUÉS
+// Inicio: 3-2-1-GO — buzzer primero, voz DESPUÉS con espacio
 function beepStart(){
   smartTick(1800, 0.12, 0.7, 0);
   smartTick(1800, 0.12, 0.7, 0.25);
@@ -623,7 +619,7 @@ function beepWork(){
   speak('REST', 1600); // 100ms después que termine el buzzer
 }
 
-// Fin descanso (pasa a trabajo): buzzer + voz GO
+// Fin descanso (pasa a trabajo/nueva ronda): buzzer + voz GO
 function beepRest(){
   smartBuzzer(1400, 1.2, 0.9, 0);
   speak('GO', 1300); // 100ms después que termine el buzzer
