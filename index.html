@@ -540,14 +540,13 @@ function speak(text, delay){
   setTimeout(() => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = 0.85;
-    utterance.pitch = 0.75;
+    utterance.rate = 0.85;    // Más lento para que se entienda
+    utterance.pitch = 0.75;   // GRAVE (antes 1.5 que era agudo)
     utterance.volume = 1.0;
-    if(englishVoices.length > 0){
-      const energetic = englishVoices.find(v => /samantha|karen|moira|tessa|fiona|google us english|microsoft zira|microsoft helen/i.test(v.name));
-      const male = englishVoices.find(v => /daniel|fred|alex|david|mark|google uk english male/i.test(v.name));
-      utterance.voice = energetic || male || englishVoices[0];
-    }
+    // Buscar voz en inglés
+    const voices = window.speechSynthesis.getVoices();
+    const enVoice = voices.find(v => v.lang === 'en-US' || v.lang === 'en-GB');
+    if(enVoice) utterance.voice = enVoice;
     window.speechSynthesis.speak(utterance);
   }, delay || 0);
 }
