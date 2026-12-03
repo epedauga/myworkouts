@@ -484,9 +484,9 @@ const routine = {
 
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v31";
+const KEY = "nba_workout_pro_v32";
 const SLEEP_KEY = "nba_sleep_data_v2";
-const TIMER_KEY = "nba_timer_cfg_v7";
+const TIMER_KEY = "nba_timer_cfg_v8";
 
 let currentMode = sessionStorage.getItem('lastMode') || 'workout';
 let nutritionOption = localStorage.getItem('nutritionOption') || 'B';
@@ -514,14 +514,13 @@ function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>{ if(cb.id.startsWith(`d${d}-`)){ total++; if(cb.checked)done++; } }); return {total,done}; }
 
-/* ================= AUDIO (SmartWOD + voces INGLÉS nativo) ================= */
+/* ================= AUDIO (SmartWOD + voces) ================= */
 let audioCtx=null, soundOn=true;
 function ensureAudio(){
   if(!audioCtx){ try { audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
   if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
 }
 
-// Precargar voces en inglés
 let englishVoices = [];
 function loadVoices(){
   if(!('speechSynthesis' in window)) return;
@@ -542,17 +541,11 @@ function speak(text, delay){
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
     utterance.rate = 0.85;
-    utterance.pitch = 0.75; // Grave pero con energía
+    utterance.pitch = 0.75;
     utterance.volume = 1.0;
-    // Usar SOLO voces en inglés
     if(englishVoices.length > 0){
-      // Priorizar voces femeninas energéticas en inglés
-      const energetic = englishVoices.find(v => 
-        /samantha|karen|moira|tessa|fiona|google us english|microsoft zira|microsoft helen/i.test(v.name)
-      );
-      const male = englishVoices.find(v => 
-        /daniel|fred|alex|david|mark|google uk english male/i.test(v.name)
-      );
+      const energetic = englishVoices.find(v => /samantha|karen|moira|tessa|fiona|google us english|microsoft zira|microsoft helen/i.test(v.name));
+      const male = englishVoices.find(v => /daniel|fred|alex|david|mark|google uk english male/i.test(v.name));
       utterance.voice = energetic || male || englishVoices[0];
     }
     window.speechSynthesis.speak(utterance);
@@ -599,13 +592,12 @@ function smartTick(freq, dur, vol, when){
   o.start(t); o.stop(t + dur + 0.02);
 }
 
-// Inicio: 3-2-1-GO — buzzer primero, voz DESPUÉS con espacio
+// Inicio: 3-2-1-BUZZER (sin voz GO)
 function beepStart(){
   smartTick(1800, 0.12, 0.7, 0);
   smartTick(1800, 0.12, 0.7, 0.25);
   smartTick(1800, 0.12, 0.7, 0.5);
   smartBuzzer(600, 0.8, 0.95, 0.75);
-  speak('GO', 1650); // 100ms después que termine el buzzer
 }
 
 // Últimos 5 segundos: tick agudo
@@ -613,35 +605,35 @@ function beepFinalCountdown(){
   smartTick(2200, 0.06, 0.75);
 }
 
-// Fin trabajo (pasa a descanso): buzzer + voz REST después
+// Fin trabajo (pasa a descanso): buzzer + voz REST ANTES
 function beepWork(){
-  smartBuzzer(300, 1.5, 0.9, 0);
-  speak('REST', 1600); // 100ms después que termine el buzzer
+  speak('REST', 0); // Voz PRIMERO
+  smartBuzzer(300, 1.5, 0.9, 0.3); // Buzzer 300ms después
 }
 
-// Fin descanso (pasa a trabajo/nueva ronda): buzzer + voz GO
+// Fin descanso (pasa a trabajo): solo buzzer agudo
 function beepRest(){
   smartBuzzer(1400, 1.2, 0.9, 0);
-  speak('GO', 1300); // 100ms después que termine el buzzer
 }
 
 // Final del timer: buzzer + voz WELL DONE después
 function beepFinish(){
   smartBuzzer(600, 1.0, 0.95, 0);
-  speak('WELL DONE', 1100); // 100ms después que termine el buzzer
+  speak('WELL DONE', 1100);
 }
 
 /* ================= TIMER ================= */
 const TIME_OPTIONS = [15, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600];
-const REST_OPTIONS = [15, 30, 45, 60, 90, 120, 150, 180];
+const REST_OPTIONS = [0, 15, 30, 45, 60, 90, 120, 150, 180];
 
 function fmtTime(s){
+  if(s === 0) return '0s';
   if(s < 60) return `${s}s`;
   const m = s / 60;
   return m === Math.floor(m) ? `${m}m` : `${Math.floor(m)}:${pad2(s%60)}`;
 }
 
-const TIMER_DEFAULTS = { mode:'intervals', work:15, rest:15, rounds:1, countdown:15 };
+const TIMER_DEFAULTS = { mode:'intervals', work:15, rest:0, rounds:1, countdown:15 };
 
 let timerCfg = loadTimerCfg();
 timerCfg.mode = 'intervals';
@@ -735,10 +727,19 @@ function timerTick(){
           renderTimer();
           return;
         }
-        timerState.phase='rest';
-        timerState.restLeft=timerCfg.rest;
-        timerState.lastCountdownSec = -1;
-        beepWork();
+        // Si el descanso es 0, saltar directamente a la siguiente ronda
+        if(timerCfg.rest === 0){
+          timerState.round++;
+          timerState.phase='work';
+          timerState.workLeft=timerCfg.work;
+          timerState.lastCountdownSec = -1;
+          beepRest();
+        } else {
+          timerState.phase='rest';
+          timerState.restLeft=timerCfg.rest;
+          timerState.lastCountdownSec = -1;
+          beepWork();
+        }
       }
     } else {
       timerState.restLeft--;
