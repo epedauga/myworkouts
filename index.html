@@ -92,12 +92,6 @@
   .sleep-status.empty { color:var(--muted); background:var(--surface-2); border-color:var(--border); }
   .sleep-status svg { width:13px; height:13px; }
 
-  /* ========== CALENDARIO: chips compartidos (rutina + sueño) ==========
-     .today  → punto accent arriba a la derecha (día/noche actual)
-     .done   → punto verde abajo (completado / con registro)
-     .past   → 45% opacidad | .future → 85% opacidad
-     .active → fondo y borde accent (seleccionado)
-     ================================================================ */
   .tabs-container { position:sticky; top:0; z-index:100; margin-top:16px; background:rgba(8,8,10,0.88); backdrop-filter:blur(16px) saturate(1.4); -webkit-backdrop-filter:blur(16px) saturate(1.4); border-bottom:1px solid var(--border-soft); padding:10px 12px; }
   .tabs { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
   .day-chip { position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:9px 2px 10px; cursor:pointer; transition:all .18s ease; -webkit-tap-highlight-color:transparent; }
@@ -221,11 +215,15 @@
   .timer-ring-fg { stroke:var(--accent); stroke-linecap:round; transition:stroke-dashoffset 0.1s linear,stroke 0.3s ease; }
   .timer-ring-fg.phase-rest { stroke:#f59e0b; }
   .timer-ring-fg.phase-done { stroke:#2ecc71; }
-  .timer-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; transform:translateY(-2px); pointer-events:none; }
-  .timer-time { font-size:2.8rem; font-weight:800; letter-spacing:-1.5px; color:var(--text); line-height:1; font-variant-numeric:tabular-nums; }
+  /* Centrado óptico: el número queda en el centro geométrico exacto del anillo.
+     El bloque de textos secundarios se posiciona ABSOLUTO debajo, sin empujar el número. */
+  .timer-center { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+  .timer-time { font-size:2.8rem; font-weight:800; letter-spacing:-1.5px; color:var(--text); line-height:1; font-variant-numeric:tabular-nums; transform:translateY(-1px); }
+  .timer-sub { position:absolute; left:50%; top:calc(50% + 30px); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; }
   .timer-phase { font-size:0.72rem; font-weight:800; color:var(--accent-bright); text-transform:uppercase; letter-spacing:0.14em; }
   .timer-phase.rest { color:#fbbf24; }
-  .timer-round { font-size:0.72rem; font-weight:600; color:var(--muted); letter-spacing:0.02em; margin-top:2px; }
+  .timer-phase.ready { color:#fbbf24; }
+  .timer-round { font-size:0.72rem; font-weight:600; color:var(--muted); letter-spacing:0.02em; }
   .timer-config { display:flex; flex-direction:column; gap:12px; margin-bottom:16px; }
   .timer-config-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
   .timer-config-label { font-size:0.78rem; font-weight:700; color:var(--text); }
@@ -438,7 +436,7 @@ const routine = {
    ============================================================================ */
 const DAYS = ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"];
 const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const KEY = "nba_workout_pro_v37";
+const KEY = "nba_workout_pro_v38";
 const SLEEP_KEY = "nba_sleep_data_v2";
 const TIMER_KEY = "nba_timer_cfg_v10";
 
@@ -470,8 +468,6 @@ function parseItem(raw){ const parens=[]; const name=raw.replace(/\s*\(([^)]*)\)
 function applyDeload(item){ return item.replace(/(\d+)\s*[xX]\s*(\d+)/g,(m,s,r)=>`${Math.max(1,Math.floor(s/2))}x${Math.max(1,Math.floor(r/2))}`); }
 function dayStats(d){ let total=0,done=0; document.querySelectorAll(`#content .item input[type="checkbox"]`).forEach(cb=>{ if(cb.id.startsWith(`d${d}-`)){ total++; if(cb.checked)done++; } }); return {total,done}; }
 
-// Tema del día derivado dinámicamente del sub del primer bloque normal de la rutina.
-// Si un agente de IA edita routine[d], el tema se actualiza solo.
 function getDayTheme(d){
   const blocks = routine[d];
   if(!blocks || !blocks.length) return 'Descanso';
@@ -507,9 +503,9 @@ function speak(text, delay){
   setTimeout(() => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = 0.75;    // Más lento = más claro
-    utterance.pitch = 1.2;    // Más agudo = se escucha mejor en móvil
-    utterance.volume = 1.0;   // Máximo del sistema
+    utterance.rate = 0.75;
+    utterance.pitch = 1.2;
+    utterance.volume = 1.0;
     if(englishVoices.length > 0){
       const energetic = englishVoices.find(v => /samantha|karen|moira|tessa|fiona|google us english|microsoft zira|microsoft helen/i.test(v.name));
       const male = englishVoices.find(v => /daniel|fred|alex|david|mark|google uk english male/i.test(v.name));
@@ -523,7 +519,6 @@ function smartBuzzer(freq, dur, vol, when){
   if(!soundOn||!audioCtx) return;
   when = when||0;
   const t = audioCtx.currentTime + when;
-  // Solo sine, sin sawtooth = mucho más suave
   const o1 = audioCtx.createOscillator();
   const g1 = audioCtx.createGain();
   o1.type = 'sine';
@@ -550,22 +545,27 @@ function smartTick(freq, dur, vol, when){
   o.start(t); o.stop(t + dur + 0.02);
 }
 
+// Buzzer GRAVE para el pre-countdown (3-2-1)
+function beepPreCount(){
+  smartBuzzer(180, 0.45, 0.6, 0);
+}
+
+// Inicio real del timer: solo buzzer + voz (sin ticks, el pre-countdown ya avisó)
 function beepStart(){
-  smartTick(1800, 0.12, 0.25, 0);
-  smartTick(1800, 0.12, 0.25, 0.25);
-  smartTick(1800, 0.12, 0.25, 0.5);
-  smartBuzzer(600, 1.0, 0.35, 0.75);
-  speak('LET\'S GÓ', 0);  // VOZ PRIMERO
+  smartBuzzer(600, 1.0, 0.4, 0);
+  speak('LET\'S GO', 0);
 }
 function beepFinalCountdown(){ smartTick(1800, 0.12, 0.25); }
-function beepWork(){ smartBuzzer(300, 1.5, 0.3, 0.8); speak('REST', 0); }  // VOZ PRIMERO, buzzer 0.8s después
-function beepRest(){ smartBuzzer(1400, 1.2, 0.3, 0.8); speak('LET\'S GÓ', 0); }   // VOZ PRIMERO
-function beepFinish(){ smartBuzzer(600, 1.0, 0.35, 0.8); speak('WELL DONE', 0); }  // VOZ PRIMERO
+function beepWork(){ smartBuzzer(300, 1.5, 0.3, 0.8); speak('REST', 0); }
+function beepRest(){ smartBuzzer(1400, 1.2, 0.3, 0.8); speak('LET\'S GO', 0); }
+function beepFinish(){ smartBuzzer(600, 1.0, 0.35, 0.8); speak('WELL DONE', 0); }
+
 /* ============================================================================
    TIMER
    ============================================================================ */
 const TIME_OPTIONS = [15, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600];
 const REST_OPTIONS = [0, 15, 30, 45, 60, 90, 120, 150, 180];
+const PRE_COUNTDOWN_SECONDS = 5;
 
 function fmtTime(s){
   if(s === 0) return '0s';
@@ -578,11 +578,17 @@ const TIMER_DEFAULTS = { mode:'intervals', work:15, rest:0, rounds:1, countdown:
 
 let timerCfg = JSON.parse(JSON.stringify(TIMER_DEFAULTS));
 let timerCfgInitial = JSON.parse(JSON.stringify(timerCfg));
-let timerState = { running:false, mode:'intervals', phase:'work', workLeft:timerCfg.work, restLeft:timerCfg.rest, round:1, interval:null, countdownLeft:timerCfg.countdown, lastCountdownSec:-1 };
+let timerState = { running:false, mode:'intervals', phase:'work', workLeft:timerCfg.work, restLeft:timerCfg.rest, round:1, interval:null, countdownLeft:timerCfg.countdown, lastCountdownSec:-1, preCountdown:0 };
+let preCountdownTimer = null;
 
 function saveTimerCfg(){ localStorage.setItem(TIMER_KEY, JSON.stringify(timerCfg)); }
 function fmt(s){ const m=Math.floor(s/60); const sec=s%60; return `${pad2(m)}:${pad2(sec)}`; }
 function timerTotalSeconds(){ if(timerState.mode==='countdown') return timerCfg.countdown; return (timerCfg.work+timerCfg.rest)*timerCfg.rounds; }
+
+function clearPreCountdown(){
+  if(preCountdownTimer){ clearInterval(preCountdownTimer); preCountdownTimer = null; }
+  timerState.preCountdown = 0;
+}
 
 function timerRestartRound(){
   timerPause();
@@ -615,17 +621,40 @@ function timerResetToDefaults(){
   toast('Valores restaurados');
 }
 
+// Pre-countdown de 5 segundos: buzzers graves en 3-2-1, luego arranca el timer
+function startPreCountdown(){
+  timerState.preCountdown = PRE_COUNTDOWN_SECONDS;
+  renderTimerLive();
+  preCountdownTimer = setInterval(() => {
+    timerState.preCountdown--;
+    if(timerState.preCountdown <= 3 && timerState.preCountdown >= 1){
+      beepPreCount();
+    }
+    if(timerState.preCountdown <= 0){
+      clearPreCountdown();
+      timerState.running = true;
+      timerState.lastCountdownSec = -1;
+      beepStart();
+      timerState.interval = setInterval(timerTick, 1000);
+      renderTimer();
+    } else {
+      renderTimerLive();
+    }
+  }, 1000);
+}
+
 function timerStart(){
   ensureAudio();
-  if(timerState.running) return;
+  if(timerState.running || timerState.preCountdown > 0) return;
   if(timerState.phase==='done') timerRestartRound();
-  timerState.running=true;
-  timerState.lastCountdownSec = -1;
-  beepStart();
-  timerState.interval=setInterval(timerTick,1000);
+  startPreCountdown();
+}
+function timerPause(){
+  timerState.running=false;
+  if(timerState.interval){ clearInterval(timerState.interval); timerState.interval=null; }
+  clearPreCountdown();
   renderTimer();
 }
-function timerPause(){ timerState.running=false; clearInterval(timerState.interval); renderTimer(); }
 
 function timerTick(){
   if(timerState.mode==='countdown'){
@@ -796,7 +825,6 @@ function renderSleep(){
   } else corr.push({icon:'#i-moon',text:`<strong>Sin registro.</strong> Registra tus horas para ver correlaciones.`});
   if(stats.debt>3) corr.push({icon:'#i-flame',text:`<strong>Deuda: ${stats.debt}h.</strong> Prioriza 8h esta noche.`});
 
-  // Chips con el mismo estilo visual que el calendario de rutina (.day-chip)
   const nightKey = defaultNightKey();
   let chipsHtml = '';
   last7.forEach(n=>{
@@ -864,7 +892,12 @@ function renderTimer(){
 
   const R=90, CIRC=2*Math.PI*R;
   let phaseText, phaseClass, timeStr, progress;
-  if(m==='countdown'){
+  if(timerState.preCountdown > 0){
+    timeStr = timerState.preCountdown;
+    progress = 0;
+    phaseText = 'PREPARADOS';
+    phaseClass = 'ready';
+  } else if(m==='countdown'){
     const left=timerState.countdownLeft!=null?timerState.countdownLeft:timerCfg.countdown;
     timeStr=fmt(left); progress=timerCfg.countdown?left/timerCfg.countdown:0;
     phaseText=timerState.phase==='done'?'COMPLETO':(timerState.running?'EN CURSO':'LISTO'); phaseClass=timerState.phase==='done'?'phase-done':'';
@@ -885,8 +918,9 @@ function renderTimer(){
       <div class="timer-config-row"><div><div class="timer-config-label">Rondas</div><div class="timer-config-sub">máx. 10</div></div><div class="stepper"><button onclick="stepRounds(-1)">−</button><span>${timerCfg.rounds}</span><button onclick="stepRounds(1)">+</button></div></div>`;
   }
 
-  const playIcon=timerState.running?'#i-pause':'#i-play';
-  const playLabel=timerState.running?'Pausar':'Iniciar';
+  const isBusy = timerState.running || timerState.preCountdown > 0;
+  const playIcon=isBusy?'#i-pause':'#i-play';
+  const playLabel=isBusy?'Pausar':'Iniciar';
   const roundInfo=m==='intervals'?`<div class="timer-round">Ronda ${Math.min(timerState.round,timerCfg.rounds)} / ${timerCfg.rounds}</div>`:'';
   const previewText = m==='intervals'
     ? `Total: <strong>${fmt(total)}</strong> · ${timerCfg.rounds} rondas`
@@ -902,18 +936,20 @@ function renderTimer(){
       <div class="timer-display">
         <svg viewBox="0 0 200 200">
           <circle class="timer-ring-bg" cx="100" cy="100" r="${R}" fill="none" stroke-width="10"/>
-          <circle class="timer-ring-fg ${phaseClass}" id="timerRing" cx="100" cy="100" r="${R}" fill="none" stroke-width="10" stroke-dasharray="${CIRC}" stroke-dashoffset="${offset}"/>
+          <circle class="timer-ring-fg ${phaseClass==='phase-done'?'phase-done':''} ${phaseClass==='phase-rest'?'phase-rest':''}" id="timerRing" cx="100" cy="100" r="${R}" fill="none" stroke-width="10" stroke-dasharray="${CIRC}" stroke-dashoffset="${offset}"/>
         </svg>
         <div class="timer-center">
           <div class="timer-time" id="timerTime">${timeStr}</div>
-          <div class="timer-phase ${timerState.phase==='rest'?'rest':''}" id="timerPhase">${phaseText}</div>
-          ${roundInfo}
+          <div class="timer-sub">
+            <div class="timer-phase ${phaseClass==='phase-rest'?'rest':''} ${phaseClass==='ready'?'ready':''}" id="timerPhase">${phaseText}</div>
+            ${roundInfo}
+          </div>
         </div>
       </div>
       <div class="timer-config">${cfgRows}</div>
       <div class="timer-preview">${previewText}</div>
       <div class="timer-controls">
-        <button class="timer-btn primary" onclick="timerState.running?timerPause():timerStart()"><svg width="18" height="18"><use href="${playIcon}"/></svg> ${playLabel}</button>
+        <button class="timer-btn primary" onclick="${isBusy?'timerPause()':'timerStart()'}"><svg width="18" height="18"><use href="${playIcon}"/></svg> ${playLabel}</button>
         <button class="timer-btn secondary" onclick="timerResetToDefaults()"><svg width="14" height="14"><use href="#i-rotate"/></svg> Reiniciar</button>
         <button class="timer-sound-toggle ${soundOn?'':'off'}" onclick="toggleSound()"><svg width="15" height="15"><use href="${soundOn?'#i-volume':'#i-volume-off'}"/></svg> ${soundOn?'Sonido activo':'Sonido apagado'}</button>
       </div>
@@ -923,6 +959,14 @@ function renderTimerLive(){
   const tEl=document.getElementById('timerTime'); const pEl=document.getElementById('timerPhase'); const rEl=document.getElementById('timerRing');
   if(!tEl) return;
   const m=timerState.mode; const R=90, CIRC=2*Math.PI*R;
+  // Pre-countdown activo: número grande = dígito, fase = PREPARADOS, anillo vacío
+  if(timerState.preCountdown > 0){
+    tEl.textContent = timerState.preCountdown;
+    pEl.textContent = 'PREPARADOS';
+    pEl.className = 'timer-phase ready';
+    if(rEl){ rEl.setAttribute('stroke-dashoffset', CIRC); rEl.setAttribute('class','timer-ring-fg'); }
+    return;
+  }
   let timeStr, phaseText, phaseClass, progress;
   if(m==='countdown'){
     const left=timerState.countdownLeft; timeStr=fmt(left); progress=timerCfg.countdown?left/timerCfg.countdown:0; phaseText=timerState.phase==='done'?'COMPLETO':'EN CURSO'; phaseClass='';
@@ -931,7 +975,7 @@ function renderTimerLive(){
     else if(timerState.phase==='rest'){ timeStr=fmt(timerState.restLeft); progress=timerCfg.rest?timerState.restLeft/timerCfg.rest:0; phaseText='DESCANSO'; phaseClass='phase-rest'; }
     else { timeStr='00:00'; progress=0; phaseText='COMPLETO'; phaseClass='phase-done'; }
   }
-  tEl.textContent=timeStr; pEl.textContent=phaseText; pEl.className='timer-phase'+(timerState.phase==='rest'?' rest':'');
+  tEl.textContent=timeStr; pEl.textContent=phaseText; pEl.className='timer-phase'+(phaseClass==='phase-rest'?' rest':'');
   if(rEl){ rEl.setAttribute('stroke-dashoffset', CIRC-(CIRC*progress)); rEl.setAttribute('class','timer-ring-fg '+phaseClass); }
 }
 function toggleSound(){ soundOn=!soundOn; ensureAudio(); renderTimer(); }
@@ -964,9 +1008,6 @@ function toggleNutritionOption(){ nutritionOption=document.getElementById('nutri
 function updateNutritionToggleUI(){ const p=nutritionPlan[nutritionOption]; document.getElementById('nutriToggleLabel').textContent=p.name; document.getElementById('nutriToggleSub').textContent=p.sub; }
 function render(){ if(currentMode==='nutrition') renderNutrition(); else if(currentMode==='sleep') renderSleep(); else if(currentMode==='timer') renderTimer(); else renderWorkout(); }
 
-/* ============================================================================
-   CALENDARIO (rutina): chips con día + fecha real + indicadores
-   ============================================================================ */
 function renderTabs(){
   const todayNum = new Date().getDay() || 7;
   const now = new Date();
